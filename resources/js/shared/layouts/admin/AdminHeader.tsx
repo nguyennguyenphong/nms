@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import {
-    Avatar,
     Box,
     Burger,
     Group,
@@ -16,6 +15,7 @@ import {
 import { useDisclosure } from '@mantine/hooks';
 
 import type { AdminSharedProps } from '@/shared/types/admin';
+import { AppAvatar } from '@/shared/ui';
 import LanguageSwitcher from '@/shared/ui/navigation/LanguageSwitcher';
 import NotificationBell from '@/shared/ui/navigation/NotificationBell/NotificationBell';
 import TextField from '@/shared/ui/forms/TextField';
@@ -242,15 +242,12 @@ export default function AdminHeader({
                                     backgroundColor: 'var(--mantine-color-default)',
                                 }}
                             >
-                                <Avatar
+                                <AppAvatar
                                     src={avatarSrc}
-                                    color="blue"
-                                    variant="filled"
-                                    radius="xl"
                                     size={24}
                                 >
                                     {initials}
-                                </Avatar>
+                                </AppAvatar>
 
                                 <AppText
                                     size="sm"
@@ -283,15 +280,12 @@ export default function AdminHeader({
                                     backgroundColor: 'var(--mantine-color-default-hover)',
                                 }}
                             >
-                                <Avatar
+                                <AppAvatar
                                     src={avatarSrc}
-                                    color="blue"
-                                    variant="filled"
-                                    radius="xl"
                                     size={34}
                                 >
                                     {initials}
-                                </Avatar>
+                                </AppAvatar>
                                 <Stack gap={0} miw={0} className="flex-1">
                                     <AppText size="sm" fw={600} truncate>
                                         {username}

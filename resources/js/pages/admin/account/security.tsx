@@ -34,6 +34,7 @@ export default function AccountSecurity({
         passwordForm,
         twoFactorForm,
         revokingAll,
+        revokingSessionId,
         confirmRevokeAllOpened,
         handlePasswordSubmit,
         handleTwoFactorSubmit,
@@ -87,6 +88,7 @@ export default function AccountSecurity({
                         account={account}
                         sessions={sessions}
                         revokingAll={revokingAll}
+                        revokingSessionId={revokingSessionId}
                         confirmRevokeAllOpened={confirmRevokeAllOpened}
                         onRevokeSession={handleRevokeSession}
                         onOpenConfirmRevokeAll={openConfirmRevokeAll}

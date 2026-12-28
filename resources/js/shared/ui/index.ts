@@ -8,6 +8,7 @@ export { default as VirtualizedList } from '@/shared/ui/data-display/Virtualized
 export { default as EmptyState } from '@/shared/ui/feedback/EmptyState';
 export { default as FeedbackAlert } from '@/shared/ui/feedback/FeedbackAlert';
 export { default as LazySection } from '@/shared/ui/feedback/LazySection';
+export { default as AppProgress } from '@/shared/ui/feedback/AppProgress';
 export { default as CheckboxField } from '@/shared/ui/forms/CheckboxField';
 export { default as ColorField } from '@/shared/ui/forms/ColorField';
 export { default as FileInputField } from '@/shared/ui/forms/FileInputField';
@@ -27,7 +28,10 @@ export { default as AppPaper } from '@/shared/ui/layout/AppPaper';
 export { default as AppSimpleGrid } from '@/shared/ui/layout/AppSimpleGrid';
 export { default as AppStack } from '@/shared/ui/layout/AppStack';
 export { default as SectionCard } from '@/shared/ui/layout/SectionCard';
+export { default as AppAvatar } from '@/shared/ui/media/AppAvatar';
 export { default as OptimizedImage } from '@/shared/ui/media/OptimizedImage';
+export { default as AppText } from '@/shared/ui/typography/AppText';
+export { default as AppTitle } from '@/shared/ui/typography/AppTitle';
 export { default as AppModal } from '@/shared/ui/overlays/AppModal';
 export { default as ConfirmDialog } from '@/shared/ui/overlays/ConfirmDialog';
 export { default as PageBreadcrumbs } from '@/shared/ui/navigation/PageBreadcrumbs';

@@ -1,10 +1,16 @@
 import type { InertiaFormProps } from '@inertiajs/react';
-import { Badge, Group, Stack } from '@mantine/core';
 import type { SyntheticEvent } from 'react';
+import { memo } from 'react';
 
 import { useTranslation } from '@/shared/i18n';
-import { SectionCard, SwitchField } from '@/shared/ui';
-import AppButton from '@/shared/ui/actions/AppButton';
+import {
+    AppBadge,
+    AppButton,
+    AppGroup,
+    AppStack,
+    SectionCard,
+    SwitchField,
+} from '@/shared/ui';
 import PasswordField from '@/shared/ui/forms/PasswordField';
 import { Icon } from '@/shared/ui/icons/Icon';
 
@@ -19,7 +25,7 @@ interface AccountTwoFactorFormProps {
     onSubmit: (event: SyntheticEvent) => void;
 }
 
-export default function AccountTwoFactorForm({
+function AccountTwoFactorFormComponent({
     twoFactorEnabled,
     form,
     onSubmit,
@@ -32,8 +38,8 @@ export default function AccountTwoFactorForm({
                 title={t('cards.accountTwoFactorTitle')}
                 description={t('cards.accountTwoFactorDescription')}
             >
-                <Stack gap="md">
-                    <Group justify="space-between">
+                <AppStack gap="md">
+                    <AppGroup justify="space-between">
                         <SwitchField
                             label={t('accountSecurity.twoFactorToggleLabel')}
                             description={t(
@@ -48,15 +54,15 @@ export default function AccountTwoFactorForm({
                                 )
                             }
                         />
-                        <Badge
+                        <AppBadge
                             color={twoFactorEnabled ? 'green' : 'gray'}
                             variant="light"
                         >
                             {twoFactorEnabled
                                 ? t('accountSecurity.twoFactorEnabled')
                                 : t('accountSecurity.twoFactorDisabled')}
-                        </Badge>
-                    </Group>
+                        </AppBadge>
+                    </AppGroup>
 
                     <PasswordField
                         required
@@ -74,7 +80,7 @@ export default function AccountTwoFactorForm({
                         }
                     />
 
-                    <Group justify="flex-end">
+                    <AppGroup justify="flex-end">
                         <AppButton
                             type="submit"
                             loading={form.processing}
@@ -82,9 +88,13 @@ export default function AccountTwoFactorForm({
                         >
                             {t('accountSecurity.twoFactorSave')}
                         </AppButton>
-                    </Group>
-                </Stack>
+                    </AppGroup>
+                </AppStack>
             </SectionCard>
         </form>
     );
 }
+
+const AccountTwoFactorForm = memo(AccountTwoFactorFormComponent);
+
+export default AccountTwoFactorForm;

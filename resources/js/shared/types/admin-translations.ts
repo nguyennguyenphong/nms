@@ -3981,6 +3981,11 @@ export interface AdminTranslations {
         updatePassword: string;
         passwordUpdated: string;
         passwordMustDiffer: string;
+        passwordRuleLength: string;
+        passwordRuleUppercase: string;
+        passwordRuleLowercase: string;
+        passwordRuleNumber: string;
+        passwordRuleSymbol: string;
         twoFactorTitle: string;
         twoFactorDescription: string;
         twoFactorEnabled: string;

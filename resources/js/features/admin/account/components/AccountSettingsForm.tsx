@@ -1,6 +1,6 @@
 import type { InertiaFormProps } from '@inertiajs/react';
-import { Group, Paper, Text } from '@mantine/core';
 import type { SyntheticEvent } from 'react';
+import { memo, useMemo } from 'react';
 
 import type {
     AccountSettingsData,
@@ -8,10 +8,19 @@ import type {
     AccountSettingsUrls,
 } from '@/features/admin/account/types';
 import { useTranslation } from '@/shared/i18n';
-import { AppGrid, AppStack, SectionCard } from '@/shared/ui';
+import {
+    AppAvatar,
+    AppGrid,
+    AppGroup,
+    AppPaper,
+    AppStack,
+    AppText,
+    ImageUploadField,
+    SectionCard,
+    TextField,
+} from '@/shared/ui';
 import AppActions from '@/shared/ui/actions/AppActions';
-import ImageUploadField from '@/shared/ui/forms/ImageUploadField';
-import TextField from '@/shared/ui/forms/TextField';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface AccountSettingsFormProps {
     account: AccountSettingsData;
@@ -20,13 +29,26 @@ interface AccountSettingsFormProps {
     onSubmit: (event: SyntheticEvent) => void;
 }
 
-export default function AccountSettingsForm({
+function AccountSettingsFormComponent({
     account,
     urls,
     form,
     onSubmit,
 }: AccountSettingsFormProps) {
     const { t } = useTranslation();
+
+    const avatarPreviewSrc = useMemo(
+        () =>
+            typeof form.data.user_avatar === 'string'
+                ? form.data.user_avatar
+                : null,
+        [form.data.user_avatar],
+    );
+
+    const initials = useMemo(
+        () => (account.username || 'AD').slice(0, 2).toUpperCase(),
+        [account.username],
+    );
 
     return (
         <form onSubmit={onSubmit}>
@@ -38,6 +60,35 @@ export default function AccountSettingsForm({
                             description={t('cards.accountProfileDescription')}
                         >
                             <AppStack gap="md">
+                                <AppPaper p="sm">
+                                    <AppGroup gap="sm" wrap="nowrap">
+                                        <AppAvatar
+                                            src={avatarPreviewSrc}
+                                            size={44}
+                                        >
+                                            {initials}
+                                        </AppAvatar>
+                                        <AppStack gap={2} miw={0}>
+                                            <AppText
+                                                size="sm"
+                                                fw={600}
+                                                truncate
+                                            >
+                                                {form.data.username ||
+                                                    account.username}
+                                            </AppText>
+                                            <AppText
+                                                size="xs"
+                                                c="dimmed"
+                                                truncate
+                                            >
+                                                {form.data.email ||
+                                                    account.email}
+                                            </AppText>
+                                        </AppStack>
+                                    </AppGroup>
+                                </AppPaper>
+
                                 <TextField
                                     label={t('accountSettings.username')}
                                     placeholder={t(
@@ -116,36 +167,45 @@ export default function AccountSettingsForm({
                                     }}
                                 />
 
-                                <Paper withBorder p="sm" radius="md">
-                                    <AppStack gap={4}>
-                                        <Group justify="space-between">
-                                            <Text size="sm" c="dimmed">
-                                                {t(
-                                                    'accountSettings.lastLoginAt',
-                                                )}
-                                            </Text>
-                                            <Text size="sm" fw={500}>
+                                <AppPaper p="sm">
+                                    <AppStack gap="xs">
+                                        <AppGroup justify="space-between">
+                                            <AppGroup gap={6}>
+                                                <Icon name="clock" size={14} />
+                                                <AppText size="sm" c="dimmed">
+                                                    {t(
+                                                        'accountSettings.lastLoginAt',
+                                                    )}
+                                                </AppText>
+                                            </AppGroup>
+                                            <AppText size="sm" fw={500}>
                                                 {account.last_login_at ??
                                                     t(
                                                         'accountSettings.noValue',
                                                     )}
-                                            </Text>
-                                        </Group>
-                                        <Group justify="space-between">
-                                            <Text size="sm" c="dimmed">
-                                                {t(
-                                                    'accountSettings.lastLoginIp',
-                                                )}
-                                            </Text>
-                                            <Text size="sm" fw={500}>
+                                            </AppText>
+                                        </AppGroup>
+                                        <AppGroup justify="space-between">
+                                            <AppGroup gap={6}>
+                                                <Icon
+                                                    name="shieldCheck"
+                                                    size={14}
+                                                />
+                                                <AppText size="sm" c="dimmed">
+                                                    {t(
+                                                        'accountSettings.lastLoginIp',
+                                                    )}
+                                                </AppText>
+                                            </AppGroup>
+                                            <AppText size="sm" fw={500}>
                                                 {account.last_login_ip ??
                                                     t(
                                                         'accountSettings.noValue',
                                                     )}
-                                            </Text>
-                                        </Group>
+                                            </AppText>
+                                        </AppGroup>
                                     </AppStack>
-                                </Paper>
+                                </AppPaper>
                             </AppStack>
                         </SectionCard>
                     </AppGrid.Col>
@@ -167,3 +227,7 @@ export default function AccountSettingsForm({
         </form>
     );
 }
+
+const AccountSettingsForm = memo(AccountSettingsFormComponent);
+
+export default AccountSettingsForm;
