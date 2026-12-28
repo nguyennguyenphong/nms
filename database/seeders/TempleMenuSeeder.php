@@ -34,6 +34,30 @@ class TempleMenuSeeder extends Seeder
                 }
             }
         }
+
+        $webMenus = $this->webMenuTree();
+
+        foreach ($webMenus as $rootOrder => $rootMenu) {
+            $rootId = $this->insertWebMenu(
+                node: $rootMenu,
+                parentId: null,
+                depth: 0,
+                order: $rootOrder + 1,
+                adminId: $adminId,
+                now: $now,
+            );
+
+            foreach ($rootMenu['children'] ?? [] as $childOrder => $childMenu) {
+                $this->insertWebMenu(
+                    node: $childMenu,
+                    parentId: $rootId,
+                    depth: 1,
+                    order: $childOrder + 1,
+                    adminId: $adminId,
+                    now: $now,
+                );
+            }
+        }
     }
 
     /**
@@ -319,6 +343,209 @@ class TempleMenuSeeder extends Seeder
                     ],
                 ],
             ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $node
+     */
+    private function insertWebMenu(
+        array $node,
+        ?int $parentId,
+        int $depth,
+        int $order,
+        int $adminId,
+        mixed $now,
+    ): int {
+        return (int) DB::table('temple_menus')->insertGetId([
+            'title' => json_encode($node['title'], JSON_UNESCAPED_UNICODE),
+            'slug' => $node['slug'],
+            'link' => $node['link'] ?? null,
+            'icon' => $node['icon'] ?? 'flower',
+            'target' => $node['target'] ?? '_self',
+            'parent_id' => $parentId,
+            'display_order' => $order,
+            'depth' => $depth,
+            'guard_name' => 'web',
+            'visibility' => $node['visibility'] ?? 'all',
+            'type' => $node['type'] ?? 'custom',
+            'is_active' => $node['is_active'] ?? true,
+            'is_system' => $node['is_system'] ?? false,
+            'created_by' => $adminId,
+            'updated_by' => $adminId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+    }
+
+    /**
+     * ==========================================================================
+     * [CLIENT / BUDDHIST / GUEST MENU CONFIGURATION GUIDE]
+     * ==========================================================================
+     * Scope: These `guard_name = 'web'` menu items are exclusively for the
+     * public/client portal (buddhists, clients, and guests — not admin users).
+     *
+     * 1. Edit in code: Update the array structure below (add/remove items,
+     *    change links or order, toggle `is_active`), then run:
+     *    `php artisan db:seed --class=TempleMenuSeeder`
+     *
+     * 2. Edit in Admin UI:
+     *    Go to Admin -> Menu Configuration -> Filter by Guard = "web" to
+     *    create, update, show/hide, or reorder items for buddhists/clients/guests.
+     *
+     * 3. Visibility & backend-gated rules:
+     *    - `visibility => 'all'`: Visible to guests, clients, and buddhists.
+     *    - `visibility => 'auth_only'`: Visible only to signed-in buddhists/clients.
+     *    - `web-refuge-registration` (/dang-ky-quy-y): Only shown when an active Refuge Period is open.
+     *    - `web-volunteer-registration` (/dang-ky-tinh-nguyen): Only shown when an active Volunteer Team is open.
+     * ==========================================================================
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function webMenuTree(): array
+    {
+        return [
+            // [CLIENT_MENU_EDIT_START]
+            [
+                'slug' => 'web-home',
+                'title' => ['vi' => 'Trang chủ', 'en' => 'Home', 'zh' => '首页'],
+                'link' => '/',
+                'icon' => 'home',
+                'is_system' => true,
+            ],
+            [
+                'slug' => 'web-temple-group',
+                'title' => ['vi' => 'Tự viện', 'en' => 'Temple', 'zh' => '寺院'],
+                'link' => '/gioi-thieu',
+                'icon' => 'building',
+                'children' => [
+                    [
+                        'slug' => 'web-introduction',
+                        'title' => ['vi' => 'Giới thiệu Tự viện', 'en' => 'About Temple', 'zh' => '寺院简介'],
+                        'link' => '/gioi-thieu',
+                        'icon' => 'info',
+                    ],
+                    [
+                        'slug' => 'web-monastics',
+                        'title' => ['vi' => 'Chư Tăng Ni & Trụ trì', 'en' => 'Monastics & Abbots', 'zh' => '僧众与住持'],
+                        'link' => '/tang-ni',
+                        'icon' => 'abbot',
+                    ],
+                    [
+                        'slug' => 'web-faq',
+                        'title' => ['vi' => 'Hỏi đáp Phật pháp', 'en' => 'Dharma FAQ', 'zh' => '佛法问答'],
+                        'link' => '/hoi-dap',
+                        'icon' => 'helpCircle',
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'web-dharma-voice',
+                'title' => ['vi' => 'Pháp âm & Kinh tạng', 'en' => 'Dharma & Scriptures', 'zh' => '法音经典'],
+                'link' => '/phap-am',
+                'icon' => 'book',
+                'is_system' => true,
+            ],
+            [
+                'slug' => 'web-practice-group',
+                'title' => ['vi' => 'Nghi lễ & Khóa tu', 'en' => 'Rituals & Retreats', 'zh' => '法会禅修'],
+                'link' => '/nghi-le-khoa-tu',
+                'icon' => 'flower',
+                'children' => [
+                    [
+                        'slug' => 'web-ritual-retreat',
+                        'title' => ['vi' => 'Lịch Nghi lễ, Sự kiện & Khóa tu', 'en' => 'Events, Rituals & Retreats', 'zh' => '法会与禅修日程'],
+                        'link' => '/nghi-le-khoa-tu',
+                        'icon' => 'calendarEvent',
+                    ],
+                    [
+                        'slug' => 'web-refuge-registration',
+                        'title' => ['vi' => 'Đăng ký Quy y Tam Bảo', 'en' => 'Refuge Registration', 'zh' => '皈依登记'],
+                        'link' => '/dang-ky-quy-y',
+                        'icon' => 'heart',
+                        'is_system' => true,
+                    ],
+                    [
+                        'slug' => 'web-volunteer-registration',
+                        'title' => ['vi' => 'Đăng ký Phụng sự', 'en' => 'Volunteer Registration', 'zh' => '义工报名'],
+                        'link' => '/dang-ky-tinh-nguyen',
+                        'icon' => 'users',
+                        'is_system' => true,
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'web-news-group',
+                'title' => ['vi' => 'Tin tức & Thư viện', 'en' => 'News & Gallery', 'zh' => '新闻相册'],
+                'link' => '/tin-tuc',
+                'icon' => 'news',
+                'children' => [
+                    [
+                        'slug' => 'web-news',
+                        'title' => ['vi' => 'Tin tức & Phật sự', 'en' => 'News & Activities', 'zh' => '佛事新闻'],
+                        'link' => '/tin-tuc',
+                        'icon' => 'article',
+                    ],
+                    [
+                        'slug' => 'web-gallery',
+                        'title' => ['vi' => 'Thư viện Hình ảnh', 'en' => 'Photo Gallery', 'zh' => '寺院相册'],
+                        'link' => '/thu-vien-anh',
+                        'icon' => 'photo',
+                    ],
+                    [
+                        'slug' => 'web-search',
+                        'title' => ['vi' => 'Tìm kiếm toàn trang', 'en' => 'Search', 'zh' => '全站搜索'],
+                        'link' => '/tim-kiem',
+                        'icon' => 'search',
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'web-account',
+                'title' => ['vi' => 'Tài khoản Phật tử', 'en' => 'My Account', 'zh' => '居士中心'],
+                'link' => '/tai-khoan-ca-nhan',
+                'icon' => 'user',
+                'visibility' => 'auth_only',
+                'is_system' => true,
+                'children' => [
+                    [
+                        'slug' => 'web-account-profile',
+                        'title' => ['vi' => 'Thông tin cá nhân', 'en' => 'Profile', 'zh' => '个人资料'],
+                        'link' => '/tai-khoan-ca-nhan/profile',
+                        'icon' => 'user',
+                        'visibility' => 'auth_only',
+                    ],
+                    [
+                        'slug' => 'web-account-security',
+                        'title' => ['vi' => 'Bảo mật tài khoản', 'en' => 'Security', 'zh' => '账号安全'],
+                        'link' => '/tai-khoan-ca-nhan/security',
+                        'icon' => 'shield',
+                        'visibility' => 'auth_only',
+                    ],
+                    [
+                        'slug' => 'web-account-notifications',
+                        'title' => ['vi' => 'Thông báo của tôi', 'en' => 'Notifications', 'zh' => '我的通知'],
+                        'link' => '/tai-khoan-ca-nhan/notifications',
+                        'icon' => 'bell',
+                        'visibility' => 'auth_only',
+                    ],
+                    [
+                        'slug' => 'web-account-favorites',
+                        'title' => ['vi' => 'Bài lưu yêu thích', 'en' => 'Favorites', 'zh' => '我的收藏'],
+                        'link' => '/tai-khoan-ca-nhan/favorites',
+                        'icon' => 'bookmark',
+                        'visibility' => 'auth_only',
+                    ],
+                    [
+                        'slug' => 'web-account-comments',
+                        'title' => ['vi' => 'Các ý kiến của tôi', 'en' => 'My Comments', 'zh' => '我的评论'],
+                        'link' => '/tai-khoan-ca-nhan/comments',
+                        'icon' => 'messageDots',
+                        'visibility' => 'auth_only',
+                    ],
+                ],
+            ],
+            // [CLIENT_MENU_EDIT_END]
         ];
     }
 }
