@@ -310,11 +310,12 @@ function AppProviders({ locale = "vi", initialSystemSettings, initialIsAdmin = f
 // resources/js/ssr.tsx
 var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/account/security.tsx": () => import("./assets/security-DkpGbUz0.js"),
+	"./pages/admin/account/settings.tsx": () => import("./assets/settings-Bzg13Sbg.js"),
 	"./pages/admin/activity-log/index.tsx": () => import("./assets/activity-log-BySzbGZF.js").then((n) => n.t),
 	"./pages/admin/activity-log/show.tsx": () => import("./assets/show-P-VLUiIH.js"),
 	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-DCBSDMgU.js"),
-	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-BnH_vMgl.js"),
-	"./pages/admin/auth/login.tsx": () => import("./assets/login-PJ4_xcKI.js"),
+	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-taR0LPBm.js"),
+	"./pages/admin/auth/login.tsx": () => import("./assets/login-CfYcFklv.js"),
 	"./pages/admin/auth/two-factor-challenge.tsx": () => import("./assets/two-factor-challenge-gxsSK72z.js"),
 	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-CW6cBLxF.js"),
 	"./pages/admin/buddhist/create.tsx": () => import("./assets/create-BuyauztR.js"),
@@ -552,10 +553,17 @@ var renderPage = (page) => createInertiaApp({
 		if (!loader) throw new Error(`Unknown Inertia page: ${name}`);
 		return (await loader()).default;
 	},
-	setup: ({ App, props }) => /* @__PURE__ */ jsx(AppProviders, {
-		initialSystemSettings: props.initialPage.props.systemSettings,
-		children: /* @__PURE__ */ jsx(App, { ...props })
-	})
+	setup: ({ App, props }) => {
+		const initialSystemSettings = props.initialPage.props.systemSettings;
+		const initialIsAdmin = props.initialPage.component.startsWith("admin/");
+		const locale = props.initialPage.props.locale;
+		return /* @__PURE__ */ jsx(AppProviders, {
+			locale,
+			initialSystemSettings,
+			initialIsAdmin,
+			children: /* @__PURE__ */ jsx(App, { ...props })
+		});
+	}
 });
 createServer(renderPage);
 export { renderPage as default, LoadingOverlay as n, getDateLocaleConfig as r, InertiaLoadingButtonContext as t };

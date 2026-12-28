@@ -89,7 +89,7 @@ export default function TurnstileField({
     const containerRef = useRef<HTMLDivElement | null>(null);
     const widgetIdRef = useRef<string | null>(null);
     const onTokenChangeRef = useRef(onTokenChange);
-    const [ready, setReady] = useState(() => typeof window !== 'undefined' && Boolean(window.turnstile));
+    const [ready, setReady] = useState(false);
 
     useEffect(() => {
         onTokenChangeRef.current = onTokenChange;

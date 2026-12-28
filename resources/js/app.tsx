@@ -28,9 +28,11 @@ createInertiaApp({
         const initialSystemSettings = props.initialPage.props
             .systemSettings as PublicSystemSettings | undefined;
         const initialIsAdmin = props.initialPage.component.startsWith('admin/');
+        const locale = props.initialPage.props.locale as string | undefined;
         const app = (
             <StrictMode>
                 <AppProviders
+                    locale={locale}
                     initialSystemSettings={initialSystemSettings}
                     initialIsAdmin={initialIsAdmin}
                 >

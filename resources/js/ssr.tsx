@@ -21,16 +21,24 @@ createServer((page) =>
 
             return (await loader()).default;
         },
-        setup: ({ App, props }) => (
-            <AppProviders
-                initialSystemSettings={
-                    props.initialPage.props.systemSettings as
-                        | PublicSystemSettings
-                        | undefined
-                }
-            >
-                <App {...props} />
-            </AppProviders>
-        ),
+        setup: ({ App, props }) => {
+            const initialSystemSettings = props.initialPage.props
+                .systemSettings as PublicSystemSettings | undefined;
+            const initialIsAdmin =
+                props.initialPage.component.startsWith('admin/');
+            const locale = props.initialPage.props.locale as
+                | string
+                | undefined;
+
+            return (
+                <AppProviders
+                    locale={locale}
+                    initialSystemSettings={initialSystemSettings}
+                    initialIsAdmin={initialIsAdmin}
+                >
+                    <App {...props} />
+                </AppProviders>
+            );
+        },
     }),
 );

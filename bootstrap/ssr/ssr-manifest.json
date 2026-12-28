@@ -1997,6 +1997,9 @@
   "resources/js/pages/admin/account/security.tsx": [
     "/build/assets/security-DkpGbUz0.js"
   ],
+  "resources/js/pages/admin/account/settings.tsx": [
+    "/build/assets/settings-Bzg13Sbg.js"
+  ],
   "resources/js/pages/admin/activity-log/index.tsx": [
     "/build/assets/activity-log-BySzbGZF.js"
   ],
@@ -2007,10 +2010,10 @@
     "/build/assets/confirm-password-DCBSDMgU.js"
   ],
   "resources/js/pages/admin/auth/forgot-password.tsx": [
-    "/build/assets/forgot-password-BnH_vMgl.js"
+    "/build/assets/forgot-password-taR0LPBm.js"
   ],
   "resources/js/pages/admin/auth/login.tsx": [
-    "/build/assets/login-PJ4_xcKI.js"
+    "/build/assets/login-CfYcFklv.js"
   ],
   "resources/js/pages/admin/auth/two-factor-challenge.tsx": [
     "/build/assets/two-factor-challenge-gxsSK72z.js"
@@ -2888,7 +2891,7 @@
     "/build/assets/TinyMCEEditor-CJbx-3ZB.js"
   ],
   "resources/js/shared/ui/forms/TurnstileField.tsx": [
-    "/build/assets/TurnstileField-Bo076s1j.js"
+    "/build/assets/TurnstileField-CK7hBbhf.js"
   ],
   "resources/js/shared/ui/icons/Icon.tsx": [
     "/build/assets/Icon-c1Ek1yac.js"
