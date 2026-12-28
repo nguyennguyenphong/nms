@@ -131,6 +131,10 @@ class CommentService extends BaseService
      */
     public function updateRecord(Comment $record, array $data, ?int $adminId): bool
     {
+        if (! isset($data['user_id'])) {
+            unset($data['user_id']);
+        }
+
         $wasApproved = (bool) $record->is_approved;
         $record->fill($data);
 
@@ -197,7 +201,7 @@ class CommentService extends BaseService
             ->orderBy('username')
             ->limit(200)
             ->get(['id', 'username', 'email'])
-            ->map(static fn (User $u): array => [
+            ->map(static fn (object $u): array => [
                 'value' => (string) $u->id,
                 'label' => $u->email ? "{$u->username} ({$u->email})" : (string) $u->username,
             ])
