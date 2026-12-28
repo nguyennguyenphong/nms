@@ -5,6 +5,7 @@ export { default as DataTable } from '@/shared/ui/data-display/DataTable';
 export { default as StatCard } from '@/shared/ui/data-display/StatCard';
 export { default as StatusBadge } from '@/shared/ui/data-display/StatusBadge';
 export { default as VirtualizedList } from '@/shared/ui/data-display/VirtualizedList';
+export { default as AppErrorBoundary } from '@/shared/ui/feedback/AppErrorBoundary';
 export { default as EmptyState } from '@/shared/ui/feedback/EmptyState';
 export { default as FeedbackAlert } from '@/shared/ui/feedback/FeedbackAlert';
 export { default as LazySection } from '@/shared/ui/feedback/LazySection';

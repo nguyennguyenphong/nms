@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import AppDateLocaleProvider from '@/shared/providers/AppDateLocaleProvider';
 import InertiaLoadingProvider from '@/shared/providers/InertiaLoadingProvider';
+import AppErrorBoundary from '@/shared/ui/feedback/AppErrorBoundary';
 
 export interface PublicSystemSettings {
     appearance?: {
@@ -223,7 +224,7 @@ export default function AppProviders({
             <AppDateLocaleProvider locale={locale}>
                 <InertiaLoadingProvider>
                     <Notifications position="top-right" />
-                    {children}
+                    <AppErrorBoundary>{children}</AppErrorBoundary>
                 </InertiaLoadingProvider>
             </AppDateLocaleProvider>
         </MantineProvider>

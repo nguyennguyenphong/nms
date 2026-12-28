@@ -6,6 +6,8 @@ import {
     useSyncExternalStore,
 } from 'react';
 
+import AppErrorBoundary from '@/shared/ui/feedback/AppErrorBoundary';
+
 interface LazySectionProps {
     children: ReactNode;
     height?: SkeletonProps['height'];
@@ -32,9 +34,11 @@ function LazySectionComponent({
     }
 
     return (
-        <Suspense fallback={<Skeleton height={height} radius={radius} />}>
-            {children}
-        </Suspense>
+        <AppErrorBoundary>
+            <Suspense fallback={<Skeleton height={height} radius={radius} />}>
+                {children}
+            </Suspense>
+        </AppErrorBoundary>
     );
 }
 
