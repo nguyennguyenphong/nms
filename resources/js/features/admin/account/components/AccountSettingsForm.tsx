@@ -2,6 +2,10 @@ import type { InertiaFormProps } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { memo, useMemo } from 'react';
 
+import {
+    ACCOUNT_AVATAR_MAX_SIZE_BYTES,
+    ACCOUNT_AVATAR_PREVIEW_HEIGHT,
+} from '@/features/admin/account/constants';
 import type {
     AccountSettingsData,
     AccountSettingsFormData,
@@ -153,8 +157,8 @@ function AccountSettingsFormComponent({
                                         'accountSettings.avatarDescription',
                                     )}
                                     error={form.errors.user_avatar}
-                                    maxSize={2 * 1024 * 1024}
-                                    previewHeight={160}
+                                    maxSize={ACCOUNT_AVATAR_MAX_SIZE_BYTES}
+                                    previewHeight={ACCOUNT_AVATAR_PREVIEW_HEIGHT}
                                     onChange={(file) => {
                                         form.setData('user_avatar', file);
                                         if (file) {

@@ -1,18 +1,18 @@
-export { default } from './DateField';
+export { default } from '@/shared/ui/forms/DateField/DateField';
 
 export type {
     DateFieldMode,
     DateFieldValue,
     DateFieldProps,
     DateFieldBaseProps,
-} from './DateField.types';
+} from '@/shared/ui/forms/DateField/DateField.types';
 
 export {
     DATE_FIELD_MODES,
     DATE_FIELD_DEFAULTS,
-} from './DateField.constants';
+} from '@/shared/ui/forms/DateField/DateField.constants';
 
 export {
     getDateFieldDefaultPlaceholder,
     isDateFieldMode,
-} from './DateField.utils';
+} from '@/shared/ui/forms/DateField/DateField.utils';

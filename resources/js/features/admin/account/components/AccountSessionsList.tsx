@@ -1,6 +1,11 @@
 import { Suspense, lazy, memo, useCallback } from 'react';
 
 import AccountSessionRow from '@/features/admin/account/components/AccountSessionRow';
+import {
+    ACCOUNT_SESSION_LIST_HEIGHT,
+    ACCOUNT_SESSION_ROW_ESTIMATE_SIZE,
+    ACCOUNT_SESSION_VIRTUALIZE_THRESHOLD,
+} from '@/features/admin/account/constants';
 import type {
     AccountSecurityData,
     SessionRow,
@@ -17,8 +22,6 @@ import {
 import { Icon } from '@/shared/ui/icons/Icon';
 
 const ConfirmDialog = lazy(() => import('@/shared/ui/overlays/ConfirmDialog'));
-
-const VIRTUALIZE_THRESHOLD = 15;
 
 interface AccountSessionsListProps {
     account: AccountSecurityData;
@@ -93,11 +96,11 @@ function AccountSessionsListComponent({
                         <AppText size="sm" c="dimmed">
                             {t('accountSecurity.sessionsEmpty')}
                         </AppText>
-                    ) : sessions.length > VIRTUALIZE_THRESHOLD ? (
+                    ) : sessions.length > ACCOUNT_SESSION_VIRTUALIZE_THRESHOLD ? (
                         <VirtualizedList
                             items={sessions}
-                            height={420}
-                            estimateSize={92}
+                            height={ACCOUNT_SESSION_LIST_HEIGHT}
+                            estimateSize={ACCOUNT_SESSION_ROW_ESTIMATE_SIZE}
                             ariaLabel={t('cards.accountSessionsTitle')}
                             getItemKey={(session) => session.id}
                             renderItem={renderSessionRow}

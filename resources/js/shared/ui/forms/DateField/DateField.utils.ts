@@ -1,4 +1,4 @@
-import type { DateFieldMode } from './DateField.types';
+import type { DateFieldMode } from '@/shared/ui/forms/DateField/DateField.types';
 
 export function getDateFieldDefaultPlaceholder(
     mode: DateFieldMode,

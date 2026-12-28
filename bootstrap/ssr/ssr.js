@@ -309,8 +309,8 @@ function AppProviders({ locale = "vi", initialSystemSettings, initialIsAdmin = f
 }
 // resources/js/ssr.tsx
 var pages = /* #__PURE__ */ Object.assign({
-	"./pages/admin/account/security.tsx": () => import("./assets/security-TFriiXYe.js"),
-	"./pages/admin/account/settings.tsx": () => import("./assets/settings-DY8_0HlL.js"),
+	"./pages/admin/account/security.tsx": () => import("./assets/security-BrqUcnyg.js"),
+	"./pages/admin/account/settings.tsx": () => import("./assets/settings-C1HYt93n.js"),
 	"./pages/admin/activity-log/index.tsx": () => import("./assets/activity-log-Cyu6Rvuu.js").then((n) => n.t),
 	"./pages/admin/activity-log/show.tsx": () => import("./assets/show-BcRTOqed.js"),
 	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-Daol8A4B.js"),

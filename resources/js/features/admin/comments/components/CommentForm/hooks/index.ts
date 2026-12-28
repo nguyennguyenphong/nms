@@ -1,1 +1,1 @@
-export { useCommentForm } from './useCommentForm';
+export { useCommentForm } from '@/features/admin/comments/components/CommentForm/hooks/useCommentForm';

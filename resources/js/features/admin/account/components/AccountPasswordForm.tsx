@@ -2,6 +2,10 @@ import type { InertiaFormProps } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { memo, useMemo } from 'react';
 
+import {
+    ACCOUNT_PASSWORD_MAX_LENGTH,
+    ACCOUNT_PASSWORD_MIN_LENGTH,
+} from '@/features/admin/account/constants';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppButton,
@@ -39,7 +43,9 @@ function AccountPasswordFormComponent({
             {
                 key: 'length',
                 label: t('accountSecurity.passwordRuleLength'),
-                passed: value.length >= 8 && value.length <= 20,
+                passed:
+                    value.length >= ACCOUNT_PASSWORD_MIN_LENGTH &&
+                    value.length <= ACCOUNT_PASSWORD_MAX_LENGTH,
             },
             {
                 key: 'upper',
@@ -100,8 +106,8 @@ function AccountPasswordFormComponent({
                         <AppGrid.Col span={{ base: 12, md: 6 }}>
                             <PasswordField
                                 required
-                                minLength={8}
-                                maxLength={20}
+                                minLength={ACCOUNT_PASSWORD_MIN_LENGTH}
+                                maxLength={ACCOUNT_PASSWORD_MAX_LENGTH}
                                 label={t('accountSecurity.newPassword')}
                                 placeholder={t(
                                     'accountSecurity.newPasswordPlaceholder',
@@ -119,8 +125,8 @@ function AccountPasswordFormComponent({
                         <AppGrid.Col span={{ base: 12, md: 6 }}>
                             <PasswordField
                                 required
-                                minLength={8}
-                                maxLength={20}
+                                minLength={ACCOUNT_PASSWORD_MIN_LENGTH}
+                                maxLength={ACCOUNT_PASSWORD_MAX_LENGTH}
                                 label={t('accountSecurity.confirmPassword')}
                                 placeholder={t(
                                     'accountSecurity.confirmPasswordPlaceholder',

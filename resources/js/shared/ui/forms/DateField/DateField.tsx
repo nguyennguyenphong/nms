@@ -14,7 +14,7 @@ import { getDateLocaleConfig } from '@/shared/i18n/dateLocale';
 import type {
     DateFieldProps,
     DateFieldValue,
-} from './DateField.types';
+} from '@/shared/ui/forms/DateField/DateField.types';
 
 function DateField(props: DateFieldProps) {
     const {

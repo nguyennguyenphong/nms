@@ -1,3 +1,3 @@
-export { default as useComment } from './useComment';
-export { default as useCommentAdditionalColumns } from './useCommentAdditionalColumns';
-export { default as useCommentColumns } from './useCommentColumns';
+export { default as useComment } from '@/features/admin/comments/hooks/useComment';
+export { default as useCommentAdditionalColumns } from '@/features/admin/comments/hooks/useCommentAdditionalColumns';
+export { default as useCommentColumns } from '@/features/admin/comments/hooks/useCommentColumns';
