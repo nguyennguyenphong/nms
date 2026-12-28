@@ -1,38 +1,60 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
+import { CommentReplySection } from '@/features/admin/comments/components/CommentForm/components';
 import type { CommentShowProps } from '@/features/admin/comments/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
+import { AppStack, LazySection } from '@/shared/ui';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const CommentForm = lazy(
-    () => import('@/features/admin/comments/components/CommentForm'),
+    () =>
+        import('@/features/admin/comments/components/CommentForm/CommentForm'),
 );
 
-export default function CommentShow({ item, userOptions, urls }: CommentShowProps) {
+export default function CommentShow({
+    item,
+    userOptions,
+    targetTypeOptions,
+    urls,
+}: CommentShowProps) {
+    const { t } = useTranslation();
+    const rawContent = String(item.content ?? `#${item.id}`);
+    const displayTitle =
+        rawContent.length > 80 ? `${rawContent.slice(0, 80)}...` : rawContent;
+
     return (
-        <AdminLayout title={`Chi tiết - Quản lý bình luận`}>
+        <AdminLayout title={displayTitle}>
             <AppStack>
                 <PageHeader
-                    title={String(item.content ?? 'Quản lý bình luận')}
-                    description="Kiểm duyệt, ghim và lọc bình luận spam."
+                    title={displayTitle}
+                    description={t('pageHeader.commentsShowDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Quản lý bình luận', href: urls.index },
-                        { label: String(item.content ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.comments'),
+                            href: urls.index,
+                        },
+                        { label: displayTitle },
                     ]}
                 />
 
                 <LazySection height={360}>
-                    <CommentForm
-                    item={item}
-                    userOptions={userOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                    <AppStack>
+                        <CommentForm
+                            item={item}
+                            userOptions={userOptions}
+                            targetTypeOptions={targetTypeOptions}
+                            actionUrl={urls.update}
+                            cancelUrl={urls.index}
+                            deleteConfirmationUrl={urls.deleteConfirmation}
+                            method="put"
+                        />
+                        <CommentReplySection
+                            item={item}
+                            replyUrl={urls.reply}
+                        />
+                    </AppStack>
                 </LazySection>
             </AppStack>
         </AdminLayout>

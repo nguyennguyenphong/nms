@@ -134,14 +134,50 @@
   "resources/js/features/admin/charity-activity/hooks/useCharityActivityColumns.ts": [
     "/build/assets/charity-activity-DCc3zQDB.js"
   ],
-  "resources/js/features/admin/comments/components/CommentForm.tsx": [
-    "/build/assets/CommentForm-BIIE73Zg.js"
+  "resources/js/features/admin/comments/components/CommentForm/CommentForm.tsx": [
+    "/build/assets/CommentForm-DzjAfOsv.js"
+  ],
+  "resources/js/features/admin/comments/components/CommentForm/components/CommentContentSection.tsx": [
+    "/build/assets/show-BgAFkU2R.js"
+  ],
+  "resources/js/features/admin/comments/components/CommentForm/components/CommentModerationSection.tsx": [
+    "/build/assets/show-BgAFkU2R.js"
+  ],
+  "resources/js/features/admin/comments/components/CommentForm/components/CommentReplySection.tsx": [
+    "/build/assets/show-BgAFkU2R.js"
+  ],
+  "resources/js/features/admin/comments/components/CommentForm/components/index.ts": [
+    "/build/assets/show-BgAFkU2R.js"
+  ],
+  "resources/js/features/admin/comments/components/CommentForm/hooks/index.ts": [
+    "/build/assets/CommentForm-DzjAfOsv.js"
+  ],
+  "resources/js/features/admin/comments/components/CommentForm/hooks/useCommentForm.ts": [
+    "/build/assets/CommentForm-DzjAfOsv.js"
+  ],
+  "resources/js/features/admin/comments/components/CommentForm/utils/getCommentFormData.ts": [
+    "/build/assets/CommentForm-DzjAfOsv.js"
   ],
   "resources/js/features/admin/comments/components/CommentStats.tsx": [
-    "/build/assets/CommentStats-Cfaert5x.js"
+    "/build/assets/CommentStats-BAEvd10n.js"
   ],
   "resources/js/features/admin/comments/components/CommentTable.tsx": [
-    "/build/assets/CommentTable-DLpwOjAh.js"
+    "/build/assets/CommentTable-CHEjI2Ws.js"
+  ],
+  "resources/js/features/admin/comments/constants.ts": [
+    "/build/assets/CommentTable-CHEjI2Ws.js"
+  ],
+  "resources/js/features/admin/comments/hooks/index.ts": [
+    "/build/assets/comments-Cl4gNphx.js"
+  ],
+  "resources/js/features/admin/comments/hooks/useComment.ts": [
+    "/build/assets/comments-Cl4gNphx.js"
+  ],
+  "resources/js/features/admin/comments/hooks/useCommentAdditionalColumns.tsx": [
+    "/build/assets/comments-Cl4gNphx.js"
+  ],
+  "resources/js/features/admin/comments/hooks/useCommentColumns.tsx": [
+    "/build/assets/comments-Cl4gNphx.js"
   ],
   "resources/js/features/admin/dashboard/components/DashboardChartCard.tsx": [
     "/build/assets/DashboardChartCard-CGEMkJLj.js"
@@ -2003,17 +2039,14 @@
   "resources/js/pages/admin/charity-activity/show.tsx": [
     "/build/assets/show-B51TVqf-.js"
   ],
-  "resources/js/pages/admin/comments/create.tsx": [
-    "/build/assets/create-BJyHt0vt.js"
-  ],
   "resources/js/pages/admin/comments/delete.tsx": [
-    "/build/assets/delete-Cp26lVWh.js"
+    "/build/assets/delete-DYthT_bA.js"
   ],
   "resources/js/pages/admin/comments/index.tsx": [
-    "/build/assets/comments-DO9VqpcM.js"
+    "/build/assets/comments-Cl4gNphx.js"
   ],
   "resources/js/pages/admin/comments/show.tsx": [
-    "/build/assets/show-B5CcNqht.js"
+    "/build/assets/show-BgAFkU2R.js"
   ],
   "resources/js/pages/admin/dashboard/index.tsx": [
     "/build/assets/dashboard-DUYzmVuc.js"

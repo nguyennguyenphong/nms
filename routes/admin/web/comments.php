@@ -7,16 +7,14 @@ Route::prefix('comments')->as('comments.')->group(function () {
     Route::get('', [CommentsController::class, 'index'])
         ->middleware('permission:comments.read')
         ->name('index');
-    Route::get('/create', [CommentsController::class, 'create'])
-        ->middleware('permission:comments.create')
-        ->name('create');
-    Route::post('', [CommentsController::class, 'store'])
-        ->middleware('permission:comments.create')
-        ->name('store');
     Route::get('/{id}', [CommentsController::class, 'show'])
         ->whereNumber('id')
         ->middleware('permission:comments.read')
         ->name('show');
+    Route::post('/{id}/reply', [CommentsController::class, 'reply'])
+        ->whereNumber('id')
+        ->middleware('permission:comments.update')
+        ->name('reply');
     Route::get('/{id}/delete', [CommentsController::class, 'confirmDelete'])
         ->whereNumber('id')
         ->middleware('permission:comments.delete')

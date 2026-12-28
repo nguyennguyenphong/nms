@@ -185,4 +185,10 @@ return [
     'faqBasicDescription' => '填写常见问题、别名标识 (Slug) 及向信众展示的详细解答内容。',
     'faqConfigTitle' => '分类与显示配置',
     'faqConfigDescription' => '选择问题分类、显示顺序以及在网站上的公开状态。',
+    'commentContentTitle' => '评论内容与关联对象',
+    'commentContentDescription' => '指定被评论的内容类型、记录 ID、评论用户及正文内容。',
+    'commentModerationTitle' => '审核与垃圾评论控制',
+    'commentModerationDescription' => '配置审核通过状态、置顶展示或标记垃圾评论及原因。',
+    'commentReplyTitle' => '回复评论',
+    'commentReplyDescription' => '查看现有回复并发布管理员官方回复。',
 ];

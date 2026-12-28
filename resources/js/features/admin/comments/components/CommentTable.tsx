@@ -1,26 +1,17 @@
-import { Link } from '@inertiajs/react';
-import { Badge } from '@mantine/core';
-import type { DataTableColumn } from 'mantine-datatable';
-
+import {
+    QUERY_TO_COLUMN_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
+} from '@/features/admin/comments/constants';
+import {
+    useCommentAdditionalColumns,
+    useCommentColumns,
+} from '@/features/admin/comments/hooks';
+import type { CommentItem } from '@/features/admin/comments/types';
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceTable, {
     type ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
-
-import type { CommentItem } from '@/features/admin/comments/types';
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    is_approved: 'is_approved',
-    is_spam: 'is_spam',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    is_approved: 'is_approved',
-    is_spam: 'is_spam',
-};
 
 interface CommentTableProps {
     items: ResourcePaginatedData<CommentItem>;
@@ -49,66 +40,23 @@ export default function CommentTable({
     onRecordsPerPageChange,
     onPageChange,
 }: CommentTableProps) {
-    const columns: DataTableColumn<CommentItem>[] = [
-        {
-            accessor: 'content',
-            title: 'Nội dung',
-            sortable: false,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.content ?? record.content ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'user_name',
-            title: 'Người bình luận',
-            sortable: false,
-            render: (record) => String(record.user_name ?? '-'),
-        },
-        {
-            accessor: 'commentable_type',
-            title: 'Đối tượng',
-            sortable: false,
-            render: (record) => String(record.commentable_type ?? '-'),
-        },
-        {
-            accessor: 'is_approved',
-            title: 'Đã duyệt',
-            sortable: true,
-            render: (record) => (
-                <Badge color={record.is_approved ? 'green' : 'gray'} variant="light">
-                    {record.is_approved ? 'Hoạt động' : 'Tạm ẩn'}
-                </Badge>
-            ),
-        },
-        {
-            accessor: 'is_spam',
-            title: 'Spam',
-            sortable: true,
-            render: (record) => (
-                <Badge color={record.is_spam ? 'blue' : 'gray'} variant="light">
-                    {record.is_spam ? 'Có' : 'Không'}
-                </Badge>
-            ),
-        },
-    ];
+    const { t } = useTranslation();
+    const columns = useCommentColumns();
+    const additionalColumns = useCommentAdditionalColumns();
 
     return (
         <AdminResourceTable<CommentItem>
-            storeColumnsKey="comments-table"
+            storeColumnsKey="comments-table-v2"
             items={items}
             filters={filters}
             columns={columns}
-            queryToAccessor={QUERY_TO_ACCESSOR}
-            accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy bản ghi nào phù hợp."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo nội dung bình luận hoặc lý do spam..."
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_COLUMN_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            emptyTitle={t('comments.emptyTitle')}
+            emptyDescription={t('comments.emptyDescription')}
+            searchLabel={t('comments.searchLabel')}
+            searchPlaceholder={t('comments.searchPlaceholder')}
             search={search}
             fetching={fetching}
             hasActiveFilters={hasActiveFilters}

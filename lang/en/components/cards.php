@@ -185,4 +185,10 @@ return [
     'faqBasicDescription' => 'Provide the question, canonical slug, and detailed answer displayed to visitors.',
     'faqConfigTitle' => 'Classification & Visibility',
     'faqConfigDescription' => 'Select the topic category, display order, and public visibility status.',
+    'commentContentTitle' => 'Comment Content & Target',
+    'commentContentDescription' => 'Specify target content type, record ID, author, and comment body.',
+    'commentModerationTitle' => 'Moderation & Spam Control',
+    'commentModerationDescription' => 'Configure approval visibility, pinning, or spam flagging with reason.',
+    'commentReplyTitle' => 'Reply to Comment',
+    'commentReplyDescription' => 'View existing replies and post an official administrator response.',
 ];

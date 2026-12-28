@@ -185,4 +185,10 @@ return [
     'faqBasicDescription' => 'Nhập câu hỏi, đường dẫn định danh (slug) và nội dung giải đáp chi tiết hiển thị cho Phật tử.',
     'faqConfigTitle' => 'Phân loại & cấu hình hiển thị',
     'faqConfigDescription' => 'Chọn danh mục chủ đề, thứ tự sắp xếp và trạng thái hiển thị công khai trên website.',
+    'commentContentTitle' => 'Nội dung & đối tượng bình luận',
+    'commentContentDescription' => 'Xác định loại nội dung, mã đối tượng, tác giả và nội dung bình luận.',
+    'commentModerationTitle' => 'Kiểm duyệt & lọc Spam',
+    'commentModerationDescription' => 'Cấu hình phê duyệt hiển thị, ghim lên đầu hoặc đánh dấu spam kèm lý do.',
+    'commentReplyTitle' => 'Trả lời bình luận',
+    'commentReplyDescription' => 'Xem các phản hồi hiện có và gửi câu trả lời chính thức từ ban quản trị.',
 ];

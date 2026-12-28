@@ -1,13 +1,13 @@
-import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { Deferred } from '@inertiajs/react';
+import { Skeleton } from '@mantine/core';
+import { lazy } from 'react';
 
+import { useComment } from '@/features/admin/comments/hooks';
 import type { CommentIndexProps } from '@/features/admin/comments/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import { AppStack } from '@/shared/ui';
 import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
-import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
@@ -25,6 +25,8 @@ export default function CommentIndex({
     stats,
     urls,
 }: CommentIndexProps) {
+    const { t } = useTranslation();
+
     const {
         search,
         setSearch,
@@ -35,39 +37,44 @@ export default function CommentIndex({
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useComment({
         indexUrl: urls.index,
         filters,
     });
 
     return (
-        <AdminLayout title="Quản lý bình luận">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.commentsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Quản lý bình luận"
-                    description="Kiểm duyệt, ghim và lọc bình luận spam."
+                    title={t('pageHeader.commentsTitle')}
+                    description={t('pageHeader.commentsDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Quản lý bình luận' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.comments') },
                     ]}
-                    actions={
-                        urls.create ? (
-                            <AppButton
-                                leftSection={<Icon name="plus" size={17} />}
-                                onClick={() => router.visit(urls.create!)}
-                            >
-                                Thêm mới
-                            </AppButton>
-                        ) : null
-                    }
                 />
 
                 <LazySection height={104}>
-                    <CommentStats stats={stats} />
+                    <Deferred
+                        data="stats"
+                        fallback={<Skeleton height={104} radius="md" animate />}
+                    >
+                        <CommentStats
+                            stats={
+                                stats ?? {
+                                    total: 0,
+                                    approved: 0,
+                                    pending: 0,
+                                    spam: 0,
+                                    deleted: 0,
+                                }
+                            }
+                        />
+                    </Deferred>
                 </LazySection>
 
-                <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                <SectionCard padding="md">
+                    <LazySection height={360}>
                         <CommentTable
                             items={items}
                             filters={filters}
@@ -81,9 +88,9 @@ export default function CommentIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

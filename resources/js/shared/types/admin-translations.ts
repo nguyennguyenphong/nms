@@ -213,6 +213,12 @@ export interface AdminTranslations {
         faqBasicDescription: string;
         faqConfigTitle: string;
         faqConfigDescription: string;
+        commentContentTitle: string;
+        commentContentDescription: string;
+        commentModerationTitle: string;
+        commentModerationDescription: string;
+        commentReplyTitle: string;
+        commentReplyDescription: string;
     };
     errors: {
         "401": {
@@ -692,6 +698,11 @@ export interface AdminTranslations {
         faqsCreateTitle: string;
         faqsCreateDescription: string;
         faqsShowDescription: string;
+        commentsTitle: string;
+        commentsDescription: string;
+        commentsCreateTitle: string;
+        commentsCreateDescription: string;
+        commentsShowDescription: string;
         dashboardTitle: string;
         dashboardDescription: string;
         templeEventCategoryTitle: string;
@@ -1027,6 +1038,8 @@ export interface AdminTranslations {
             templeHeroes: string;
             faqs: string;
             createFaq: string;
+            comments: string;
+            createComment: string;
             createTempleHero: string;
             templeNotificationCampaign: string;
             createTempleNotificationCampaign: string;
@@ -3883,6 +3896,61 @@ export interface AdminTranslations {
             donation: string;
             memorial: string;
             other: string;
+        };
+    };
+    comments: {
+        content: string;
+        contentPlaceholder: string;
+        targetType: string;
+        targetTypePlaceholder: string;
+        targetId: string;
+        targetIdPlaceholder: string;
+        user: string;
+        userPlaceholder: string;
+        isApproved: string;
+        isApprovedDescription: string;
+        isPinned: string;
+        isPinnedDescription: string;
+        isSpam: string;
+        isSpamDescription: string;
+        spamReason: string;
+        spamReasonPlaceholder: string;
+        likeCount: string;
+        approvedAt: string;
+        approvedBy: string;
+        status: string;
+        statusApproved: string;
+        statusPending: string;
+        spamStatus: string;
+        spamFlag: string;
+        cleanFlag: string;
+        pinnedYes: string;
+        pinnedNo: string;
+        totalComments: string;
+        approvedCount: string;
+        spamCount: string;
+        deletedCount: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        replyLabel: string;
+        replyPlaceholder: string;
+        replySubmit: string;
+        replySent: string;
+        repliesTitle: string;
+        noReplies: string;
+        parentCommentNotice: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        moduleLabel: string;
+        deletePageTitle: string;
+        targetTypes: {
+            temple_news: string;
+            temple_event: string;
+            retreat: string;
+            dharma_voice: string;
+            temple_scripture: string;
+            temple_gallery: string;
+            charity_activity: string;
         };
     };
     volunteerTeams: {
