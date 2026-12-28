@@ -23,6 +23,7 @@ Route::prefix('account')->as('account.')->group(function () {
         ->middleware('throttle:10,1')
         ->name('security.sessions.revoke-all');
     Route::delete('/security/sessions/{sessionId}', [AccountSecurityController::class, 'revokeSession'])
+        ->middleware('throttle:20,1')
         ->where('sessionId', '[A-Za-z0-9_-]+')
         ->name('security.sessions.revoke');
 });

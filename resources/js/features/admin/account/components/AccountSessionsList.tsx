@@ -52,7 +52,6 @@ export default function AccountSessionsList({
                         )}
 
                         <AppButton
-                            size="xs"
                             color="red"
                             variant="filled"
                             leftSection={<Icon name="logout" size={14} />}

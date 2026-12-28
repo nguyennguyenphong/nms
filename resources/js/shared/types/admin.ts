@@ -109,6 +109,7 @@ export interface AdminSharedProps extends Record<string, unknown> {
         user: {
             username: string;
             email: string;
+            user_avatar?: string | null;
         } | null;
         templeInfo?: {
             name: string | null;

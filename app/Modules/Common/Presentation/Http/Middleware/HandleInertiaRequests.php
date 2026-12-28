@@ -127,6 +127,7 @@ class HandleInertiaRequests extends Middleware
             'user' => $adminUser ? [
                 'username' => $adminUser->username,
                 'email' => $adminUser->email,
+                'user_avatar' => $adminUser->user_avatar,
             ] : null,
             'templeInfo' => fn (): ?array => $this->resolveAdminTempleInfo(),
             'navigation' => $this->adminNavigation($request),

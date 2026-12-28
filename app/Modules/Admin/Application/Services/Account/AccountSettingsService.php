@@ -6,16 +6,16 @@ namespace App\Modules\Admin\Application\Services\Account;
 
 use App\Helpers\DateTimeHelper;
 use App\Models\User;
-use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use RuntimeException;
 use Throwable;
 
 class AccountSettingsService
 {
+    public function __construct(
+        private readonly AccountMediaHelper $mediaHelper,
+    ) {}
+
     /**
      * Build props for the admin account settings page.
      *
@@ -81,13 +81,13 @@ class AccountSettingsService
             $nextAvatar = $previousAvatar;
 
             if ($hasAvatarUpload) {
-                $newStoredAvatarPath = $this->storeAvatar($avatarFile);
-                $nextAvatar = 'storage/'.$newStoredAvatarPath;
+                $newStoredAvatarPath = $this->mediaHelper->uploadAvatar($avatarFile);
+                $nextAvatar = $newStoredAvatarPath;
             } elseif ($hasAvatarRemoval) {
                 $nextAvatar = null;
             }
 
-            DB::transaction(static function () use ($user, $nextUsername, $nextEmail, $nextPhone, $nextAvatar): void {
+            DB::transaction(function () use ($user, $nextUsername, $nextEmail, $nextPhone, $nextAvatar): void {
                 $user->forceFill([
                     'username' => $nextUsername,
                     'email' => $nextEmail,
@@ -95,52 +95,21 @@ class AccountSettingsService
                     'user_avatar' => $nextAvatar,
                     'updated_by' => $user->id,
                 ])->save();
+
+                $this->mediaHelper->syncUserAvatarMedia($user, $nextAvatar);
             });
 
-            if (
-                is_string($previousAvatar)
-                && $previousAvatar !== $nextAvatar
-                && str_starts_with($previousAvatar, 'storage/avatars/')
-            ) {
-                $this->deleteStoredAvatar(Str::after($previousAvatar, 'storage/'));
+            if (is_string($previousAvatar) && $previousAvatar !== $nextAvatar) {
+                $this->mediaHelper->deletePublicStorageFile($previousAvatar);
             }
 
             return true;
         } catch (Throwable $e) {
             if (is_string($newStoredAvatarPath)) {
-                $this->deleteStoredAvatar($newStoredAvatarPath);
+                $this->mediaHelper->deletePublicStorageFile($newStoredAvatarPath);
             }
 
             throw $e;
-        }
-    }
-
-    private function storeAvatar(UploadedFile $file): string
-    {
-        /** @var FilesystemAdapter $disk */
-        $disk = Storage::disk('public');
-        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'png');
-        $filename = 'avatar-'.Str::random(32).'.'.$extension;
-        $storedPath = $disk->putFileAs('avatars', $file, $filename);
-
-        if (! is_string($storedPath) || $storedPath === '') {
-            throw new RuntimeException('Failed to store admin avatar file.');
-        }
-
-        return $storedPath;
-    }
-
-    private function deleteStoredAvatar(string $relativePath): void
-    {
-        if ($relativePath === '' || ! str_starts_with($relativePath, 'avatars/')) {
-            return;
-        }
-
-        /** @var FilesystemAdapter $disk */
-        $disk = Storage::disk('public');
-
-        if ($disk->exists($relativePath)) {
-            $disk->delete($relativePath);
         }
     }
 }

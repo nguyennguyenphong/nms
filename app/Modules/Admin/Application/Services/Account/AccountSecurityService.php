@@ -113,20 +113,35 @@ class AccountSecurityService
             $session->forceFill([
                 'revoked_at' => now(),
             ])->save();
+
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')
+                    ->where('id', (string) $session->id)
+                    ->where('user_id', $session->user_id)
+                    ->delete();
+            }
         });
     }
 
     public function revokeAllSessions(User $user): int
     {
-        if (! Schema::hasTable('user_sessions')) {
-            return 0;
-        }
-
         return DB::transaction(static function () use ($user): int {
-            return UserSession::query()
-                ->where('user_id', $user->id)
-                ->whereNull('revoked_at')
-                ->update(['revoked_at' => now()]);
+            $revoked = 0;
+
+            if (Schema::hasTable('user_sessions')) {
+                $revoked = UserSession::query()
+                    ->where('user_id', $user->id)
+                    ->whereNull('revoked_at')
+                    ->update(['revoked_at' => now()]);
+            }
+
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
+
+            return $revoked;
         });
     }
 }

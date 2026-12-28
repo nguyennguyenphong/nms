@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
+import { useEffect } from 'react';
 
 import type {
     AccountSettingsData,
@@ -19,6 +20,18 @@ export function useAccountSettings(
         user_avatar: account.user_avatar,
         remove_avatar: false,
     });
+
+    useEffect(() => {
+        form.setData((current) => ({
+            ...current,
+            username: account.username,
+            email: account.email,
+            phone: account.phone ?? '',
+            user_avatar: account.user_avatar,
+            remove_avatar: false,
+        }));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [account.username, account.email, account.phone, account.user_avatar]);
 
     function handleSubmit(event: SyntheticEvent) {
         event.preventDefault();

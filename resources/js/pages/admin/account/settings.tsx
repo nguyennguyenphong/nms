@@ -50,6 +50,7 @@ export default function AccountSettings({
                 <LazySection height={360}>
                     <AccountSettingsForm
                         account={account}
+                        urls={urls}
                         form={form}
                         onSubmit={handleSubmit}
                     />

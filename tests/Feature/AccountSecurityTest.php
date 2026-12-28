@@ -6,8 +6,10 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -83,6 +85,48 @@ test('admin can view and update own account settings', function () {
         ->assertSessionHas('type', 'info')
         ->assertSessionHas('message', trans('admin.messages.noChanges'))
         ->assertRedirect();
+});
+
+test('admin can upload and remove account avatar via shared media pipeline', function () {
+    Storage::fake('public');
+
+    $avatarFile = UploadedFile::fake()->image('admin-avatar.png', 200, 200);
+
+    $this->put(route('admin.account.settings.update'), [
+        'username' => $this->user->username,
+        'email' => $this->user->email,
+        'phone' => $this->user->phone,
+        'user_avatar' => $avatarFile,
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('type', 'success')
+        ->assertRedirect();
+
+    $this->user->refresh();
+    expect($this->user->user_avatar)->not->toBeNull()
+        ->and($this->user->user_avatar)->toStartWith('storage/');
+
+    $relativePath = str_replace('storage/', '', (string) $this->user->user_avatar);
+    Storage::disk('public')->assertExists($relativePath);
+
+    $this->get(route('admin.account.settings'))
+        ->assertStatus(200)
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin.user.user_avatar', $this->user->user_avatar)
+            ->where('account.user_avatar', $this->user->user_avatar)
+        );
+
+    $this->put(route('admin.account.settings.update'), [
+        'username' => $this->user->username,
+        'email' => $this->user->email,
+        'phone' => $this->user->phone,
+        'remove_avatar' => true,
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('type', 'success')
+        ->assertRedirect();
+
+    $this->user->refresh();
+    expect($this->user->user_avatar)->toBeNull();
+    Storage::disk('public')->assertMissing($relativePath);
 });
 
 test('admin password update enforces 8 to 20 chars with letters, mixed case, numbers, and symbols', function () {

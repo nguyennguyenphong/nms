@@ -55,6 +55,7 @@ export default function AdminHeader({
     const { locale, localeOptions } = usePage().props;
     const username = admin.user?.username ?? t('layout.header.admin');
     const initials = username.slice(0, 2).toLocaleUpperCase(locale);
+    const avatarSrc = resolveLogoUrl(admin.user?.user_avatar) ?? undefined;
     const templeLogo = resolveLogoUrl(admin.templeInfo?.logo);
     const templeName = admin.templeInfo?.name?.trim() || 'NMS';
     const templeSlogan = admin.templeInfo?.slogan?.trim() || title;
@@ -242,6 +243,7 @@ export default function AdminHeader({
                                 }}
                             >
                                 <Avatar
+                                    src={avatarSrc}
                                     color="blue"
                                     variant="filled"
                                     radius="xl"
@@ -282,6 +284,7 @@ export default function AdminHeader({
                                 }}
                             >
                                 <Avatar
+                                    src={avatarSrc}
                                     color="blue"
                                     variant="filled"
                                     radius="xl"

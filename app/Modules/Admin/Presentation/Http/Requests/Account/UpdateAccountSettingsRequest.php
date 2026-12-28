@@ -35,7 +35,6 @@ class UpdateAccountSettingsRequest extends BaseFormRequest
                 'string',
                 'min:3',
                 'max:50',
-                'alpha_dash',
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
             'email' => [
