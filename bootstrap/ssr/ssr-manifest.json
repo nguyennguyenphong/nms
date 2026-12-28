@@ -11,8 +11,20 @@
   "resources/js/features/admin/account/components/AccountSessionsList.tsx": [
     "/build/assets/AccountSessionsList-OcBgtazu.js"
   ],
-  "resources/js/features/admin/account/components/AccountSettingsForm.tsx": [
-    "/build/assets/AccountSettingsForm-A8y_BLCd.js"
+  "resources/js/features/admin/account/components/AccountSettingsForm/AccountSettingsForm.tsx": [
+    "/build/assets/AccountSettingsForm-DsX3Spr9.js"
+  ],
+  "resources/js/features/admin/account/components/AccountSettingsForm/components/AccountAvatarSection.tsx": [
+    "/build/assets/AccountSettingsForm-DsX3Spr9.js"
+  ],
+  "resources/js/features/admin/account/components/AccountSettingsForm/components/AccountProfileSection.tsx": [
+    "/build/assets/AccountSettingsForm-DsX3Spr9.js"
+  ],
+  "resources/js/features/admin/account/components/AccountSettingsForm/components/index.ts": [
+    "/build/assets/AccountSettingsForm-DsX3Spr9.js"
+  ],
+  "resources/js/features/admin/account/components/AccountSettingsForm/utils/getAccountSettingsFormData.ts": [
+    "/build/assets/hooks-CVw3MJO7.js"
   ],
   "resources/js/features/admin/account/components/AccountTwoFactorForm.tsx": [
     "/build/assets/AccountTwoFactorForm-SthsC4C8.js"
@@ -21,13 +33,13 @@
     "/build/assets/constants-BdU65qbe.js"
   ],
   "resources/js/features/admin/account/hooks/index.ts": [
-    "/build/assets/hooks-tDZvKlWK.js"
+    "/build/assets/hooks-CVw3MJO7.js"
   ],
   "resources/js/features/admin/account/hooks/useAccountSecurity.ts": [
-    "/build/assets/hooks-tDZvKlWK.js"
+    "/build/assets/hooks-CVw3MJO7.js"
   ],
   "resources/js/features/admin/account/hooks/useAccountSettings.ts": [
-    "/build/assets/hooks-tDZvKlWK.js"
+    "/build/assets/hooks-CVw3MJO7.js"
   ],
   "resources/js/features/admin/activity-log/components/ActivityLogDetailView.tsx": [
     "/build/assets/ActivityLogDetailView-Cbnz4gDv.js"
@@ -2022,10 +2034,10 @@
     "/build/assets/mockPortalData-Bj-3i7ka.js"
   ],
   "resources/js/pages/admin/account/security.tsx": [
-    "/build/assets/security-BrqUcnyg.js"
+    "/build/assets/security-Bu2XCvpA.js"
   ],
   "resources/js/pages/admin/account/settings.tsx": [
-    "/build/assets/settings-C1HYt93n.js"
+    "/build/assets/settings-1fedhidu.js"
   ],
   "resources/js/pages/admin/activity-log/index.tsx": [
     "/build/assets/activity-log-Cyu6Rvuu.js"
@@ -2829,7 +2841,7 @@
   "resources/js/shared/ui/feedback/LazySection.tsx": [
     "/build/assets/LazySection-DHepaTGf.js"
   ],
-  "resources/js/shared/ui/feedback/LoadingOverley.tsx": [],
+  "resources/js/shared/ui/feedback/LoadingOverlay.tsx": [],
   "resources/js/shared/ui/forms/AppDropzone/AppDropzone.constants.ts": [
     "/build/assets/ui-Bdbyi9Ob.js"
   ],

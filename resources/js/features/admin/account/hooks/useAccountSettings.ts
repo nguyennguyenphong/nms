@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { useCallback, useEffect } from 'react';
 
+import { getAccountSettingsFormData } from '@/features/admin/account/components/AccountSettingsForm/utils/getAccountSettingsFormData';
 import type {
     AccountSettingsData,
     AccountSettingsFormData,
@@ -12,24 +13,12 @@ export function useAccountSettings(
     account: AccountSettingsData,
     urls: AccountSettingsUrls,
 ) {
-    const form = useForm<AccountSettingsFormData>({
-        _method: 'put',
-        username: account.username,
-        email: account.email,
-        phone: account.phone ?? '',
-        user_avatar: account.user_avatar,
-        remove_avatar: false,
-    });
+    const form = useForm<AccountSettingsFormData>(
+        getAccountSettingsFormData(account),
+    );
 
     useEffect(() => {
-        form.setData((current) => ({
-            ...current,
-            username: account.username,
-            email: account.email,
-            phone: account.phone ?? '',
-            user_avatar: account.user_avatar,
-            remove_avatar: false,
-        }));
+        form.setData(getAccountSettingsFormData(account));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [account.username, account.email, account.phone, account.user_avatar]);
 

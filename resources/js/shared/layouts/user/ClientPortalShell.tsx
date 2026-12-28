@@ -6,7 +6,7 @@ import {
 } from '@/features/user/context/ClientNavigationContext';
 import type { ClientRouteKey } from '@/features/user/types';
 import BuddhistPortalLayout from '@/shared/layouts/user/BuddhistPortalLayout';
-import LoadingOverlay from '@/shared/ui/feedback/LoadingOverley';
+import LoadingOverlay from '@/shared/ui/feedback/LoadingOverlay';
 
 const LazyHomeView = lazy(() =>
     import('@/pages/user/home/index').then((m) => ({ default: m.HomeView })),

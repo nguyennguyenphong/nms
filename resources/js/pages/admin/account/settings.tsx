@@ -13,7 +13,7 @@ import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const AccountSettingsForm = lazy(
     () =>
-        import('@/features/admin/account/components/AccountSettingsForm'),
+        import('@/features/admin/account/components/AccountSettingsForm/AccountSettingsForm'),
 );
 
 export default function AccountSettings({

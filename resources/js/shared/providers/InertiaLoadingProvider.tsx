@@ -6,7 +6,7 @@ import {
     useState,
     type ReactNode,
 } from 'react';
-import LoadingOverlay from '@/shared/ui/feedback/LoadingOverley';
+import LoadingOverlay from '@/shared/ui/feedback/LoadingOverlay';
 
 export const InertiaLoadingButtonContext = createContext<string | null>(null);
 
