@@ -27,9 +27,13 @@ createInertiaApp({
     setup({ el, App, props }) {
         const initialSystemSettings = props.initialPage.props
             .systemSettings as PublicSystemSettings | undefined;
+        const initialIsAdmin = props.initialPage.component.startsWith('admin/');
         const app = (
             <StrictMode>
-                <AppProviders initialSystemSettings={initialSystemSettings}>
+                <AppProviders
+                    initialSystemSettings={initialSystemSettings}
+                    initialIsAdmin={initialIsAdmin}
+                >
                     <App {...props} />
                 </AppProviders>
             </StrictMode>

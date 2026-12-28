@@ -243,11 +243,14 @@ function buildBrandScale(hex) {
 	];
 }
 var colorSchemeManager = localStorageColorSchemeManager({ key: "mantine-color-scheme-value" });
-function AppProviders({ locale = "vi", initialSystemSettings, children }) {
+function AppProviders({ locale = "vi", initialSystemSettings, initialIsAdmin = false, children }) {
 	const [systemSettings, setSystemSettings] = useState(initialSystemSettings ?? {});
+	const [isAdminPage, setIsAdminPage] = useState(initialIsAdmin);
 	useEffect(() => {
 		if (typeof window === "undefined") return;
 		const removeListener = router.on("success", (event) => {
+			const componentName = event.detail.page.component;
+			setIsAdminPage(typeof componentName === "string" && componentName.startsWith("admin/"));
 			const nextSettings = event.detail.page.props.systemSettings;
 			if (!nextSettings) return;
 			setSystemSettings((prev) => JSON.stringify(prev) === JSON.stringify(nextSettings) ? prev : nextSettings);
@@ -297,6 +300,7 @@ function AppProviders({ locale = "vi", initialSystemSettings, children }) {
 		theme,
 		defaultColorScheme: "light",
 		colorSchemeManager,
+		forceColorScheme: isAdminPage ? void 0 : "light",
 		children: /* @__PURE__ */ jsx(AppDateLocaleProvider, {
 			locale,
 			children: /* @__PURE__ */ jsxs(InertiaLoadingProvider, { children: [/* @__PURE__ */ jsx(Notifications, { position: "top-right" }), children] })

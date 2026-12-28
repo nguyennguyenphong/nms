@@ -10,6 +10,12 @@
     <script>
         (function () {
             try {
+                var isAdmin = @json(str_starts_with($page['component'] ?? '', 'admin/'));
+                if (!isAdmin) {
+                    document.documentElement.setAttribute('data-mantine-color-scheme', 'light');
+                    document.documentElement.classList.remove('dark');
+                    return;
+                }
                 var stored = window.localStorage.getItem('mantine-color-scheme-value');
                 var scheme = stored === 'dark' || stored === 'light'
                     ? stored

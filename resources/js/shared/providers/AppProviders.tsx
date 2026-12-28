@@ -30,6 +30,7 @@ export interface PublicSystemSettings {
 interface AppProvidersProps {
     locale?: string | null;
     initialSystemSettings?: PublicSystemSettings;
+    initialIsAdmin?: boolean;
     children: ReactNode;
 }
 
@@ -94,11 +95,13 @@ const colorSchemeManager = localStorageColorSchemeManager({
 export default function AppProviders({
     locale = 'vi',
     initialSystemSettings,
+    initialIsAdmin = false,
     children,
 }: AppProvidersProps) {
     const [systemSettings, setSystemSettings] = useState<PublicSystemSettings>(
         initialSystemSettings ?? {},
     );
+    const [isAdminPage, setIsAdminPage] = useState<boolean>(initialIsAdmin);
 
     useEffect(() => {
         if (typeof window === 'undefined') {
@@ -106,6 +109,12 @@ export default function AppProviders({
         }
 
         const removeListener = router.on('success', (event) => {
+            const componentName = event.detail.page.component;
+            setIsAdminPage(
+                typeof componentName === 'string' &&
+                    componentName.startsWith('admin/'),
+            );
+
             const nextSettings = event.detail.page.props.systemSettings as
                 | PublicSystemSettings
                 | undefined;
@@ -209,6 +218,7 @@ export default function AppProviders({
             theme={theme}
             defaultColorScheme="light"
             colorSchemeManager={colorSchemeManager}
+            forceColorScheme={isAdminPage ? undefined : 'light'}
         >
             <AppDateLocaleProvider locale={locale}>
                 <InertiaLoadingProvider>
