@@ -1,4 +1,5 @@
 import type { TempleHeroSlideItem } from '@/features/admin/temple-heroes/types';
+import { useTranslation } from '@/shared/i18n';
 import {
     AppActionIcon,
     AppButton,
@@ -29,20 +30,27 @@ export default function HeroItemsSection({
     onUpdate,
     onRemove,
 }: HeroItemsSectionProps) {
+    const { t } = useTranslation();
+
     return (
-        <SectionCard title="Danh sách Slide / Mục Marquee (tùy chọn)">
+        <SectionCard
+            title={t('cards.templeHeroItemsTitle')}
+            description={t('cards.templeHeroItemsDescription')}
+        >
             <AppStack gap="sm">
                 {items.map((slide, index) => (
                     <AppPaper key={index} p="sm">
                         <AppGroup justify="space-between" mb="xs">
                             <AppText size="sm" fw={600}>
-                                Mục #{index + 1}
+                                {t('templeHeroes.itemLabel', {
+                                    index: String(index + 1),
+                                })}
                             </AppText>
                             <AppActionIcon
                                 color="red"
                                 variant="subtle"
                                 onClick={() => onRemove(index)}
-                                aria-label="Xóa mục"
+                                aria-label={t('templeHeroes.removeItem')}
                             >
                                 <Icon name="trash" size={16} />
                             </AppActionIcon>
@@ -50,37 +58,57 @@ export default function HeroItemsSection({
                         <AppGrid>
                             <AppGrid.Col span={{ base: 12, md: 6 }}>
                                 <TextField
-                                    label="Tiêu đề"
+                                    label={t('templeHeroes.itemTitle')}
+                                    placeholder={t('templeHeroes.itemTitlePlaceholder')}
                                     value={slide.title}
                                     onChange={(e) =>
-                                        onUpdate(index, 'title', e.currentTarget.value)
+                                        onUpdate(
+                                            index,
+                                            'title',
+                                            e.currentTarget.value,
+                                        )
                                     }
                                 />
                             </AppGrid.Col>
                             <AppGrid.Col span={{ base: 12, md: 6 }}>
                                 <TextField
-                                    label="Mô tả ngắn"
+                                    label={t('templeHeroes.itemSubtitle')}
+                                    placeholder={t('templeHeroes.itemSubtitlePlaceholder')}
                                     value={slide.subtitle}
                                     onChange={(e) =>
-                                        onUpdate(index, 'subtitle', e.currentTarget.value)
+                                        onUpdate(
+                                            index,
+                                            'subtitle',
+                                            e.currentTarget.value,
+                                        )
                                     }
                                 />
                             </AppGrid.Col>
                             <AppGrid.Col span={{ base: 12, md: 6 }}>
                                 <TextField
-                                    label="Đường dẫn ảnh"
+                                    label={t('templeHeroes.itemImage')}
+                                    placeholder={t('templeHeroes.itemImagePlaceholder')}
                                     value={slide.image}
                                     onChange={(e) =>
-                                        onUpdate(index, 'image', e.currentTarget.value)
+                                        onUpdate(
+                                            index,
+                                            'image',
+                                            e.currentTarget.value,
+                                        )
                                     }
                                 />
                             </AppGrid.Col>
                             <AppGrid.Col span={{ base: 12, md: 6 }}>
                                 <TextField
-                                    label="Liên kết khi nhấp"
+                                    label={t('templeHeroes.itemLink')}
+                                    placeholder={t('templeHeroes.itemLinkPlaceholder')}
                                     value={slide.link}
                                     onChange={(e) =>
-                                        onUpdate(index, 'link', e.currentTarget.value)
+                                        onUpdate(
+                                            index,
+                                            'link',
+                                            e.currentTarget.value,
+                                        )
                                     }
                                 />
                             </AppGrid.Col>
@@ -95,7 +123,7 @@ export default function HeroItemsSection({
                         leftSection={<Icon name="plus" size={16} />}
                         onClick={onAdd}
                     >
-                        Thêm Slide / Mục Marquee
+                        {t('templeHeroes.addItem')}
                     </AppButton>
                 </AppGroup>
             </AppStack>

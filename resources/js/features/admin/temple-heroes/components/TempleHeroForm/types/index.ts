@@ -11,7 +11,8 @@ export interface TempleHeroFormValues {
     hero_mode: string;
     display_type: number;
     description: string;
-    background_image: string;
+    background_image: File | string | null;
+    remove_background_image: boolean;
     background_color: string;
     text_color: string;
     cta_text: string;

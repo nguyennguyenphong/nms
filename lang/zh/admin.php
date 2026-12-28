@@ -58,6 +58,7 @@ return [
     'templeRefugePeriods' => require __DIR__.'/pages/templeRefugePeriods.php',
     'userSessions' => require __DIR__.'/pages/userSessions.php',
     'templeWebAnnouncements' => require __DIR__.'/pages/templeWebAnnouncements.php',
+    'templeHeroes' => require __DIR__.'/pages/templeHeroes.php',
     'volunteerTeams' => require __DIR__.'/pages/volunteerTeams.php',
     'volunteerTeamMembers' => require __DIR__.'/pages/volunteerTeamMembers.php',
     'volunteerAssignments' => require __DIR__.'/pages/volunteerAssignments.php',

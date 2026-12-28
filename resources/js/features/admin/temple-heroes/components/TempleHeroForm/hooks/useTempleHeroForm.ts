@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
+import { useEffect, useRef, type SyntheticEvent } from 'react';
 
 import type { TempleHeroFormValues } from '@/features/admin/temple-heroes/components/TempleHeroForm/types';
 import { getTempleHeroFormData } from '@/features/admin/temple-heroes/components/TempleHeroForm/utils/getTempleHeroFormData';
@@ -20,6 +20,24 @@ export function useTempleHeroForm({
     method = 'post',
 }: UseTempleHeroFormOptions) {
     const form = useForm<TempleHeroFormValues>(getTempleHeroFormData(item));
+    const { setData, setDefaults } = form;
+    const itemRef = useRef(item);
+
+    useEffect(() => {
+        itemRef.current = item;
+    }, [item]);
+
+    useEffect(() => {
+        const currentItem = itemRef.current;
+
+        if (!currentItem) {
+            return;
+        }
+
+        const latestData = getTempleHeroFormData(currentItem);
+        setData(latestData);
+        setDefaults(latestData);
+    }, [item?.id, item?.updated_at, setData, setDefaults]);
 
     const handleAddSlide = () => {
         form.setData('items', [
@@ -49,10 +67,15 @@ export function useTempleHeroForm({
     const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
         if (method === 'put') {
-            form.put(actionUrl);
+            form.transform((data) => ({
+                ...data,
+                _method: 'put',
+            }));
+            form.post(actionUrl, { preserveScroll: true, forceFormData: true });
             return;
         }
-        form.post(actionUrl);
+
+        form.post(actionUrl, { preserveScroll: true, forceFormData: true });
     };
 
     return {

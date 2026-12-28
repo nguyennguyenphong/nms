@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'templeHeroesTitle' => 'Banner Hero',
+    'templeHeroesDescription' => 'Quản lý các khối banner trang chủ và từng chuyên mục trên website.',
+    'templeHeroesCreateTitle' => 'Thêm mới Banner Hero',
+    'templeHeroesCreateDescription' => 'Cấu hình linh động Hero Section trên website (hình nền & chữ, nền màu & chữ, Marquee, Carousel).',
+    'templeHeroesShowDescription' => 'Cấu hình linh động Hero Section trên website.',
     'dashboardTitle' => 'Tổng quan',
     'dashboardDescription' => 'Tổng quan nội dung, thống kê hoạt động và tình trạng hệ thống.',
     'templeEventCategoryTitle' => 'Danh mục sự kiện',
@@ -335,6 +340,8 @@ return [
         'createTempleNews' => 'Tạo tin tức',
         'templeEvent' => 'Sự kiện',
         'createTempleEvent' => 'Tạo sự kiện',
+        'templeHeroes' => 'Banner Hero',
+        'createTempleHero' => 'Thêm mới Banner Hero',
         'templeNotificationCampaign' => 'Chiến dịch thông báo',
         'createTempleNotificationCampaign' => 'Tạo chiến dịch thông báo',
         'templeNotificationTemplate' => 'Mẫu thông báo',

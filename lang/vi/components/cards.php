@@ -175,4 +175,10 @@ return [
     'pagesConfigurationDescription' => 'Thiết lập trạng thái hiển thị công khai và phân loại trang hệ thống.',
     'pagesSeo' => 'Cấu hình SEO trang tĩnh',
     'pagesSeoDescription' => 'Tối ưu tiêu đề và mô tả hiển thị trên công cụ tìm kiếm.',
+    'templeHeroGeneralTitle' => 'Thông tin cơ bản Hero Banner',
+    'templeHeroGeneralDescription' => 'Nhập tiêu đề, đường dẫn tĩnh (slug), chế độ hiển thị, menu áp dụng và mô tả ngắn cho Hero Banner.',
+    'templeHeroStyleTitle' => 'Giao diện, nút bấm & nguồn dữ liệu',
+    'templeHeroStyleDescription' => 'Cấu hình ảnh nền, bảng màu chủ đạo, nút kêu gọi hành động (CTA), nguồn dữ liệu động và trạng thái hiển thị.',
+    'templeHeroItemsTitle' => 'Danh sách nội dung trình chiếu (Slide / Marquee)',
+    'templeHeroItemsDescription' => 'Quản lý các mục slide hoặc thông báo chạy chữ hiển thị trong Hero Banner theo chế độ trình chiếu đã chọn.',
 ];

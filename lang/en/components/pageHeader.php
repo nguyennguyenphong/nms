@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'templeHeroesTitle' => 'Hero Banners',
+    'templeHeroesDescription' => 'Manage homepage and section hero banners across the website.',
+    'templeHeroesCreateTitle' => 'Create Hero Banner',
+    'templeHeroesCreateDescription' => 'Flexibly configure website Hero Sections (Image & Text, Solid Color, Marquee, Carousel).',
+    'templeHeroesShowDescription' => 'Flexibly configure website Hero Section.',
     'dashboardTitle' => 'Overview',
     'dashboardDescription' => 'Content overview, activity statistics, and system status.',
     'templeEventCategoryTitle' => 'Event Categories',
@@ -335,6 +340,8 @@ return [
         'createTempleNews' => 'Create News',
         'templeEvent' => 'Events',
         'createTempleEvent' => 'Create Event',
+        'templeHeroes' => 'Hero Banners',
+        'createTempleHero' => 'Create Hero Banner',
         'templeNotificationCampaign' => 'Notification Campaigns',
         'createTempleNotificationCampaign' => 'Create Notification Campaign',
         'templeNotificationTemplate' => 'Notification Templates',

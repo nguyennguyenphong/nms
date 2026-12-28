@@ -1,12 +1,14 @@
 import { lazy } from 'react';
 
 import type { TempleHeroShowProps } from '@/features/admin/temple-heroes/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import { AppStack, LazySection } from '@/shared/ui';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const TempleHeroForm = lazy(
-    () => import('@/features/admin/temple-heroes/components/TempleHeroForm/TempleHeroForm'),
+    () =>
+        import('@/features/admin/temple-heroes/components/TempleHeroForm/TempleHeroForm'),
 );
 
 export default function TempleHeroShow({
@@ -16,20 +18,28 @@ export default function TempleHeroShow({
     sourceTypeOptions,
     urls,
 }: TempleHeroShowProps) {
+    const { t } = useTranslation();
+    const displayTitle = String(
+        item.title ?? t('pageHeader.templeHeroesTitle'),
+    );
+
     return (
-        <AdminLayout title="Chi tiết - Banner Hero">
+        <AdminLayout title={displayTitle}>
             <AppStack>
                 <PageHeader
-                    title={String(item.title ?? 'Banner Hero')}
-                    description="Cấu hình linh động Hero Section trên website."
+                    title={displayTitle}
+                    description={t('pageHeader.templeHeroesShowDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Banner Hero', href: urls.index },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.templeHeroes'),
+                            href: urls.index,
+                        },
                         { label: String(item.title ?? `#${item.id}`) },
                     ]}
                 />
 
-                <LazySection height={420}>
+                <LazySection height={360}>
                     <TempleHeroForm
                         item={item}
                         menuOptions={menuOptions}

@@ -1,11 +1,13 @@
-import { router } from '@inertiajs/react';
-
-import HeroBasicSection from '@/features/admin/temple-heroes/components/TempleHeroForm/components/HeroBasicSection';
-import HeroItemsSection from '@/features/admin/temple-heroes/components/TempleHeroForm/components/HeroItemsSection';
-import HeroStyleSection from '@/features/admin/temple-heroes/components/TempleHeroForm/components/HeroStyleSection';
-import { useTempleHeroForm } from '@/features/admin/temple-heroes/components/TempleHeroForm/hooks/useTempleHeroForm';
+import {
+    HeroBasicSection,
+    HeroItemsSection,
+    HeroStyleSection,
+} from '@/features/admin/temple-heroes/components/TempleHeroForm/components';
+import { useTempleHeroForm } from '@/features/admin/temple-heroes/components/TempleHeroForm/hooks';
 import type { TempleHeroFormProps } from '@/features/admin/temple-heroes/components/TempleHeroForm/types';
-import { AppButton, AppGroup, AppStack } from '@/shared/ui';
+import { useTranslation } from '@/shared/i18n';
+import { AppStack } from '@/shared/ui';
+import AppActions from '@/shared/ui/actions/AppActions';
 
 export default function TempleHeroForm({
     item,
@@ -17,6 +19,7 @@ export default function TempleHeroForm({
     deleteConfirmationUrl,
     method = 'post',
 }: TempleHeroFormProps) {
+    const { t } = useTranslation();
     const {
         data,
         setData,
@@ -60,29 +63,20 @@ export default function TempleHeroForm({
                     />
                 )}
 
-                <AppGroup justify="space-between">
-                    <AppGroup>
-                        <AppButton type="submit" loading={processing}>
-                            {item ? 'Cập nhật' : 'Tạo mới'}
-                        </AppButton>
-                        <AppButton
-                            variant="default"
-                            onClick={() => router.visit(cancelUrl)}
-                        >
-                            Quay lại
-                        </AppButton>
-                    </AppGroup>
-
-                    {deleteConfirmationUrl && (
-                        <AppButton
-                            color="red"
-                            variant="light"
-                            onClick={() => router.visit(deleteConfirmationUrl)}
-                        >
-                            Xóa bản ghi
-                        </AppButton>
-                    )}
-                </AppGroup>
+                <AppActions
+                    back={{ href: cancelUrl, label: t('actions.backToList') }}
+                    save={{ loading: processing, label: t('actions.save') }}
+                    delete={
+                        item && deleteConfirmationUrl
+                            ? {
+                                  show: true,
+                                  href: deleteConfirmationUrl,
+                                  label: t('actions.delete'),
+                              }
+                            : false
+                    }
+                    scrollTopLabel={t('actions.scrollToTop')}
+                />
             </AppStack>
         </form>
     );

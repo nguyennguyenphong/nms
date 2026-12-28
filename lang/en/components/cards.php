@@ -175,4 +175,10 @@ return [
     'pagesConfigurationDescription' => 'Configure public visibility status and system page classification.',
     'pagesSeo' => 'Static Page SEO',
     'pagesSeoDescription' => 'Customize meta title and description for search engines.',
+    'templeHeroGeneralTitle' => 'Hero Banner Basic Information',
+    'templeHeroGeneralDescription' => 'Provide the title, canonical slug, display mode, target menu, and short description for the Hero Banner.',
+    'templeHeroStyleTitle' => 'Appearance, CTA & Data Source',
+    'templeHeroStyleDescription' => 'Configure background image, color palette, call-to-action button, dynamic data source, and active status.',
+    'templeHeroItemsTitle' => 'Slides & Marquee Items',
+    'templeHeroItemsDescription' => 'Manage the slide or marquee items displayed in the Hero Banner for the selected presentation mode.',
 ];

@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'templeHeroesTitle' => 'Hero 横幅',
+    'templeHeroesDescription' => '管理网站首页及各栏目的 Hero 横幅区块。',
+    'templeHeroesCreateTitle' => '新增 Hero 横幅',
+    'templeHeroesCreateDescription' => '灵活配置网站 Hero 区块（图文、纯色、跑马灯、轮播幻灯片）。',
+    'templeHeroesShowDescription' => '灵活配置网站 Hero 区块。',
     'dashboardTitle' => '概览',
     'dashboardDescription' => '内容概览、活动统计及系统状态。',
     'templeEventCategoryTitle' => '活动类别',
@@ -335,6 +340,8 @@ return [
         'createTempleNews' => '创建新闻',
         'templeEvent' => '活动',
         'createTempleEvent' => '创建活动',
+        'templeHeroes' => 'Hero 横幅',
+        'createTempleHero' => '新增 Hero 横幅',
         'templeNotificationCampaign' => '通知活动',
         'createTempleNotificationCampaign' => '创建通知活动',
         'templeNotificationTemplate' => '通知模板',

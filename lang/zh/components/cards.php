@@ -175,4 +175,10 @@ return [
     'pagesConfigurationDescription' => '配置公开显示状态及系统默认页面分类。',
     'pagesSeo' => '静态页面 SEO 配置',
     'pagesSeoDescription' => '优化搜索引擎显示的 Meta 标题和描述。',
+    'templeHeroGeneralTitle' => 'Hero 横幅基本信息',
+    'templeHeroGeneralDescription' => '填写 Hero 横幅的标题、静态路径 (Slug)、展示模式、关联菜单及简短描述。',
+    'templeHeroStyleTitle' => '外观样式、按钮与数据源',
+    'templeHeroStyleDescription' => '配置背景图片、主题配色、行动号召按钮 (CTA)、动态数据源及启用状态。',
+    'templeHeroItemsTitle' => '轮播与跑马灯内容列表',
+    'templeHeroItemsDescription' => '根据所选展示模式管理 Hero 横幅中显示的轮播或跑马灯条目。',
 ];

@@ -1,5 +1,8 @@
+import { Stack } from '@mantine/core';
+
 import type { TempleHeroFormValues } from '@/features/admin/temple-heroes/components/TempleHeroForm/types';
 import type { SelectOption } from '@/features/admin/temple-heroes/types';
+import { useTranslation } from '@/shared/i18n';
 import {
     AppGrid,
     SectionCard,
@@ -26,22 +29,32 @@ export default function HeroBasicSection({
     heroModeOptions,
     onChange,
 }: HeroBasicSectionProps) {
+    const { t } = useTranslation();
+
     return (
-        <SectionCard title="Cấu hình chung">
-            <AppGrid>
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
+        <SectionCard
+            title={t('cards.templeHeroGeneralTitle')}
+            description={t('cards.templeHeroGeneralDescription')}
+        >
+            <Stack gap="md">
+                <AppGrid>
+                <AppGrid.Col span={12}>
                     <TextField
                         required
-                        label="Tiêu đề Hero"
+                        autoFocus
+                        label={t('templeHeroes.title')}
+                        placeholder={t('templeHeroes.titlePlaceholder')}
                         value={data.title}
                         error={errors.title}
                         onChange={(e) => onChange('title', e.currentTarget.value)}
                     />
                 </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
+                <AppGrid.Col span={12}>
                     <TextField
                         required
-                        label="Mã định danh (Slug)"
+                        label={t('templeHeroes.slug')}
+                        placeholder={t('templeHeroes.slugPlaceholder')}
+                        description={t('input.helptexts.slug')}
                         value={data.slug}
                         error={errors.slug}
                         onChange={(e) => onChange('slug', e.currentTarget.value)}
@@ -50,20 +63,22 @@ export default function HeroBasicSection({
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <SelectField
                         required
-                        label="Chế độ hiển thị (Hero Mode)"
-                        placeholder="Chọn chế độ hiển thị"
+                        label={t('templeHeroes.heroModeSelect')}
+                        placeholder={t('templeHeroes.heroModePlaceholder')}
                         data={heroModeOptions}
                         value={data.hero_mode}
                         error={errors.hero_mode}
-                        onChange={(value) => onChange('hero_mode', value ?? 'image_text')}
+                        onChange={(value) =>
+                            onChange('hero_mode', value ?? 'image_text')
+                        }
                     />
                 </AppGrid.Col>
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <SelectField
                         searchable
                         clearable
-                        label="Menu / Trang áp dụng (để trống = toàn trang)"
-                        placeholder="Chọn menu"
+                        label={t('templeHeroes.menuSelectLabel')}
+                        placeholder={t('templeHeroes.menuPlaceholder')}
                         data={menuOptions}
                         value={data.menu_id || null}
                         error={errors.menu_id}
@@ -73,14 +88,17 @@ export default function HeroBasicSection({
                 <AppGrid.Col span={12}>
                     <TextareaField
                         autosize
-                        minRows={2}
-                        label="Mô tả / Phụ đề"
+                        label={t('templeHeroes.description')}
+                        placeholder={t('templeHeroes.descriptionPlaceholder')}
                         value={data.description}
                         error={errors.description}
-                        onChange={(e) => onChange('description', e.currentTarget.value)}
+                        onChange={(e) =>
+                            onChange('description', e.currentTarget.value)
+                        }
                     />
                 </AppGrid.Col>
             </AppGrid>
+            </Stack>
         </SectionCard>
     );
 }

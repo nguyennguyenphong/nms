@@ -1,12 +1,14 @@
 import { lazy } from 'react';
 
 import type { TempleHeroCreateProps } from '@/features/admin/temple-heroes/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import { AppStack, LazySection } from '@/shared/ui';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const TempleHeroForm = lazy(
-    () => import('@/features/admin/temple-heroes/components/TempleHeroForm/TempleHeroForm'),
+    () =>
+        import('@/features/admin/temple-heroes/components/TempleHeroForm/TempleHeroForm'),
 );
 
 export default function TempleHeroCreate({
@@ -15,20 +17,25 @@ export default function TempleHeroCreate({
     sourceTypeOptions,
     urls,
 }: TempleHeroCreateProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Thêm mới - Banner Hero">
+        <AdminLayout title={t('pageHeader.templeHeroesCreateTitle')}>
             <AppStack>
                 <PageHeader
-                    title="Thêm mới Banner Hero"
-                    description="Cấu hình linh động Hero Section trên website (hình nền & chữ, nền màu & chữ, Marquee, Carousel)."
+                    title={t('pageHeader.templeHeroesCreateTitle')}
+                    description={t('pageHeader.templeHeroesCreateDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Banner Hero', href: urls.index },
-                        { label: 'Thêm mới' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.templeHeroes'),
+                            href: urls.index,
+                        },
+                        { label: t('pageHeader.breadcrumbs.createTempleHero') },
                     ]}
                 />
 
-                <LazySection height={420}>
+                <LazySection height={360}>
                     <TempleHeroForm
                         menuOptions={menuOptions}
                         heroModeOptions={heroModeOptions}

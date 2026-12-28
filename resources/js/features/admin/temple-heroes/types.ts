@@ -31,6 +31,7 @@ export interface TempleHeroItem extends BaseResourceRecord {
     items: TempleHeroSlideItem[];
     is_active: boolean;
     menu_id: string | number | boolean | null;
+    menu_name?: string | null;
     slug: string | number | boolean | null;
     source_limit: number | null;
     source_type: string | number | boolean | null;
@@ -45,10 +46,11 @@ export interface TempleHeroItem extends BaseResourceRecord {
 export interface TempleHeroIndexProps {
     items: ResourcePaginatedData<TempleHeroItem>;
     filters: BaseResourceFilters;
-    stats: {
+    stats?: {
         total: number;
         active: number;
         inactive: number;
+        deleted: number;
     };
     urls: {
         index: string;

@@ -13,7 +13,9 @@ use Illuminate\Support\Facades\Schema;
 
 class TempleHeroDisplayService
 {
-    public const CACHE_KEY_PREFIX = 'public:temple_heroes:v1:';
+    public const CACHE_KEY_PREFIX = 'public:temple_heroes:v2:';
+
+    public const CACHE_VERSION_KEY = 'public:temple_heroes:version';
 
     /**
      * Fetch active hero sections for public website rendering.
@@ -24,17 +26,43 @@ class TempleHeroDisplayService
     public function getActiveHeroes(?int $menuId = null): array
     {
         try {
-            $heroes = [];
-
-            if (Schema::hasTable('temple_heroes')) {
-                $cacheKey = self::CACHE_KEY_PREFIX.($menuId !== null ? (string) $menuId : 'all');
-                $heroes = Cache::remember($cacheKey, now()->addMinutes(30), fn (): array => $this->queryActiveHeroes($menuId));
+            if (! Schema::hasTable('temple_heroes')) {
+                return [];
             }
 
-            return $heroes;
+            $version = $this->getCacheVersion();
+            $cacheKey = self::CACHE_KEY_PREFIX."{$version}:".($menuId !== null ? (string) $menuId : 'all');
+
+            return Cache::remember(
+                $cacheKey,
+                now()->addMinutes(30),
+                fn (): array => $this->queryActiveHeroes($menuId),
+            );
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    public function clearCache(): void
+    {
+        try {
+            $next = $this->getCacheVersion() + 1;
+            Cache::forever(self::CACHE_VERSION_KEY, $next);
+        } catch (\Throwable) {
+            // Ignore cache driver failures during non-critical invalidation.
+        }
+    }
+
+    private function getCacheVersion(): int
+    {
+        $version = Cache::get(self::CACHE_VERSION_KEY);
+        if (is_numeric($version) && (int) $version > 0) {
+            return (int) $version;
+        }
+
+        Cache::forever(self::CACHE_VERSION_KEY, 1);
+
+        return 1;
     }
 
     /**
@@ -55,11 +83,6 @@ class TempleHeroDisplayService
             ->all();
     }
 
-    public function clearCache(): void
-    {
-        Cache::forget(self::CACHE_KEY_PREFIX.'all');
-    }
-
     /**
      * @return array<string, mixed>
      */
@@ -70,21 +93,33 @@ class TempleHeroDisplayService
             $items = $this->resolveSourceItems($hero->source_type, max(1, (int) ($hero->source_limit ?? 5)));
         }
 
+        $sanitizedItems = array_map(fn (mixed $item): array => is_array($item) ? [
+            'title' => (string) ($item['title'] ?? ''),
+            'subtitle' => (string) ($item['subtitle'] ?? ''),
+            'image' => $this->sanitizeUrl($item['image'] ?? null),
+            'link' => $this->sanitizeUrl($item['link'] ?? null),
+        ] : [
+            'title' => '',
+            'subtitle' => '',
+            'image' => null,
+            'link' => null,
+        ], $items);
+
         return [
             'id' => (int) $hero->id,
             'slug' => $hero->slug,
             'hero_mode' => $hero->hero_mode ?: 'image_text',
             'title' => $hero->title,
             'description' => $hero->description,
-            'background_image' => $hero->background_image,
+            'background_image' => $this->sanitizeUrl($hero->background_image),
             'background_color' => $hero->background_color ?: '#7c2d12',
             'text_color' => $hero->text_color ?: '#ffffff',
             'cta_text' => $hero->cta_text,
-            'cta_link' => $hero->cta_link,
+            'cta_link' => $this->sanitizeUrl($hero->cta_link),
             'overlay_opacity' => (int) ($hero->overlay_opacity ?? 40),
             'marquee_speed' => max(5, (int) ($hero->marquee_speed ?? 30)),
             'autoplay_interval' => max(1500, (int) ($hero->autoplay_interval ?? 5000)),
-            'items' => $items,
+            'items' => $sanitizedItems,
         ];
     }
 
@@ -97,12 +132,13 @@ class TempleHeroDisplayService
             return TempleNews::query()
                 ->where('status', 'published')
                 ->orderByDesc('published_at')
+                ->orderByDesc('id')
                 ->limit($limit)
-                ->get(['title', 'summary', 'featured_image', 'slug'])
+                ->get(['title', 'summary', 'thumbnail', 'banner', 'slug'])
                 ->map(static fn (TempleNews $n): array => [
                     'title' => $n->title,
                     'subtitle' => $n->summary,
-                    'image' => $n->featured_image,
+                    'image' => $n->banner ?: $n->thumbnail,
                     'link' => route('news.show', ['slug' => $n->slug]),
                 ])
                 ->all();
@@ -110,42 +146,62 @@ class TempleHeroDisplayService
 
         if ($sourceType === 'upcoming_event' && Schema::hasTable('temple_events')) {
             return TempleEvent::query()
-                ->where('is_active', true)
+                ->whereIn('status', ['published', 'upcoming', 'ongoing'])
                 ->orderByDesc('start_date')
+                ->orderByDesc('id')
                 ->limit($limit)
-                ->get(['title', 'short_description', 'featured_image'])
+                ->get(['title', 'description', 'thumbnail', 'banner'])
                 ->map(static fn (TempleEvent $e): array => [
                     'title' => $e->title,
-                    'subtitle' => $e->short_description,
-                    'image' => $e->featured_image,
-                    'link' => null,
+                    'subtitle' => $e->description,
+                    'image' => $e->banner ?: $e->thumbnail,
+                    'link' => route('ritual-retreat.index'),
                 ])
                 ->all();
         }
 
-        return $this->resolveRetreatItems($sourceType, $limit);
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function resolveRetreatItems(string $sourceType, int $limit): array
-    {
-        if ($sourceType !== 'featured_retreat' || ! Schema::hasTable('retreats')) {
-            return [];
+        if ($sourceType === 'featured_retreat' && Schema::hasTable('retreats')) {
+            return Retreat::query()
+                ->whereIn('status', ['published', 'upcoming', 'ongoing'])
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get(['retreat_name', 'description', 'thumbnail', 'banner'])
+                ->map(static fn (Retreat $r): array => [
+                    'title' => $r->retreat_name,
+                    'subtitle' => $r->description,
+                    'image' => $r->banner ?: $r->thumbnail,
+                    'link' => route('ritual-retreat.index'),
+                ])
+                ->all();
         }
 
-        return Retreat::query()
-            ->where('is_active', true)
-            ->orderByDesc('id')
-            ->limit($limit)
-            ->get(['title', 'description', 'featured_image'])
-            ->map(static fn (Retreat $r): array => [
-                'title' => $r->title,
-                'subtitle' => $r->description,
-                'image' => $r->featured_image,
-                'link' => route('ritual-retreat.index'),
-            ])
-            ->all();
+        return [];
+    }
+
+    private function sanitizeUrl(mixed $url): ?string
+    {
+        if (! is_string($url)) {
+            return null;
+        }
+
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (str_starts_with($trimmed, 'storage/')) {
+            return '/'.$trimmed;
+        }
+
+        if (str_starts_with($trimmed, '/') && ! str_starts_with($trimmed, '//')) {
+            return $trimmed;
+        }
+
+        $scheme = parse_url($trimmed, PHP_URL_SCHEME);
+        if (is_string($scheme) && in_array(strtolower($scheme), ['http', 'https'], true)) {
+            return $trimmed;
+        }
+
+        return null;
     }
 }

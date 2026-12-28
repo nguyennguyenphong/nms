@@ -1,12 +1,14 @@
-import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { Deferred, router } from '@inertiajs/react';
+import { Skeleton } from '@mantine/core';
+import { lazy } from 'react';
 
+import { useTempleHero } from '@/features/admin/temple-heroes/hooks';
 import type { TempleHeroIndexProps } from '@/features/admin/temple-heroes/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
+import { AppStack } from '@/shared/ui';
 import AppButton from '@/shared/ui/actions/AppButton';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
@@ -25,6 +27,8 @@ export default function TempleHeroIndex({
     stats,
     urls,
 }: TempleHeroIndexProps) {
+    const { t } = useTranslation();
+
     const {
         search,
         setSearch,
@@ -35,20 +39,20 @@ export default function TempleHeroIndex({
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useTempleHero({
         indexUrl: urls.index,
         filters,
     });
 
     return (
-        <AdminLayout title="Banner Hero">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.templeHeroesTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Banner Hero"
-                    description="Quản lý các khối banner trang chủ và từng chuyên mục."
+                    title={t('pageHeader.templeHeroesTitle')}
+                    description={t('pageHeader.templeHeroesDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Banner Hero' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.templeHeroes') },
                     ]}
                     actions={
                         urls.create ? (
@@ -56,18 +60,32 @@ export default function TempleHeroIndex({
                                 leftSection={<Icon name="plus" size={17} />}
                                 onClick={() => router.visit(urls.create!)}
                             >
-                                Thêm mới
+                                {t('actions.create')}
                             </AppButton>
                         ) : null
                     }
                 />
 
                 <LazySection height={104}>
-                    <TempleHeroStats stats={stats} />
+                    <Deferred
+                        data="stats"
+                        fallback={<Skeleton height={104} radius="md" animate />}
+                    >
+                        <TempleHeroStats
+                            stats={
+                                stats ?? {
+                                    total: 0,
+                                    active: 0,
+                                    inactive: 0,
+                                    deleted: 0,
+                                }
+                            }
+                        />
+                    </Deferred>
                 </LazySection>
 
-                <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                <SectionCard padding="md">
+                    <LazySection height={360}>
                         <TempleHeroTable
                             items={items}
                             filters={filters}
@@ -81,9 +99,9 @@ export default function TempleHeroIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,41 +1,17 @@
-import { Link } from '@inertiajs/react';
-import { Badge } from '@mantine/core';
-import type { DataTableColumn } from 'mantine-datatable';
-
+import {
+    QUERY_TO_COLUMN_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
+} from '@/features/admin/temple-heroes/constants';
+import {
+    useHeroAdditionalColumns,
+    useHeroColumns,
+} from '@/features/admin/temple-heroes/hooks';
+import type { TempleHeroItem } from '@/features/admin/temple-heroes/types';
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceTable, {
     type ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
-
-import type { TempleHeroItem } from '@/features/admin/temple-heroes/types';
-
-const HERO_MODE_LABELS: Record<string, string> = {
-    image_text: 'Hình nền & Chữ',
-    color_text: 'Nền màu & Chữ',
-    marquee_text: 'Marquee Chữ',
-    marquee_image: 'Marquee Ảnh',
-    marquee_mixed: 'Marquee Ảnh & Chữ',
-    carousel: 'Carousel Slide',
-};
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    title: 'title',
-    heroMode: 'hero_mode',
-    hero_mode: 'hero_mode',
-    displayOrder: 'display_order',
-    display_order: 'display_order',
-    is_active: 'is_active',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    title: 'title',
-    hero_mode: 'heroMode',
-    display_order: 'displayOrder',
-    is_active: 'isActive',
-};
 
 interface TempleHeroTableProps {
     items: ResourcePaginatedData<TempleHeroItem>;
@@ -64,67 +40,23 @@ export default function TempleHeroTable({
     onRecordsPerPageChange,
     onPageChange,
 }: TempleHeroTableProps) {
-    const columns: DataTableColumn<TempleHeroItem>[] = [
-        {
-            accessor: 'title',
-            title: 'Tiêu đề',
-            sortable: true,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.title ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'hero_mode',
-            title: 'Kiểu hiển thị',
-            sortable: true,
-            render: (record) => (
-                <Badge variant="light" color="indigo">
-                    {HERO_MODE_LABELS[record.hero_mode] ?? record.hero_mode}
-                </Badge>
-            ),
-        },
-        {
-            accessor: 'source_type',
-            title: 'Nguồn dữ liệu',
-            render: (record) => (
-                <Badge variant="light">{String(record.source_type ?? 'manual')}</Badge>
-            ),
-        },
-        {
-            accessor: 'display_order',
-            title: 'Thứ tự',
-            sortable: true,
-            render: (record) => String(record.display_order ?? 0),
-        },
-        {
-            accessor: 'is_active',
-            title: 'Trạng thái',
-            sortable: true,
-            render: (record) => (
-                <Badge color={record.is_active ? 'green' : 'gray'} variant="light">
-                    {record.is_active ? 'Hoạt động' : 'Tạm ẩn'}
-                </Badge>
-            ),
-        },
-    ];
+    const { t } = useTranslation();
+    const columns = useHeroColumns();
+    const additionalColumns = useHeroAdditionalColumns();
 
     return (
         <AdminResourceTable<TempleHeroItem>
-            storeColumnsKey="temple-heroes-table"
+            storeColumnsKey="temple-heroes-table-v2"
             items={items}
             filters={filters}
             columns={columns}
-            queryToAccessor={QUERY_TO_ACCESSOR}
-            accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy Hero banner nào."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo tiêu đề, mô tả hoặc mã định danh..."
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_COLUMN_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            emptyTitle={t('templeHeroes.emptyTitle')}
+            emptyDescription={t('templeHeroes.emptyDescription')}
+            searchLabel={t('templeHeroes.searchLabel')}
+            searchPlaceholder={t('templeHeroes.searchPlaceholder')}
             search={search}
             fetching={fetching}
             hasActiveFilters={hasActiveFilters}
