@@ -5,6 +5,16 @@
 @import '@mantine/notifications/styles.css';
 @import 'tailwindcss';
 
+@custom-variant dark (&:where([data-mantine-color-scheme="dark"], [data-mantine-color-scheme="dark"] *));
+
+[data-mantine-color-scheme="light"] body {
+    color: var(--app-light-font-color, var(--mantine-color-text));
+}
+
+[data-mantine-color-scheme="dark"] body {
+    color: var(--mantine-color-text);
+}
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 

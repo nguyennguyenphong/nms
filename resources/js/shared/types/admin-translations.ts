@@ -458,6 +458,8 @@ export interface AdminTranslations {
             toggleSidebar: string;
             searchQuickly: string;
             language: string;
+            switchToLightMode: string;
+            switchToDarkMode: string;
             settings: string;
             appearance: string;
             security: string;

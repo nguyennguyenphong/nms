@@ -7,6 +7,19 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <script>
+        (function () {
+            try {
+                var stored = window.localStorage.getItem('mantine-color-scheme-value');
+                var scheme = stored === 'dark' || stored === 'light'
+                    ? stored
+                    : (stored === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-mantine-color-scheme', scheme);
+                document.documentElement.classList.toggle('dark', scheme === 'dark');
+            } catch (e) {}
+        })();
+    </script>
+
     <link rel="icon" href="{{ asset('assets/images/favicon/favicon.ico') }}">
 
     @if (config('services.cloudflare.turnstile.enabled') && filled(config('services.cloudflare.turnstile.site_key')))

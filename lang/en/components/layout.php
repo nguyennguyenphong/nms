@@ -6,6 +6,8 @@ return [
         'toggleSidebar' => 'Toggle sidebar',
         'searchQuickly' => 'Search quickly',
         'language' => 'Language',
+        'switchToLightMode' => 'Switch to light mode',
+        'switchToDarkMode' => 'Switch to dark mode',
         'settings' => 'Settings',
         'appearance' => 'Appearance',
         'security' => 'Security',

@@ -6,6 +6,8 @@ return [
         'toggleSidebar' => 'Bật/tắt thanh bên',
         'searchQuickly' => 'Tìm kiếm nhanh',
         'language' => 'Ngôn ngữ',
+        'switchToLightMode' => 'Chuyển sang chế độ sáng',
+        'switchToDarkMode' => 'Chuyển sang chế độ tối',
         'settings' => 'Cài đặt',
         'appearance' => 'Giao diện',
         'security' => 'Bảo mật',

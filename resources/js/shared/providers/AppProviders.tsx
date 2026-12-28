@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import {
     MantineProvider,
     createTheme,
+    localStorageColorSchemeManager,
     type MantineColorsTuple,
 } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
@@ -86,6 +87,10 @@ function buildBrandScale(hex: string): MantineColorsTuple {
     ];
 }
 
+const colorSchemeManager = localStorageColorSchemeManager({
+    key: 'mantine-color-scheme-value',
+});
+
 export default function AppProviders({
     locale = 'vi',
     initialSystemSettings,
@@ -169,10 +174,11 @@ export default function AppProviders({
         }
 
         if (fontColor) {
-            document.body.style.color = fontColor;
+            root.style.setProperty('--app-light-font-color', fontColor);
         } else {
-            document.body.style.removeProperty('color');
+            root.style.removeProperty('--app-light-font-color');
         }
+        document.body.style.removeProperty('color');
 
         if (primaryColorHex) {
             root.style.setProperty('--app-primary-color', primaryColorHex);
@@ -189,17 +195,21 @@ export default function AppProviders({
                 fontFamily,
                 ...(primaryColorHex
                     ? {
-                          colors: { brand: buildBrandScale(primaryColorHex) },
-                          primaryColor: 'brand',
-                          primaryShade: 6,
-                      }
+                        colors: { brand: buildBrandScale(primaryColorHex) },
+                        primaryColor: 'brand',
+                        primaryShade: 6,
+                    }
                     : {}),
             }),
         [fontFamily, primaryColorHex],
     );
 
     return (
-        <MantineProvider theme={theme}>
+        <MantineProvider
+            theme={theme}
+            defaultColorScheme="light"
+            colorSchemeManager={colorSchemeManager}
+        >
             <AppDateLocaleProvider locale={locale}>
                 <InertiaLoadingProvider>
                     <Notifications position="top-right" />

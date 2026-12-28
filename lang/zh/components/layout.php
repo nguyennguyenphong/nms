@@ -6,6 +6,8 @@ return [
         'toggleSidebar' => '切换侧边栏',
         'searchQuickly' => '快速搜索',
         'language' => '语言',
+        'switchToLightMode' => '切换到浅色模式',
+        'switchToDarkMode' => '切换到深色模式',
         'settings' => '设置',
         'appearance' => '外观',
         'security' => '安全',

@@ -7,6 +7,8 @@ import {
     Menu,
     ActionIcon,
     Image,
+    useComputedColorScheme,
+    useMantineColorScheme,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 
@@ -55,6 +57,18 @@ export default function AdminHeader({
     const templeName = admin.templeInfo?.name?.trim() || 'NMS';
     const templeSlogan = admin.templeInfo?.slogan?.trim() || title;
     const [opened, { open, close }] = useDisclosure(false);
+
+    const { setColorScheme } = useMantineColorScheme();
+    const computedColorScheme = useComputedColorScheme('light', {
+        getInitialValueInEffect: true,
+    });
+    const isDark = computedColorScheme === 'dark';
+
+    const toggleColorScheme = () => {
+        const nextScheme = isDark ? 'light' : 'dark';
+        setColorScheme(nextScheme);
+        document.documentElement.classList.toggle('dark', nextScheme === 'dark');
+    };
 
     const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -151,6 +165,34 @@ export default function AdminHeader({
                         switchUrl={admin.routes.localeSwitch}
                         label={t('layout.header.language')}
                     />
+
+                    <Tooltip
+                        label={
+                            isDark
+                                ? t('layout.header.switchToLightMode')
+                                : t('layout.header.switchToDarkMode')
+                        }
+                        position="bottom"
+                        withArrow
+                    >
+                        <ActionIcon
+                            variant="default"
+                            aria-label={
+                                isDark
+                                    ? t('layout.header.switchToLightMode')
+                                    : t('layout.header.switchToDarkMode')
+                            }
+                            size="lg"
+                            flex="0 0 auto"
+                            onClick={toggleColorScheme}
+                        >
+                            {isDark ? (
+                                <Icon name="sun" size={18} />
+                            ) : (
+                                <Icon name="moon" size={18} />
+                            )}
+                        </ActionIcon>
+                    </Tooltip>
 
                     <Tooltip
                         label={isFullscreen ? t('overlay.tooltip.exitFullscreen') : t('overlay.tooltip.enterFullscreen')}
