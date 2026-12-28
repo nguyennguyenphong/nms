@@ -61,6 +61,9 @@ Route::middleware('web')->group(function () {
      * FAQ page route
      */
     Route::get('/hoi-dap', [FAQController::class, 'index'])->name('faq.index');
+    Route::post('/hoi-dap', [FAQController::class, 'store'])
+        ->middleware('throttle:5,10')
+        ->name('faq.store');
 
     /**
      * Search page route

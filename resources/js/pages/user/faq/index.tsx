@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { notifications } from '@mantine/notifications';
 import { useMemo, useState, type SyntheticEvent } from 'react';
 
@@ -16,25 +16,59 @@ import {
     AppModal,
     AppStack,
     EmptyState,
+    SelectField,
     TextareaField,
     TextField,
 } from '@/shared/ui';
 
-export function FaqView() {
+export interface PublicFaqItem {
+    id: number;
+    slug?: string | null;
+    category_key?: string;
+    category: string;
+    question: string;
+    answer: string;
+    is_featured?: boolean;
+}
+
+interface FaqViewProps {
+    faqs?: PublicFaqItem[];
+    formCategoryOptions?: Array<{ value: string; label: string }>;
+    submitUrl?: string;
+}
+
+export function FaqView({
+    faqs,
+    formCategoryOptions = [],
+    submitUrl = '/hoi-dap',
+}: FaqViewProps) {
+    const pageProps = usePage().props as {
+        auth?: { user?: { name?: string; email?: string } | null };
+    };
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState<string | null>(null);
     const [askOpen, setAskOpen] = useState(false);
-    const [questionTitle, setQuestionTitle] = useState('');
-    const [questionEmail, setQuestionEmail] = useState('');
+
+    const askForm = useForm({
+        asker_name: pageProps.auth?.user?.name ?? '',
+        asker_email: pageProps.auth?.user?.email ?? '',
+        category: formCategoryOptions[0]?.value ?? 'general',
+        question: '',
+    });
+
+    const sourceFaqs = useMemo(
+        () => (faqs && faqs.length > 0 ? faqs : MOCK_FAQS),
+        [faqs],
+    );
 
     const categoryOptions = useMemo(() => {
-        const unique = Array.from(new Set(MOCK_FAQS.map((f) => f.category)));
+        const unique = Array.from(new Set(sourceFaqs.map((f) => f.category)));
         return unique.map((c) => ({ value: c, label: c }));
-    }, []);
+    }, [sourceFaqs]);
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
-        return MOCK_FAQS.filter((item) => {
+        return sourceFaqs.filter((item) => {
             const matchQ =
                 !q ||
                 item.question.toLowerCase().includes(q) ||
@@ -42,19 +76,23 @@ export function FaqView() {
             const matchCat = !category || item.category === category;
             return matchQ && matchCat;
         });
-    }, [search, category]);
+    }, [sourceFaqs, search, category]);
 
     const handleAskSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
-        if (!questionTitle.trim()) return;
-        notifications.show({
-            title: 'Đã tiếp nhận Câu hỏi',
-            message: 'Quý Thầy Ban Hoằng pháp sẽ phản hồi qua email trong thời gian sớm nhất.',
-            color: 'teal',
+        askForm.post(submitUrl, {
+            preserveScroll: true,
+            onSuccess: () => {
+                notifications.show({
+                    title: 'Đã tiếp nhận Câu hỏi',
+                    message:
+                        'Quý Thầy Ban Hoằng pháp sẽ giải đáp và gửi phản hồi qua email trong thời gian sớm nhất.',
+                    color: 'teal',
+                });
+                setAskOpen(false);
+                askForm.reset('question');
+            },
         });
-        setAskOpen(false);
-        setQuestionTitle('');
-        setQuestionEmail('');
     };
 
     return (
@@ -120,26 +158,62 @@ export function FaqView() {
                 <form onSubmit={handleAskSubmit}>
                     <AppStack gap="md">
                         <TextField
+                            label="Họ tên / Pháp danh"
+                            placeholder="VD: Phật tử Minh Tâm"
+                            required
+                            value={askForm.data.asker_name}
+                            error={askForm.errors.asker_name}
+                            onChange={(e) =>
+                                askForm.setData('asker_name', e.currentTarget.value)
+                            }
+                        />
+                        <TextField
                             label="Email nhận phản hồi"
                             placeholder="phattu@example.vn"
                             type="email"
                             required
-                            value={questionEmail}
-                            onChange={(e) => setQuestionEmail(e.currentTarget.value)}
+                            value={askForm.data.asker_email}
+                            error={askForm.errors.asker_email}
+                            onChange={(e) =>
+                                askForm.setData('asker_email', e.currentTarget.value)
+                            }
                         />
+                        {formCategoryOptions.length > 0 && (
+                            <SelectField
+                                label="Chủ đề câu hỏi"
+                                placeholder="Chọn chủ đề"
+                                data={formCategoryOptions}
+                                value={askForm.data.category}
+                                error={askForm.errors.category}
+                                onChange={(val) =>
+                                    askForm.setData('category', val ?? 'general')
+                                }
+                            />
+                        )}
                         <TextareaField
                             label="Nội dung câu hỏi"
                             placeholder="Bạch quý Thầy, con xin hỏi về..."
                             required
                             minRows={4}
-                            value={questionTitle}
-                            onChange={(e) => setQuestionTitle(e.currentTarget.value)}
+                            value={askForm.data.question}
+                            error={askForm.errors.question}
+                            onChange={(e) =>
+                                askForm.setData('question', e.currentTarget.value)
+                            }
                         />
                         <AppGroup justify="flex-end">
-                            <ClientButton variant="outline" onClick={() => setAskOpen(false)}>
+                            <ClientButton
+                                variant="outline"
+                                onClick={() => setAskOpen(false)}
+                                disabled={askForm.processing}
+                            >
                                 Đóng
                             </ClientButton>
-                            <ClientButton type="submit" variant="primary">
+                            <ClientButton
+                                type="submit"
+                                variant="primary"
+                                loading={askForm.processing}
+                            >
                                 Gửi câu hỏi
                             </ClientButton>
                         </AppGroup>
@@ -152,10 +226,22 @@ export function FaqView() {
 
 import ClientPortalShell from '@/shared/layouts/user/ClientPortalShell';
 
-export default function FaqPage() {
+export default function FaqPage({
+    faqs,
+    categoryOptions,
+    submitUrl,
+}: {
+    faqs?: PublicFaqItem[];
+    categoryOptions?: Array<{ value: string; label: string }>;
+    submitUrl?: string;
+}) {
     return (
         <ClientPortalShell initialRoute="faq">
-            <FaqView />
+            <FaqView
+                faqs={faqs}
+                formCategoryOptions={categoryOptions}
+                submitUrl={submitUrl}
+            />
         </ClientPortalShell>
     );
 }

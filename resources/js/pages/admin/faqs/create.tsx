@@ -1,36 +1,41 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { FaqCreateProps } from '@/features/admin/faqs/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
+import { AppStack, LazySection } from '@/shared/ui';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const FaqForm = lazy(
-    () => import('@/features/admin/faqs/components/FaqForm'),
+    () => import('@/features/admin/faqs/components/FaqForm/FaqForm'),
 );
 
 export default function FaqCreate({ categoryOptions, urls }: FaqCreateProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Thêm mới - Câu hỏi thường gặp (FAQ)">
+        <AdminLayout title={t('pageHeader.faqsCreateTitle')}>
             <AppStack>
                 <PageHeader
-                    title="Thêm mới Câu hỏi thường gặp (FAQ)"
-                    description="Quản lý các câu hỏi và giải đáp thắc mắc."
+                    title={t('pageHeader.faqsCreateTitle')}
+                    description={t('pageHeader.faqsCreateDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Câu hỏi thường gặp (FAQ)', href: urls.index },
-                        { label: 'Thêm mới' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.faqs'),
+                            href: urls.index,
+                        },
+                        { label: t('pageHeader.breadcrumbs.createFaq') },
                     ]}
                 />
 
                 <LazySection height={360}>
                     <FaqForm
-                    categoryOptions={categoryOptions}
-                    actionUrl={urls.store}
-                    cancelUrl={urls.index}
-                    method="post"
-                />
+                        categoryOptions={categoryOptions}
+                        actionUrl={urls.store}
+                        cancelUrl={urls.index}
+                        method="post"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

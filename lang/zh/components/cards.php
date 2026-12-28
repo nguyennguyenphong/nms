@@ -181,4 +181,8 @@ return [
     'templeHeroStyleDescription' => '配置背景图片、主题配色、行动号召按钮 (CTA)、动态数据源及启用状态。',
     'templeHeroItemsTitle' => '轮播与跑马灯内容列表',
     'templeHeroItemsDescription' => '根据所选展示模式管理 Hero 横幅中显示的轮播或跑马灯条目。',
+    'faqBasicTitle' => '问题与解答内容',
+    'faqBasicDescription' => '填写常见问题、别名标识 (Slug) 及向信众展示的详细解答内容。',
+    'faqConfigTitle' => '分类与显示配置',
+    'faqConfigDescription' => '选择问题分类、显示顺序以及在网站上的公开状态。',
 ];

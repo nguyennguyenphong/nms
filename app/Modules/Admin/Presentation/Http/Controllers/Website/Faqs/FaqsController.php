@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Faqs;
 
-use App\Helpers\DateTimeHelper;
-use App\Models\Faq;
+use App\Modules\Admin\Application\Services\Faq\FaqAdminService;
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesResourceCrud;
 use App\Modules\Admin\Presentation\Http\Requests\Faqs\FaqRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,23 +24,35 @@ class FaqsController extends Controller
         'question' => 'question',
         'category' => 'category',
         'displayOrder' => 'display_order',
+        'display_order' => 'display_order',
         'isActive' => 'is_active',
+        'is_active' => 'is_active',
         'updatedAt' => 'updated_at',
     ];
 
-    public function index(Request $request): Response
+    public function __construct(
+        private readonly FaqAdminService $service,
+    ) {}
+
+    public function index(Request $request): Response|JsonResponse
     {
         $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
-        $query = Faq::query()->with(['creator:id,username', 'updater:id,username']);
-        $this->applyLikeSearch($query, $filters['search'], ['question', 'answer', 'category', 'slug']);
-        $query->orderBy($filters['sort_by'], $filters['sort_dir']);
 
-        $items = $query->paginate($filters['per_page'])
-            ->through(fn (Faq $item): array => $this->formatRecord($item));
+        $items = $this->service->paginateAndFormat(
+            $filters,
+            fn ($query, $search, $columns) => $this->applyLikeSearch($query, $search, $columns),
+        );
 
-        $counts = Faq::query()
-            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_active = true THEN 1 ELSE 0 END) as active_count')
-            ->first();
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
+            return response()->json([
+                'data' => $items->items(),
+                'total' => $items->total(),
+                'current_page' => $items->currentPage(),
+                'per_page' => $items->perPage(),
+                'stats' => $this->service->stats(),
+            ]);
+        }
 
         return Inertia::render('admin/faqs/index', [
             'items' => $items,
@@ -51,11 +62,7 @@ class FaqsController extends Controller
                 'sortDir' => $filters['sortDir'],
                 'perPage' => $filters['perPage'],
             ],
-            'stats' => [
-                'total' => (int) ($counts?->total ?? 0),
-                'active' => (int) ($counts?->active_count ?? 0),
-                'inactive' => (int) (($counts?->total ?? 0) - ($counts?->active_count ?? 0)),
-            ],
+            'stats' => Inertia::defer(fn (): array => $this->service->stats()),
             'urls' => [
                 'index' => route('admin.faqs.index'),
                 'create' => route('admin.faqs.create'),
@@ -66,7 +73,7 @@ class FaqsController extends Controller
     public function create(): Response
     {
         return Inertia::render('admin/faqs/create', [
-            'categoryOptions' => array_map(static fn (string $c): array => ['value' => $c, 'label' => ucfirst($c)], FaqRequest::VALID_CATEGORIES),
+            ...$this->service->formOptions(),
             'urls' => [
                 'index' => route('admin.faqs.index'),
                 'store' => route('admin.faqs.store'),
@@ -77,23 +84,11 @@ class FaqsController extends Controller
     public function store(FaqRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validated();
             $adminId = Auth::guard('admin')->id();
-
-            $model = DB::transaction(function () use ($data, $adminId): Faq {
-                $trashed = Faq::withTrashed()->where('slug', $data['slug'])->whereNotNull('deleted_at')->first();
-                $record = $trashed ?? new Faq;
-                if ($trashed !== null) {
-                    $trashed->restore();
-                } else {
-                    $record->created_by = $adminId;
-                }
-                $record->fill($data);
-                $record->updated_by = $adminId;
-                $record->save();
-
-                return $record;
-            });
+            $model = $this->service->store(
+                $request->validated(),
+                is_numeric($adminId) ? (int) $adminId : null,
+            );
 
             return $this->redirectShowWithFlash('admin.faqs.show', $model->id, 'success', trans('admin.messages.created'));
         } catch (\Throwable $e) {
@@ -105,14 +100,14 @@ class FaqsController extends Controller
 
     public function show(int $id): Response|RedirectResponse
     {
-        $record = Faq::query()->with(['creator:id,username', 'updater:id,username'])->whereKey($id)->first();
+        $record = $this->service->findRecord($id, true);
         if ($record === null) {
             return $this->redirectIndexWithFlash('admin.faqs.index', 'error', trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/faqs/show', [
-            'item' => $this->formatRecord($record),
-            'categoryOptions' => array_map(static fn (string $c): array => ['value' => $c, 'label' => ucfirst($c)], FaqRequest::VALID_CATEGORIES),
+            'item' => $this->service->formatRecord($record),
+            ...$this->service->formOptions(),
             'urls' => [
                 'index' => route('admin.faqs.index'),
                 'update' => route('admin.faqs.update', ['id' => $id]),
@@ -123,13 +118,13 @@ class FaqsController extends Controller
 
     public function confirmDelete(int $id): Response|RedirectResponse
     {
-        $record = Faq::query()->whereKey($id)->first();
+        $record = $this->service->findRecord($id);
         if ($record === null) {
             return $this->redirectIndexWithFlash('admin.faqs.index', 'error', trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/faqs/delete', [
-            'item' => $this->formatRecord($record),
+            'item' => $this->service->formatRecord($record),
             'urls' => [
                 'index' => route('admin.faqs.index'),
                 'show' => route('admin.faqs.show', ['id' => $id]),
@@ -141,24 +136,24 @@ class FaqsController extends Controller
     public function update(FaqRequest $request, int $id): RedirectResponse
     {
         try {
-            $record = Faq::query()->whereKey($id)->first();
+            $record = $this->service->findRecord($id);
             if ($record === null) {
                 return $this->redirectIndexWithFlash('admin.faqs.index', 'error', trans('admin.messages.notFound'));
             }
 
-            $record->fill($request->validated());
-            $flashType = 'info';
-            $flashMessage = trans('admin.messages.noChanges');
-            if ($record->isDirty()) {
-                DB::transaction(static function () use ($record): void {
-                    $record->updated_by = Auth::guard('admin')->id();
-                    $record->save();
-                });
-                $flashType = 'success';
-                $flashMessage = trans('admin.messages.updated');
-            }
+            $adminId = Auth::guard('admin')->id();
+            $changed = $this->service->update(
+                $record,
+                $request->validated(),
+                is_numeric($adminId) ? (int) $adminId : null,
+            );
 
-            return $this->redirectShowWithFlash('admin.faqs.show', $id, $flashType, $flashMessage);
+            return $this->redirectShowWithFlash(
+                'admin.faqs.show',
+                $id,
+                $changed ? 'success' : 'info',
+                $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges'),
+            );
         } catch (\Throwable $e) {
             Log::error('Failed to update FAQ', ['id' => $id, 'exception' => $e]);
 
@@ -169,15 +164,13 @@ class FaqsController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         try {
-            $record = Faq::query()->whereKey($id)->first();
+            $record = $this->service->findRecord($id);
             if ($record === null) {
                 return $this->redirectIndexWithFlash('admin.faqs.index', 'error', trans('admin.messages.notFound'));
             }
 
-            DB::transaction(static function () use ($record): void {
-                $record->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
-                $record->delete();
-            });
+            $adminId = Auth::guard('admin')->id();
+            $this->service->delete($record, is_numeric($adminId) ? (int) $adminId : null);
 
             return $this->redirectIndexWithFlash('admin.faqs.index', 'success', trans('admin.messages.deleted'));
         } catch (\Throwable $e) {
@@ -185,29 +178,5 @@ class FaqsController extends Controller
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function formatRecord(Faq $record): array
-    {
-        return [
-            'id' => (int) $record->id,
-            'slug' => $record->slug,
-            'category' => $record->category,
-            'question' => $record->question,
-            'answer' => $record->answer,
-            'display_order' => (int) $record->display_order,
-            'is_active' => (bool) $record->is_active,
-            'created_at' => DateTimeHelper::formatNullableDateTime($record->created_at),
-            'updated_at' => DateTimeHelper::formatNullableDateTime($record->updated_at),
-            'created_by_name' => $record->creator?->username,
-            'updated_by_name' => $record->updater?->username,
-            'urls' => [
-                'show' => route('admin.faqs.show', ['id' => $record->id]),
-                'deleteConfirmation' => route('admin.faqs.confirmDelete', ['id' => $record->id]),
-            ],
-        ];
     }
 }

@@ -1,0 +1,1 @@
+export { useFaqForm } from './useFaqForm';

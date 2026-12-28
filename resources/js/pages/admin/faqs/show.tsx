@@ -1,38 +1,48 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { FaqShowProps } from '@/features/admin/faqs/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
+import { AppStack, LazySection } from '@/shared/ui';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const FaqForm = lazy(
-    () => import('@/features/admin/faqs/components/FaqForm'),
+    () => import('@/features/admin/faqs/components/FaqForm/FaqForm'),
 );
 
-export default function FaqShow({ item, categoryOptions, urls }: FaqShowProps) {
+export default function FaqShow({
+    item,
+    categoryOptions,
+    urls,
+}: FaqShowProps) {
+    const { t } = useTranslation();
+    const displayTitle = String(item.question ?? t('pageHeader.faqsTitle'));
+
     return (
-        <AdminLayout title={`Chi tiết - Câu hỏi thường gặp (FAQ)`}>
+        <AdminLayout title={displayTitle}>
             <AppStack>
                 <PageHeader
-                    title={String(item.question ?? 'Câu hỏi thường gặp (FAQ)')}
-                    description="Quản lý các câu hỏi và giải đáp thắc mắc."
+                    title={displayTitle}
+                    description={t('pageHeader.faqsShowDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Câu hỏi thường gặp (FAQ)', href: urls.index },
-                        { label: String(item.question ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.faqs'),
+                            href: urls.index,
+                        },
+                        { label: String(item.question ?? `#${item.id}`) },
                     ]}
                 />
 
                 <LazySection height={360}>
                     <FaqForm
-                    item={item}
-                    categoryOptions={categoryOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                        item={item}
+                        categoryOptions={categoryOptions}
+                        actionUrl={urls.update}
+                        cancelUrl={urls.index}
+                        deleteConfirmationUrl={urls.deleteConfirmation}
+                        method="put"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

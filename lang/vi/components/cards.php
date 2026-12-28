@@ -181,4 +181,8 @@ return [
     'templeHeroStyleDescription' => 'Cấu hình ảnh nền, bảng màu chủ đạo, nút kêu gọi hành động (CTA), nguồn dữ liệu động và trạng thái hiển thị.',
     'templeHeroItemsTitle' => 'Danh sách nội dung trình chiếu (Slide / Marquee)',
     'templeHeroItemsDescription' => 'Quản lý các mục slide hoặc thông báo chạy chữ hiển thị trong Hero Banner theo chế độ trình chiếu đã chọn.',
+    'faqBasicTitle' => 'Nội dung câu hỏi & giải đáp',
+    'faqBasicDescription' => 'Nhập câu hỏi, đường dẫn định danh (slug) và nội dung giải đáp chi tiết hiển thị cho Phật tử.',
+    'faqConfigTitle' => 'Phân loại & cấu hình hiển thị',
+    'faqConfigDescription' => 'Chọn danh mục chủ đề, thứ tự sắp xếp và trạng thái hiển thị công khai trên website.',
 ];

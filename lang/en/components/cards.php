@@ -181,4 +181,8 @@ return [
     'templeHeroStyleDescription' => 'Configure background image, color palette, call-to-action button, dynamic data source, and active status.',
     'templeHeroItemsTitle' => 'Slides & Marquee Items',
     'templeHeroItemsDescription' => 'Manage the slide or marquee items displayed in the Hero Banner for the selected presentation mode.',
+    'faqBasicTitle' => 'Question & Answer Content',
+    'faqBasicDescription' => 'Provide the question, canonical slug, and detailed answer displayed to visitors.',
+    'faqConfigTitle' => 'Classification & Visibility',
+    'faqConfigDescription' => 'Select the topic category, display order, and public visibility status.',
 ];

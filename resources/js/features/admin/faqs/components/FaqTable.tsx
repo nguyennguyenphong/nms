@@ -1,30 +1,17 @@
-import { Link } from '@inertiajs/react';
-import { Badge } from '@mantine/core';
-import type { DataTableColumn } from 'mantine-datatable';
-
+import {
+    QUERY_TO_COLUMN_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
+} from '@/features/admin/faqs/constants';
+import {
+    useFaqAdditionalColumns,
+    useFaqColumns,
+} from '@/features/admin/faqs/hooks';
+import type { FaqItem } from '@/features/admin/faqs/types';
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceTable, {
     type ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
-
-import type { FaqItem } from '@/features/admin/faqs/types';
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    question: 'question',
-    category: 'category',
-    display_order: 'display_order',
-    is_active: 'is_active',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    question: 'question',
-    category: 'category',
-    display_order: 'display_order',
-    is_active: 'is_active',
-};
 
 interface FaqTableProps {
     items: ResourcePaginatedData<FaqItem>;
@@ -53,60 +40,23 @@ export default function FaqTable({
     onRecordsPerPageChange,
     onPageChange,
 }: FaqTableProps) {
-    const columns: DataTableColumn<FaqItem>[] = [
-        {
-            accessor: 'question',
-            title: 'Câu hỏi',
-            sortable: true,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.question ?? record.question ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'category',
-            title: 'Danh mục',
-            sortable: true,
-            render: (record) => (
-                <Badge variant="light">
-                    {String(record.category ?? '-')}
-                </Badge>
-            ),
-        },
-        {
-            accessor: 'display_order',
-            title: 'Thứ tự',
-            sortable: true,
-            render: (record) => String(record.display_order ?? '-'),
-        },
-        {
-            accessor: 'is_active',
-            title: 'Trạng thái',
-            sortable: true,
-            render: (record) => (
-                <Badge color={record.is_active ? 'green' : 'gray'} variant="light">
-                    {record.is_active ? 'Hoạt động' : 'Tạm ẩn'}
-                </Badge>
-            ),
-        },
-    ];
+    const { t } = useTranslation();
+    const columns = useFaqColumns();
+    const additionalColumns = useFaqAdditionalColumns();
 
     return (
         <AdminResourceTable<FaqItem>
-            storeColumnsKey="faqs-table"
+            storeColumnsKey="faqs-table-v2"
             items={items}
             filters={filters}
             columns={columns}
-            queryToAccessor={QUERY_TO_ACCESSOR}
-            accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy bản ghi nào phù hợp."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo câu hỏi, câu trả lời hoặc danh mục..."
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_COLUMN_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            emptyTitle={t('faqs.emptyTitle')}
+            emptyDescription={t('faqs.emptyDescription')}
+            searchLabel={t('faqs.searchLabel')}
+            searchPlaceholder={t('faqs.searchPlaceholder')}
             search={search}
             fetching={fetching}
             hasActiveFilters={hasActiveFilters}

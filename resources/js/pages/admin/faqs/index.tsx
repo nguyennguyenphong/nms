@@ -1,12 +1,14 @@
-import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { Deferred, router } from '@inertiajs/react';
+import { Skeleton } from '@mantine/core';
+import { lazy } from 'react';
 
+import { useFaq } from '@/features/admin/faqs/hooks';
 import type { FaqIndexProps } from '@/features/admin/faqs/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
+import { AppStack } from '@/shared/ui';
 import AppButton from '@/shared/ui/actions/AppButton';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
@@ -25,6 +27,8 @@ export default function FaqIndex({
     stats,
     urls,
 }: FaqIndexProps) {
+    const { t } = useTranslation();
+
     const {
         search,
         setSearch,
@@ -35,20 +39,20 @@ export default function FaqIndex({
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useFaq({
         indexUrl: urls.index,
         filters,
     });
 
     return (
-        <AdminLayout title="Câu hỏi thường gặp (FAQ)">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.faqsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Câu hỏi thường gặp (FAQ)"
-                    description="Quản lý các câu hỏi và giải đáp thắc mắc."
+                    title={t('pageHeader.faqsTitle')}
+                    description={t('pageHeader.faqsDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Câu hỏi thường gặp (FAQ)' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.faqs') },
                     ]}
                     actions={
                         urls.create ? (
@@ -56,18 +60,32 @@ export default function FaqIndex({
                                 leftSection={<Icon name="plus" size={17} />}
                                 onClick={() => router.visit(urls.create!)}
                             >
-                                Thêm mới
+                                {t('actions.create')}
                             </AppButton>
                         ) : null
                     }
                 />
 
                 <LazySection height={104}>
-                    <FaqStats stats={stats} />
+                    <Deferred
+                        data="stats"
+                        fallback={<Skeleton height={104} radius="md" animate />}
+                    >
+                        <FaqStats
+                            stats={
+                                stats ?? {
+                                    total: 0,
+                                    active: 0,
+                                    inactive: 0,
+                                    deleted: 0,
+                                }
+                            }
+                        />
+                    </Deferred>
                 </LazySection>
 
-                <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                <SectionCard padding="md">
+                    <LazySection height={360}>
                         <FaqTable
                             items={items}
                             filters={filters}
@@ -81,9 +99,9 @@ export default function FaqIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

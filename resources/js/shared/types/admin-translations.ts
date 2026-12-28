@@ -209,6 +209,10 @@ export interface AdminTranslations {
         templeHeroStyleDescription: string;
         templeHeroItemsTitle: string;
         templeHeroItemsDescription: string;
+        faqBasicTitle: string;
+        faqBasicDescription: string;
+        faqConfigTitle: string;
+        faqConfigDescription: string;
     };
     errors: {
         "401": {
@@ -683,6 +687,11 @@ export interface AdminTranslations {
         templeHeroesCreateTitle: string;
         templeHeroesCreateDescription: string;
         templeHeroesShowDescription: string;
+        faqsTitle: string;
+        faqsDescription: string;
+        faqsCreateTitle: string;
+        faqsCreateDescription: string;
+        faqsShowDescription: string;
         dashboardTitle: string;
         dashboardDescription: string;
         templeEventCategoryTitle: string;
@@ -1016,6 +1025,8 @@ export interface AdminTranslations {
             templeEvent: string;
             createTempleEvent: string;
             templeHeroes: string;
+            faqs: string;
+            createFaq: string;
             createTempleHero: string;
             templeNotificationCampaign: string;
             createTempleNotificationCampaign: string;
@@ -3815,6 +3826,63 @@ export interface AdminTranslations {
             latest_announcement: string;
             monastic_list: string;
             charity_activity: string;
+        };
+    };
+    faqs: {
+        question: string;
+        questionPlaceholder: string;
+        slug: string;
+        slugPlaceholder: string;
+        category: string;
+        categoryPlaceholder: string;
+        answer: string;
+        answerPlaceholder: string;
+        askerName: string;
+        askerNamePlaceholder: string;
+        askerEmail: string;
+        askerEmailPlaceholder: string;
+        isFeatured: string;
+        isFeaturedDescription: string;
+        showOnWebsite: string;
+        showOnWebsiteDescription: string;
+        sendEmailOnAnswer: string;
+        sendEmailOnAnswerDescription: string;
+        websiteVisible: string;
+        websiteHidden: string;
+        answerStatus: string;
+        pendingAnswer: string;
+        answeredStatus: string;
+        userQuestionNotice: string;
+        emailSentAt: string;
+        answeredAt: string;
+        notSent: string;
+        displayOrder: string;
+        displayOrderShort: string;
+        displayOrderPlaceholder: string;
+        isActive: string;
+        status: string;
+        statusActive: string;
+        statusInactive: string;
+        totalFaqs: string;
+        activeCount: string;
+        inactiveCount: string;
+        deletedCount: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        moduleLabel: string;
+        deletePageTitle: string;
+        categories: {
+            general: string;
+            visiting: string;
+            retreat: string;
+            refuge: string;
+            dharma: string;
+            volunteer: string;
+            donation: string;
+            memorial: string;
+            other: string;
         };
     };
     volunteerTeams: {

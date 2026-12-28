@@ -11,9 +11,17 @@ export interface SelectOption {
 
 export interface FaqItem extends BaseResourceRecord {
     answer: string | number | boolean | null;
+    asker_name?: string | null;
+    asker_email?: string | null;
     category: string | number | boolean | null;
     display_order: number | null;
+    is_featured: boolean;
+    show_on_website: boolean;
+    send_email_on_answer: boolean;
     is_active: boolean;
+    answered_at?: string | null;
+    email_sent_at?: string | null;
+    answered_by_name?: string | null;
     question: string | number | boolean | null;
     slug: string | number | boolean | null;
     urls: {
@@ -25,10 +33,11 @@ export interface FaqItem extends BaseResourceRecord {
 export interface FaqIndexProps {
     items: ResourcePaginatedData<FaqItem>;
     filters: BaseResourceFilters;
-    stats: {
+    stats?: {
         total: number;
         active: number;
         inactive: number;
+        deleted: number;
     };
     urls: {
         index: string;
