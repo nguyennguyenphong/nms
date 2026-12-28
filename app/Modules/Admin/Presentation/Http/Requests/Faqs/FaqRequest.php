@@ -25,7 +25,7 @@ class FaqRequest extends BaseFormRequest
             'send_email_on_answer',
         ]);
 
-        $question = trim((string) $this->input('question', ''));
+        $question = trim(strip_tags((string) $this->input('question', '')));
         $rawSlug = trim((string) $this->input('slug', ''));
 
         $this->merge([
@@ -33,7 +33,7 @@ class FaqRequest extends BaseFormRequest
             'slug' => $rawSlug !== '' ? Str::slug($rawSlug) : Str::slug($question),
             'category' => mb_strtolower(trim((string) $this->input('category', FaqCategory::General->value))),
             'answer' => $this->filled('answer') ? trim((string) $this->input('answer')) : null,
-            'asker_name' => $this->filled('asker_name') ? trim((string) $this->input('asker_name')) : null,
+            'asker_name' => $this->filled('asker_name') ? trim(strip_tags((string) $this->input('asker_name'))) : null,
             'asker_email' => $this->filled('asker_email') ? mb_strtolower(trim((string) $this->input('asker_email'))) : null,
             'display_order' => (int) $this->input('display_order', 1),
         ]);

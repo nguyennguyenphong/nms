@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHeroes;
 
-use App\Modules\Admin\Application\Services\TempleHero\TempleHeroAdminService;
 use App\Modules\Admin\Application\Services\TempleHero\TempleHeroMediaHelper;
+use App\Modules\Admin\Application\Services\TempleHero\TempleHeroService;
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesResourceCrud;
 use App\Modules\Admin\Presentation\Http\Requests\TempleHeroes\TempleHeroRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
@@ -33,7 +33,7 @@ class TempleHeroesController extends Controller
     ];
 
     public function __construct(
-        private readonly TempleHeroAdminService $service,
+        private readonly TempleHeroService $service,
         private readonly TempleHeroMediaHelper $mediaHelper,
     ) {}
 
@@ -89,7 +89,7 @@ class TempleHeroesController extends Controller
         try {
             $adminId = Auth::guard('admin')->id();
             $payload = $this->mediaHelper->prepareHeroStorePayload($request);
-            $model = $this->service->store(
+            $model = $this->service->storeRecord(
                 $payload,
                 is_numeric($adminId) ? (int) $adminId : null,
             );
@@ -147,7 +147,7 @@ class TempleHeroesController extends Controller
 
             $adminId = Auth::guard('admin')->id();
             $payload = $this->mediaHelper->prepareHeroUpdatePayload($request, $record->background_image);
-            $changed = $this->service->update(
+            $changed = $this->service->updateRecord(
                 $record,
                 $payload,
                 is_numeric($adminId) ? (int) $adminId : null,
@@ -175,7 +175,7 @@ class TempleHeroesController extends Controller
             }
 
             $adminId = Auth::guard('admin')->id();
-            $this->service->delete($record, is_numeric($adminId) ? (int) $adminId : null);
+            $this->service->deleteRecord($record, is_numeric($adminId) ? (int) $adminId : null);
 
             return $this->redirectIndexWithFlash('admin.temple-heroes.index', 'success', trans('admin.messages.deleted'));
         } catch (\Throwable $e) {

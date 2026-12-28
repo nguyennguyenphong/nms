@@ -33,7 +33,7 @@ class FaqAnsweredMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "[{$this->templeName}] Giải đáp câu hỏi Phật pháp của Quý vị",
+            subject: "[{$this->templeName}] Hồi đáp câu hỏi Phật pháp của đạo hữu",
         );
     }
 

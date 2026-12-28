@@ -468,22 +468,22 @@
     "/build/assets/FaqStats-MbWaORfo.js"
   ],
   "resources/js/features/admin/faqs/components/FaqTable.tsx": [
-    "/build/assets/FaqTable-2i2RjTFk.js"
+    "/build/assets/FaqTable-CDksB5p3.js"
   ],
   "resources/js/features/admin/faqs/constants.ts": [
-    "/build/assets/FaqTable-2i2RjTFk.js"
+    "/build/assets/FaqTable-CDksB5p3.js"
   ],
   "resources/js/features/admin/faqs/hooks/index.ts": [
-    "/build/assets/faqs-NoN5ZzgH.js"
+    "/build/assets/faqs-CgmNsD2F.js"
   ],
   "resources/js/features/admin/faqs/hooks/useFaq.ts": [
-    "/build/assets/faqs-NoN5ZzgH.js"
+    "/build/assets/faqs-CgmNsD2F.js"
   ],
   "resources/js/features/admin/faqs/hooks/useFaqAdditionalColumns.tsx": [
-    "/build/assets/faqs-NoN5ZzgH.js"
+    "/build/assets/faqs-CgmNsD2F.js"
   ],
   "resources/js/features/admin/faqs/hooks/useFaqColumns.tsx": [
-    "/build/assets/faqs-NoN5ZzgH.js"
+    "/build/assets/faqs-CgmNsD2F.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/MonasticForm.tsx": [
     "/build/assets/MonasticForm-zvxkuSnh.js"
@@ -2097,7 +2097,7 @@
     "/build/assets/delete-Srv0QlK4.js"
   ],
   "resources/js/pages/admin/faqs/index.tsx": [
-    "/build/assets/faqs-NoN5ZzgH.js"
+    "/build/assets/faqs-CgmNsD2F.js"
   ],
   "resources/js/pages/admin/faqs/show.tsx": [
     "/build/assets/show-BgluHMk3.js"

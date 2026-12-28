@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Faqs;
 
-use App\Modules\Admin\Application\Services\Faq\FaqAdminService;
+use App\Modules\Admin\Application\Services\Faq\FaqService;
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesResourceCrud;
 use App\Modules\Admin\Presentation\Http\Requests\Faqs\FaqRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
@@ -23,15 +23,20 @@ class FaqsController extends Controller
     private const SORT_MAP = [
         'question' => 'question',
         'category' => 'category',
+        'showOnWebsite' => 'show_on_website',
+        'show_on_website' => 'show_on_website',
         'displayOrder' => 'display_order',
         'display_order' => 'display_order',
         'isActive' => 'is_active',
         'is_active' => 'is_active',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
         'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
     ];
 
     public function __construct(
-        private readonly FaqAdminService $service,
+        private readonly FaqService $service,
     ) {}
 
     public function index(Request $request): Response|JsonResponse
@@ -85,7 +90,7 @@ class FaqsController extends Controller
     {
         try {
             $adminId = Auth::guard('admin')->id();
-            $model = $this->service->store(
+            $model = $this->service->storeRecord(
                 $request->validated(),
                 is_numeric($adminId) ? (int) $adminId : null,
             );
@@ -142,7 +147,7 @@ class FaqsController extends Controller
             }
 
             $adminId = Auth::guard('admin')->id();
-            $changed = $this->service->update(
+            $changed = $this->service->updateRecord(
                 $record,
                 $request->validated(),
                 is_numeric($adminId) ? (int) $adminId : null,
@@ -170,7 +175,7 @@ class FaqsController extends Controller
             }
 
             $adminId = Auth::guard('admin')->id();
-            $this->service->delete($record, is_numeric($adminId) ? (int) $adminId : null);
+            $this->service->deleteRecord($record, is_numeric($adminId) ? (int) $adminId : null);
 
             return $this->redirectIndexWithFlash('admin.faqs.index', 'success', trans('admin.messages.deleted'));
         } catch (\Throwable $e) {

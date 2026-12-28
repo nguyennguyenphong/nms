@@ -347,7 +347,7 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/export-templates/show.tsx": () => import("./assets/show-DhIlDk53.js"),
 	"./pages/admin/faqs/create.tsx": () => import("./assets/create-Ce-eGCqN.js"),
 	"./pages/admin/faqs/delete.tsx": () => import("./assets/delete-Srv0QlK4.js"),
-	"./pages/admin/faqs/index.tsx": () => import("./assets/faqs-NoN5ZzgH.js").then((n) => n.t),
+	"./pages/admin/faqs/index.tsx": () => import("./assets/faqs-CgmNsD2F.js").then((n) => n.t),
 	"./pages/admin/faqs/show.tsx": () => import("./assets/show-BgluHMk3.js"),
 	"./pages/admin/monastic/create.tsx": () => import("./assets/create-CZYk5RcF.js"),
 	"./pages/admin/monastic/delete.tsx": () => import("./assets/delete-DdjHGxbN.js"),
