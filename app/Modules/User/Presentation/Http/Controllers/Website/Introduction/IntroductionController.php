@@ -3,12 +3,14 @@
 namespace App\Modules\User\Presentation\Http\Controllers\Website\Introduction;
 
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class IntroductionController extends Controller
 {
     // Display the main introduction page
-    public function index()
+    public function index(): Response
     {
-        return view('pages.buddhist.introduction.index');
+        return Inertia::render('user/introduction/index');
     }
 }

@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             ModelSeeder::class,
             PermissionModelSeeder::class,
             TempleMenuSeeder::class,
+            WebTempleMenuSeeder::class,
             RoleMenuPermissionSeeder::class,
             DonationFundSeeder::class,
             SettingSeeder::class,

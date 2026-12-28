@@ -1,15 +1,21 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Container } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import type { SyntheticEvent } from 'react';
 
 import type {
     SelectOption,
     VolunteerTeamItem,
 } from '@/features/admin/volunteer-teams/types';
+import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import { ClientButton } from '@/features/user/components/ui/ClientPrimitives';
+import {
+    MOCK_GENDER_OPTIONS,
+    MOCK_OPEN_VOLUNTEER_TEAMS,
+} from '@/features/user/data/mockPortalData';
+import ClientPortalShell from '@/shared/layouts/user/ClientPortalShell';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppBadge,
-    AppButton,
     AppGrid,
     AppGroup,
     AppPaper,
@@ -26,21 +32,24 @@ import { AppText } from '@/shared/ui/typography/AppText';
 import AppTitle from '@/shared/ui/typography/AppTitle';
 
 interface PublicVolunteerRegistrationProps {
-    openTeams: VolunteerTeamItem[];
-    genderOptions: SelectOption[];
-    urls: {
+    openTeams?: VolunteerTeamItem[];
+    genderOptions?: SelectOption[];
+    urls?: {
         store: string;
         home: string;
     };
 }
 
-export default function PublicVolunteerRegistrationIndex({
-    openTeams,
-    genderOptions,
+export function VolunteerRegistrationView({
+    openTeams: propOpenTeams,
+    genderOptions: propGenderOptions,
     urls,
-}: PublicVolunteerRegistrationProps) {
+}: PublicVolunteerRegistrationProps = {}) {
     const { t } = useTranslation();
     const { flash } = usePage().props;
+
+    const openTeams = propOpenTeams ?? MOCK_OPEN_VOLUNTEER_TEAMS;
+    const genderOptions = propGenderOptions ?? MOCK_GENDER_OPTIONS;
 
     const teamOptions: SelectOption[] = openTeams.map((team) => ({
         value: String(team.id),
@@ -62,19 +71,41 @@ export default function PublicVolunteerRegistrationIndex({
 
     const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
-        form.post(urls.store, {
-            preserveScroll: true,
-            onSuccess: () => form.reset('full_name', 'dharma_name', 'date_of_birth', 'address', 'volunteer_skills'),
+        if (urls?.store) {
+            form.post(urls.store, {
+                preserveScroll: true,
+                onSuccess: () =>
+                    form.reset(
+                        'full_name',
+                        'dharma_name',
+                        'date_of_birth',
+                        'address',
+                        'volunteer_skills',
+                    ),
+            });
+            return;
+        }
+        notifications.show({
+            title: 'Ghi nhận Đăng ký Phụng sự',
+            message: `Tri ân phát tâm phụng sự của ${form.data.full_name || 'quý Phật tử'} (Chế độ xem trước).`,
+            color: 'teal',
         });
+        form.reset(
+            'full_name',
+            'dharma_name',
+            'date_of_birth',
+            'address',
+            'volunteer_skills',
+        );
     };
 
     return (
         <>
             <Head title={t('volunteerTeams.publicTitle')} />
 
-            <Container size="md" py="xl">
+            <ClientContainer size="md">
                 <AppStack gap="lg">
-                    <AppPaper p="lg" radius="md" withBorder>
+                    <AppPaper p="lg" radius="md" withBorder className="bg-white">
                         <AppStack gap="xs">
                             <AppGroup justify="space-between" align="center">
                                 <AppTitle order={2}>
@@ -276,22 +307,33 @@ export default function PublicVolunteerRegistrationIndex({
                                     </AppGrid>
 
                                     <AppGroup justify="flex-end">
-                                        <AppButton
+                                        <ClientButton
                                             type="submit"
+                                            variant="primary"
                                             loading={form.processing}
-                                            leftSection={
+                                            leftIcon={
                                                 <Icon name="check" size={16} />
                                             }
                                         >
                                             {t('volunteerTeams.publicSubmit')}
-                                        </AppButton>
+                                        </ClientButton>
                                     </AppGroup>
                                 </AppStack>
                             </form>
                         </SectionCard>
                     )}
                 </AppStack>
-            </Container>
+            </ClientContainer>
         </>
+    );
+}
+
+export default function PublicVolunteerRegistrationIndex(
+    props: PublicVolunteerRegistrationProps,
+) {
+    return (
+        <ClientPortalShell initialRoute="volunteer-registration">
+            <VolunteerRegistrationView {...props} />
+        </ClientPortalShell>
     );
 }

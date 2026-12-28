@@ -415,10 +415,10 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/temple-gallery-category/delete.tsx": () => import("./assets/delete-CVa-x1y8.js"),
 	"./pages/admin/temple-gallery-category/index.tsx": () => import("./assets/temple-gallery-category-8PvWXlRL.js"),
 	"./pages/admin/temple-gallery-category/show.tsx": () => import("./assets/show-DAA-hSTE.js"),
-	"./pages/admin/temple-heroes/create.tsx": () => import("./assets/create-CIGHsWu9.js"),
-	"./pages/admin/temple-heroes/delete.tsx": () => import("./assets/delete-BxPb_br8.js"),
-	"./pages/admin/temple-heroes/index.tsx": () => import("./assets/temple-heroes-DA3TRZT2.js").then((n) => n.t),
-	"./pages/admin/temple-heroes/show.tsx": () => import("./assets/show-DWh51Px8.js"),
+	"./pages/admin/temple-heroes/create.tsx": () => import("./assets/create-DNJaD4XJ.js"),
+	"./pages/admin/temple-heroes/delete.tsx": () => import("./assets/delete-BDbcBH15.js"),
+	"./pages/admin/temple-heroes/index.tsx": () => import("./assets/temple-heroes-CGrm0VO4.js"),
+	"./pages/admin/temple-heroes/show.tsx": () => import("./assets/show-B-MkhGGF.js"),
 	"./pages/admin/temple-info/index.tsx": () => import("./assets/temple-info-Cnqf8sWi.js"),
 	"./pages/admin/temple-menus/create.tsx": () => import("./assets/create-CyLBzOa3.js"),
 	"./pages/admin/temple-menus/delete.tsx": () => import("./assets/delete-CUr5aOF1.js"),
@@ -496,8 +496,45 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/errors/server-error.tsx": () => import("./assets/server-error-kpIKPO8T.js"),
 	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-Di9xlfYi.js"),
 	"./pages/errors/unauthorized.tsx": () => import("./assets/unauthorized-DnsEFbJM.js"),
-	"./pages/user/refuge-registration/index.tsx": () => import("./assets/refuge-registration-CJLuGMvx.js"),
-	"./pages/user/volunteer-registration/index.tsx": () => import("./assets/volunteer-registration-C0p89L2F.js")
+	"./pages/user/account/components/AccountAssignmentsTab.tsx": () => import("./assets/AccountAssignmentsTab-0ie2Tyy5.js"),
+	"./pages/user/account/components/AccountCommentsTab.tsx": () => import("./assets/AccountCommentsTab-BP18lI4R.js"),
+	"./pages/user/account/components/AccountDonationsTab.tsx": () => import("./assets/AccountDonationsTab-CuDPYaK6.js"),
+	"./pages/user/account/components/AccountFavoritesTab.tsx": () => import("./assets/AccountFavoritesTab-BD8R4Myi.js"),
+	"./pages/user/account/components/AccountProfileTab.tsx": () => import("./assets/AccountProfileTab-XIXJHwgB.js"),
+	"./pages/user/account/components/AccountRefugeCardTab.tsx": () => import("./assets/AccountRefugeCardTab-DMgRXscU.js"),
+	"./pages/user/account/components/AccountRetreatsTab.tsx": () => import("./assets/AccountRetreatsTab-C1dgo-I-.js"),
+	"./pages/user/account/components/AccountSecurityTab.tsx": () => import("./assets/AccountSecurityTab-D7dAH-ay.js"),
+	"./pages/user/account/index.tsx": () => import("./assets/account-BWtXMb8I.js"),
+	"./pages/user/auth/AuthPages.tsx": () => import("./assets/AuthPages-BBUQ2o-0.js"),
+	"./pages/user/auth/forgot-password.tsx": () => import("./assets/forgot-password-COwJAHdm.js"),
+	"./pages/user/auth/login.tsx": () => import("./assets/login-GgGBfPyM.js"),
+	"./pages/user/auth/register.tsx": () => import("./assets/register-T2CegLvL.js"),
+	"./pages/user/auth/reset-password.tsx": () => import("./assets/reset-password-DahgJUCs.js"),
+	"./pages/user/auth/verify-otp.tsx": () => import("./assets/verify-otp-CRfkcuom.js"),
+	"./pages/user/dharma-voice/index.tsx": () => import("./assets/dharma-voice-eTEAghbZ.js"),
+	"./pages/user/donation/index.tsx": () => import("./assets/donation-B12bh_Gl.js"),
+	"./pages/user/errors/ClientErrorViews.tsx": () => import("./assets/ClientErrorViews-C4HjTJ_K.js"),
+	"./pages/user/faq/index.tsx": () => import("./assets/faq-BkflJCyQ.js"),
+	"./pages/user/gallery/index.tsx": () => import("./assets/gallery-BdXvd7M-.js"),
+	"./pages/user/home/components/HomeAbbotAndScheduleSection.tsx": () => import("./assets/HomeAbbotAndScheduleSection-CbTlIkeB.js"),
+	"./pages/user/home/components/HomeDharmaAndFundsSection.tsx": () => import("./assets/HomeDharmaAndFundsSection-DbSIB30y.js"),
+	"./pages/user/home/components/HomeDharmaAndScripturesSection.tsx": () => import("./assets/HomeDharmaAndScripturesSection-elhS8mYF.js"),
+	"./pages/user/home/components/HomeHeroSection.tsx": () => import("./assets/HomeHeroSection-CgtB_IaZ.js"),
+	"./pages/user/home/components/HomeNewsSection.tsx": () => import("./assets/HomeNewsSection-DazRM_q2.js"),
+	"./pages/user/home/components/HomePrayerModal.tsx": () => import("./assets/HomePrayerModal-CN7CM7_L.js"),
+	"./pages/user/home/components/HomeQuickActions.tsx": () => import("./assets/HomeQuickActions-Cl2pdoJ2.js"),
+	"./pages/user/home/components/HomeRetreatsSection.tsx": () => import("./assets/HomeRetreatsSection-Cldji3Wu.js"),
+	"./pages/user/home/index.tsx": () => import("./assets/home-BPzo3UEF.js"),
+	"./pages/user/introduction/index.tsx": () => import("./assets/introduction-CLIMJV58.js"),
+	"./pages/user/legal/privacy.tsx": () => import("./assets/privacy--njC257Y.js"),
+	"./pages/user/legal/terms.tsx": () => import("./assets/terms-BvsXNBsM.js"),
+	"./pages/user/monastic/index.tsx": () => import("./assets/monastic-u9qviBD5.js"),
+	"./pages/user/news/index.tsx": () => import("./assets/news-DwlQ1XLP.js"),
+	"./pages/user/news/show.tsx": () => import("./assets/show-DV70E2yw.js"),
+	"./pages/user/refuge-registration/index.tsx": () => import("./assets/refuge-registration-Bc3Dte3E.js"),
+	"./pages/user/ritual-retreat/index.tsx": () => import("./assets/ritual-retreat-0Ukyva06.js"),
+	"./pages/user/search/index.tsx": () => import("./assets/search-DdsjUoWX.js"),
+	"./pages/user/volunteer-registration/index.tsx": () => import("./assets/volunteer-registration-BghP9kS3.js")
 });
 var renderPage = (page) => createInertiaApp({
 	page,
@@ -513,6 +550,6 @@ var renderPage = (page) => createInertiaApp({
 	})
 });
 createServer(renderPage);
-export { renderPage as default, getDateLocaleConfig as n, InertiaLoadingButtonContext as t };
+export { renderPage as default, LoadingOverlay as n, getDateLocaleConfig as r, InertiaLoadingButtonContext as t };
 
 //# sourceMappingURL=ssr.js.map

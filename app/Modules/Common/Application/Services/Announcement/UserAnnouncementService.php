@@ -113,7 +113,7 @@ class UserAnnouncementService
             return;
         }
 
-        $rows = $pending->map(static fn (TempleWebAnnouncement $item): array => [
+        $rows = $pending->map(static fn (object $item): array => [
             'announcement_id' => $item->id,
             'user_id' => $user->id,
             'delivery_channel' => $item->display_channel ?: 'inbox',
@@ -246,7 +246,7 @@ class UserAnnouncementService
                 ->orderByDesc('id')
                 ->limit($limit)
                 ->get()
-                ->map(static fn (TempleWebAnnouncement $item): array => [
+                ->map(static fn (object $item): array => [
                     'id' => $item->id,
                     'title' => $item->title,
                     'slug' => $item->slug,
