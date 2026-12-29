@@ -35,7 +35,7 @@ function AppDropzone({
     loading = false,
     readOnly = false,
     preventDuplicates = APP_DROPZONE_DEFAULTS.preventDuplicates,
-    label = "Tệp đính kèm",
+    label,
     withAsterisk = false,
     description,
     placeholder,
@@ -48,6 +48,7 @@ function AppDropzone({
     className,
 }: AppDropzoneProps) {
     const { t } = useTranslation();
+    const resolvedLabel = label ?? t('input.labels.attachment');
     const [rejectionMessages, setRejectionMessages] = useState<string[]>([]);
 
     const effectiveMaxFiles = multiple ? maxFiles : 1;
@@ -178,7 +179,7 @@ function AppDropzone({
 
     return (
         <Stack gap="sm" className={className}>
-            <Input.Wrapper label={label} withAsterisk={withAsterisk}>
+            <Input.Wrapper label={resolvedLabel} withAsterisk={withAsterisk}>
                 <MantineDropzone
                     accept={accept}
                     maxSize={maxSize}

@@ -347,6 +347,7 @@ export interface AdminTranslations {
             mapLatitude: string;
             mapLongitude: string;
             dropzonePlaceholder: string;
+            attachment: string;
             dropzoneDescription: string;
             filesSelected: string;
             totalSizeFile: string;
@@ -1026,6 +1027,7 @@ export interface AdminTranslations {
         archived: string;
         shared: string;
         active: string;
+        approved: string;
         inactive: string;
         hidden: string;
         ongoing: string;
@@ -1079,6 +1081,9 @@ export interface AdminTranslations {
         createdBy: string;
         updatedBy: string;
         actions: string;
+        breadcrumbLabel: string;
+        paginationText: string;
+        resultsLabel: string;
     };
     validation: {
         emailNotFound: string;

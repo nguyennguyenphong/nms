@@ -74,6 +74,7 @@ return [
         'mapLatitude' => 'Map Latitude',
         'mapLongitude' => 'Map Longitude',
         'dropzonePlaceholder' => 'Drag and drop files here or click to select',
+        'attachment' => 'Attachment',
         'dropzoneDescription' => 'Maximum :maxFiles files, each file up to :maxSize',
         'filesSelected' => 'Files Selected',
         'totalSizeFile' => 'Total Size Used',

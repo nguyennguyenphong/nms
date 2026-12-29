@@ -93,7 +93,12 @@ export default function EventTable({
                 recordsPerPageOptions: [10, 25, 50, 100],
                 recordsPerPageLabel: t("templeEvent.perPage"),
                 paginationText: ({ from, to, totalRecords }) =>
-                    `Hiển thị ${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeEvent.countLabel")}`,
+                    t('table.paginationText', {
+                        from: numberFormat.format(from),
+                        to: numberFormat.format(to),
+                        total: numberFormat.format(totalRecords),
+                        label: t('templeEvent.countLabel'),
+                    }),
             }}
         />
     );

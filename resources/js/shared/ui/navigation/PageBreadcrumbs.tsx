@@ -1,6 +1,8 @@
 import { Breadcrumbs, Text } from '@mantine/core';
 import { Link } from '@inertiajs/react';
 
+import { useTranslation } from '@/shared/i18n';
+
 export interface BreadcrumbItem {
     label: string;
     href?: string;
@@ -11,8 +13,10 @@ interface PageBreadcrumbsProps {
 }
 
 export default function PageBreadcrumbs({ items }: PageBreadcrumbsProps) {
+    const { t } = useTranslation();
+
     return (
-        <Breadcrumbs separator="›" aria-label="Đường dẫn trang">
+        <Breadcrumbs separator="›" aria-label={t('table.breadcrumbLabel')}>
             {items.map((item, index) => (
                 item.href && index < items.length - 1 ? (
                     <Link

@@ -10,6 +10,7 @@ return [
     'archived' => 'Đã lưu trữ',
     'shared' => 'Đã chia sẻ',
     'active' => 'Đang hoạt động',
+    'approved' => 'Đã duyệt',
     'inactive' => 'Ngừng hoạt động',
     'hidden' => 'Đang ẩn',
     'ongoing' => 'Đang diễn ra',

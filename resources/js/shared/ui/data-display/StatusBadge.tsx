@@ -1,5 +1,7 @@
 import { Badge, type BadgeProps } from '@mantine/core';
 
+import { useTranslation } from '@/shared/i18n';
+
 interface StatusBadgeProps extends Omit<BadgeProps, 'color' | 'children'> {
     status: string;
     labels?: Record<string, string>;
@@ -32,24 +34,27 @@ const statusColors: Record<string, string> = {
     sent: 'cyan',
 };
 
-const defaultLabels: Record<string, string> = {
-    active: 'Đang hoạt động',
-    approved: 'Đã duyệt',
-    archived: 'Đã lưu trữ',
-    draft: 'Bản nháp',
-    inactive: 'Ngừng hoạt động',
-    pending: 'Chờ xử lý',
-    published: 'Đã xuất bản',
-    rejected: 'Từ chối',
-    scheduled: 'Đã lên lịch',
-};
-
 export default function StatusBadge({
     status,
-    labels = defaultLabels,
+    labels,
     ...props
 }: StatusBadgeProps) {
+    const { t } = useTranslation();
     const key = status.toLocaleLowerCase('en-US');
+
+    const defaultLabels: Record<string, string> = {
+        active: t('stats.active'),
+        approved: t('stats.approved'),
+        archived: t('stats.archived'),
+        draft: t('stats.draft'),
+        inactive: t('stats.inactive'),
+        pending: t('stats.pending'),
+        published: t('stats.published'),
+        rejected: t('stats.rejected'),
+        scheduled: t('stats.scheduled'),
+    };
+
+    const resolvedLabels = labels ?? defaultLabels;
 
     return (
         <Badge
@@ -57,7 +62,7 @@ export default function StatusBadge({
             variant="light"
             {...props}
         >
-            {labels[key] ?? status}
+            {resolvedLabels[key] ?? status}
         </Badge>
     );
 }

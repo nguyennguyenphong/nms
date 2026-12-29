@@ -77,6 +77,7 @@ return [
         'mapLatitude' => 'Vĩ độ bản đồ',
         'mapLongitude' => 'Kinh độ bản đồ',
         'dropzonePlaceholder' => 'Kéo thả tệp vào đây hoặc nhấn để chọn',
+        'attachment' => 'Tệp đính kèm',
         'dropzoneDescription' => 'Tối đa :maxFiles tệp, mỗi tệp tối đa :maxSize',
         'filesSelected' => 'Tệp đã chọn',
         'totalSizeFile' => 'Dung lượng đã sử dụng',

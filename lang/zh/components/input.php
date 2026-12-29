@@ -77,6 +77,7 @@ return [
         'mapLatitude' => '地图纬度',
         'mapLongitude' => '地图经度',
         'dropzonePlaceholder' => '将文件拖放到此处或点击选择',
+        'attachment' => '附件',
         'dropzoneDescription' => '最多 :maxFiles 个文件，每个文件最大 :maxSize',
         'filesSelected' => '已选择文件',
         'totalSizeFile' => '已使用总大小',

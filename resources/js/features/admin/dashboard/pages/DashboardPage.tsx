@@ -9,6 +9,7 @@ import { useSystemFormat } from '@/shared/utils/systemFormat';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import type { IconName } from '@/shared/ui/icons/types';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+import LazySection from '@/shared/ui/feedback/LazySection';
 
 const MemberRatioCard = lazy(
     () => import('@/features/admin/dashboard/components/MemberRatioCard'),
@@ -165,14 +166,16 @@ export default function Dashboard({
 
                 <SimpleGrid cols={{ base: 1, xs: 2, xl: 4 }} spacing="md">
                     {metricCards.map((card) => (
-                        <MetricCard
-                            key={card.key}
-                            label={card.label}
-                            value={card.value}
-                            detail={card.detail}
-                            color={card.color}
-                            icon={card.icon}
-                        />
+                        <LazySection height={104} key={card.key}>
+                            <MetricCard
+                                key={card.key}
+                                label={card.label}
+                                value={card.value}
+                                detail={card.detail}
+                                color={card.color}
+                                icon={card.icon}
+                            />
+                        </LazySection>
                     ))}
                 </SimpleGrid>
 

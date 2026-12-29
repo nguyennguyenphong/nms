@@ -10,6 +10,7 @@ return [
     'archived' => '已归档',
     'shared' => '已分享',
     'active' => '活跃',
+    'approved' => '已批准',
     'inactive' => '停用',
     'hidden' => '隐藏',
     'ongoing' => '进行中',

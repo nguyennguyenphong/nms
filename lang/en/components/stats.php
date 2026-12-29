@@ -10,6 +10,7 @@ return [
     'archived' => 'Archived',
     'shared' => 'Shared',
     'active' => 'Active',
+    'approved' => 'Approved',
     'inactive' => 'Inactive',
     'hidden' => 'Hidden',
     'ongoing' => 'Ongoing',
