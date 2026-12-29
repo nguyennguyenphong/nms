@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Application\Services\TempleAbbot;
 
 use App\Models\TempleAbbot as TempleAbbotModel;
 use App\Modules\Admin\Application\Services\Media\AbstractContentMediaHelper;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TempleAbbotMediaHelper extends AbstractContentMediaHelper
@@ -46,7 +47,7 @@ class TempleAbbotMediaHelper extends AbstractContentMediaHelper
         $data = $request->validated();
 
         if ($request->hasFile('avatar')) {
-            $stored = $this->uploadService->store($request->file('avatar'), 'image', $this->uploadContext());
+            $stored = $this->uploadService->store($request->file('avatar'), 'image', $this->uploadContext(), ImageUploadProcessor::PRESET_AVATAR);
             $data['avatar'] = self::STORAGE_PREFIX.$stored['path'];
         } elseif (! isset($data['avatar']) || ! is_string($data['avatar']) || str_starts_with($data['avatar'], '{')) {
             unset($data['avatar']);

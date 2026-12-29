@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Application\Services\TempleGalleryCategory;
 use App\Models\TempleGalleryCategory as TempleGalleryCategoryModel;
 use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use App\Modules\Admin\Presentation\Http\Requests\TempleGalleryCategory\TempleGalleryCategoryRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -38,7 +39,7 @@ class TempleGalleryCategoryMediaHelper
         $data = $request->validated();
 
         if ($request->hasFile('cover_image')) {
-            $stored = $this->uploadService->store($request->file('cover_image'), 'image', 'temple-gallery-categories');
+            $stored = $this->uploadService->store($request->file('cover_image'), 'image', 'temple-gallery-categories', ImageUploadProcessor::PRESET_THUMBNAIL);
             $data['cover_image'] = self::STORAGE_PREFIX.$stored['path'];
         } elseif (! $this->isValidStoredPath($data['cover_image'] ?? null)) {
             unset($data['cover_image']);
@@ -60,7 +61,7 @@ class TempleGalleryCategoryMediaHelper
         if ($request->hasFile('cover_image')) {
             $uploaded = $request->file('cover_image');
             if (! ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingCoverImage))) {
-                $stored = $this->uploadService->store($uploaded, 'image', 'temple-gallery-categories');
+                $stored = $this->uploadService->store($uploaded, 'image', 'temple-gallery-categories', ImageUploadProcessor::PRESET_THUMBNAIL);
                 $resolvedPath = self::STORAGE_PREFIX.$stored['path'];
             }
         } elseif ($data['remove_cover_image'] ?? false) {

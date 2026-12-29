@@ -7,7 +7,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\TempleGallery;
 use App\Models\TempleGalleryItem;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
@@ -84,10 +84,10 @@ class TempleGalleryRequest extends BaseFormRequest
             'is_featured' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
             'photos' => $this->isUpdateRequest()
-                ? 'nullable|array|max:50'
-                : 'required|array|min:1|max:50',
+                ? 'nullable|array|max:'.(int) config('media.image.max_files', 15)
+                : 'required|array|min:1|max:'.(int) config('media.image.max_files', 15),
             'photos.*' => 'file|image|mimes:'.self::IMAGE_MIMES.'|max:'.self::MAX_PHOTO_KB,
-            'videos' => 'nullable|array|max:2',
+            'videos' => 'nullable|array|max:'.(int) config('media.video.max_files', 1),
             'videos.*' => 'file|mimes:'.self::VIDEO_MIMES.'|max:'.self::MAX_VIDEO_KB,
         ];
 

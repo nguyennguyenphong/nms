@@ -59,32 +59,22 @@ class ProcessCharityActivityImage implements ShouldQueue
 
             $fullTempPath = $disk->path($cleanTempPath);
 
-            $targetDir = 'charity-activities/'.($this->collection === 'banner' ? 'banners' : 'thumbnails');
+            $preset = $this->collection === 'banner'
+                ? \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_BANNER
+                : \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_THUMBNAIL;
 
-            $width = null;
-            $height = null;
-            $imageContents = '';
+            $processed = app(\App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::class)
+                ->processAndStoreFromPath(
+                    absolutePath: $fullTempPath,
+                    preset: $preset,
+                    originalName: basename($cleanTempPath),
+                    diskName: 'public',
+                );
 
-            try {
-                $manager = new ImageManager(new Driver);
-                $img = $manager->read($fullTempPath);
-
-                if ($this->collection === 'banner') {
-                    $img->scale(width: 1200);
-                } else {
-                    $img->scale(width: 800);
-                }
-
-                $imageContents = (string) $img->toJpeg(85);
-                $width = $img->width();
-                $height = $img->height();
-            } catch (\Throwable $imgEx) {
-                Log::warning('Intervention image processing skipped or failed, copying raw file: '.$imgEx->getMessage());
-                $imageContents = $disk->get($cleanTempPath);
-            }
-
-            $finalDiskPath = MediaStorage::put($imageContents, $targetDir, 'jpg');
-            $filename = basename($finalDiskPath);
+            $width = $processed['width'];
+            $height = $processed['height'];
+            $finalDiskPath = $processed['path'];
+            $filename = $processed['file_name'];
             $dbPath = 'storage/'.$finalDiskPath;
 
             // Update model column

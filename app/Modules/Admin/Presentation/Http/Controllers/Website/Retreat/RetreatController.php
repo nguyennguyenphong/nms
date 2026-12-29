@@ -25,6 +25,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -270,9 +271,14 @@ class RetreatController extends Controller
      */
     private function getCategoryViewModels(): array
     {
+        $categories = $this->getAllCategoryUseCase->execute([], false);
+        $items = $categories instanceof LengthAwarePaginator
+            ? $categories->items()
+            : $categories;
+
         return array_map(
             fn ($entity) => RetreatCategoryViewModel::fromEntity($entity),
-            $this->getAllCategoryUseCase->execute([], false)
+            $items
         );
     }
 
@@ -284,10 +290,16 @@ class RetreatController extends Controller
     {
         $data = $request->validated();
 
+        $uploadService = app(\App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService::class);
         foreach (['thumbnail', 'banner', 'avatar'] as $field) {
             if ($request->hasFile($field)) {
-                $path = MediaStorage::store($request->file($field), 'retreats');
-                $publicUrl = MediaStorage::toPublicUrl($path);
+                $preset = match ($field) {
+                    'banner' => \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_BANNER,
+                    'avatar' => \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_AVATAR,
+                    default => \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_THUMBNAIL,
+                };
+                $stored = $uploadService->store($request->file($field), 'image', 'retreats', $preset);
+                $publicUrl = MediaStorage::toPublicUrl($stored['path']);
                 $data[$field] = $publicUrl;
                 $uploadedFiles[] = $publicUrl;
             } elseif (! isset($data[$field]) || ! is_string($data[$field]) || str_starts_with($data[$field], '{')) {
@@ -359,8 +371,14 @@ class RetreatController extends Controller
             $uploaded = $request->file($field);
 
             if (! ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath))) {
-                $storedPath = MediaStorage::store($uploaded, 'retreats');
-                $resolvedPath = MediaStorage::toPublicUrl($storedPath);
+                $preset = match ($field) {
+                    'banner' => \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_BANNER,
+                    'avatar' => \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_AVATAR,
+                    default => \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_THUMBNAIL,
+                };
+                $stored = app(\App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService::class)
+                    ->store($uploaded, 'image', 'retreats', $preset);
+                $resolvedPath = MediaStorage::toPublicUrl($stored['path']);
                 $uploadedFiles[] = $resolvedPath;
 
                 if (! empty($existingPath)) {

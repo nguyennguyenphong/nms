@@ -84,14 +84,32 @@ class TempleMediaController extends Controller
     public function store(TempleMediaRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $uploadService = app(\App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService::class);
         if ($request->hasFile('thumbnail_url')) {
-            $data['thumbnail_url'] = MediaStorage::store($request->file('thumbnail_url'), 'uploads');
+            $stored = $uploadService->store(
+                $request->file('thumbnail_url'),
+                'image',
+                'temple-media',
+                \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_THUMBNAIL,
+            );
+            $data['thumbnail_url'] = $stored['path'];
         }
         if ($request->hasFile('file_name')) {
             $file = $request->file('file_name');
-            $data['file_name'] = str_starts_with((string) $file->getMimeType(), 'image/')
-                ? MediaStorage::store($file, 'uploads')
-                : $file->store('uploads', 'public');
+            $mime = (string) $file->getMimeType();
+            $kind = match (true) {
+                str_starts_with($mime, 'image/') => 'image',
+                str_starts_with($mime, 'video/') => 'video',
+                str_starts_with($mime, 'audio/') => 'audio',
+                default => 'document',
+            };
+            $stored = $uploadService->store(
+                $file,
+                $kind,
+                'temple-media',
+                $kind === 'image' ? \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_ARTICLE : null,
+            );
+            $data['file_name'] = $stored['path'];
         }
         $this->createUseCase->execute($data);
 
@@ -126,14 +144,32 @@ class TempleMediaController extends Controller
     {
         try {
             $data = $request->validated();
+            $uploadService = app(\App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService::class);
             if ($request->hasFile('thumbnail_url')) {
-                $data['thumbnail_url'] = MediaStorage::store($request->file('thumbnail_url'), 'uploads');
+                $stored = $uploadService->store(
+                    $request->file('thumbnail_url'),
+                    'image',
+                    'temple-media',
+                    \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_THUMBNAIL,
+                );
+                $data['thumbnail_url'] = $stored['path'];
             }
             if ($request->hasFile('file_name')) {
                 $file = $request->file('file_name');
-                $data['file_name'] = str_starts_with((string) $file->getMimeType(), 'image/')
-                    ? MediaStorage::store($file, 'uploads')
-                    : $file->store('uploads', 'public');
+                $mime = (string) $file->getMimeType();
+                $kind = match (true) {
+                    str_starts_with($mime, 'image/') => 'image',
+                    str_starts_with($mime, 'video/') => 'video',
+                    str_starts_with($mime, 'audio/') => 'audio',
+                    default => 'document',
+                };
+                $stored = $uploadService->store(
+                    $file,
+                    $kind,
+                    'temple-media',
+                    $kind === 'image' ? \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_ARTICLE : null,
+                );
+                $data['file_name'] = $stored['path'];
             }
             $this->updateUseCase->execute($id, $data);
 
@@ -211,96 +247,21 @@ class TempleMediaController extends Controller
         $file = $request->file('upload');
 
         try {
-            $imageManager = new ImageManager(new Driver);
-            $image = $imageManager->read($file->getRealPath());
-
-            $image->scaleDown(1920, 1080);
-
-            $extension = strtolower($file->guessExtension() ?: 'jpg');
-            if ($extension === 'png') {
-                $encoded = $image->toPng();
-                $mime = 'image/png';
-            } elseif ($extension === 'gif') {
-                $encoded = $image->toGif();
-                $mime = 'image/gif';
-            } elseif ($extension === 'webp') {
-                $encoded = $image->toWebp(82);
-                $mime = 'image/webp';
-            } else {
-                $encoded = $image->toJpeg(85);
-                $mime = 'image/jpeg';
-                $extension = 'jpg';
-            }
-
-            $width = $image->width();
-            $height = $image->height();
-            $size = strlen((string) $encoded);
+            $processed = app(\App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::class)->processAndStore(
+                file: $file,
+                preset: \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_ARTICLE,
+                diskName: 'public',
+            );
+            $extension = $processed['extension'];
+            $mime = $processed['mime_type'];
+            $width = $processed['width'];
+            $height = $processed['height'];
+            $size = $processed['size'];
+            $storagePath = $processed['path'];
+            $fileName = $processed['file_name'];
 
             $originalName = $file->getClientOriginalName();
             $originalNameWithoutExtension = pathinfo($originalName, PATHINFO_FILENAME);
-            $requestedModel = $request->input('model_name') ?: $request->input('model_type');
-            if (empty($requestedModel)) {
-                $referer = (string) $request->header('referer');
-                if (str_contains($referer, 'temple-event')) {
-                    $requestedModel = 'App\Models\TempleEvent';
-                } elseif (str_contains($referer, 'retreat')) {
-                    $requestedModel = 'App\Models\TempleRetreat';
-                } elseif (str_contains($referer, 'dharma-voice')) {
-                    $requestedModel = 'App\Models\DharmaVoice';
-                } elseif (str_contains($referer, 'charity-activity')) {
-                    $requestedModel = 'App\Models\CharityActivity';
-                } elseif (str_contains($referer, 'temple-news')) {
-                    $requestedModel = 'App\Models\TempleNews';
-                } elseif (str_contains($referer, 'temple-gallery')) {
-                    $requestedModel = 'App\Models\TempleGallery';
-                }
-            }
-
-            $tableName = null;
-            if (! empty($requestedModel)) {
-                $normalizedWithSlash = '/'.ltrim(str_replace('\\', '/', $requestedModel), '/');
-                $normalizedWithBackslash = '\\'.ltrim(str_replace('/', '\\', $requestedModel), '\\');
-                $normalizedPlain = ltrim(str_replace('/', '\\', $requestedModel), '\\');
-                $shortName = class_basename($requestedModel);
-
-                $modelRow = DB::table('models')
-                    ->where('is_active', true)
-                    ->whereNull('deleted_at')
-                    ->where(function ($query) use ($requestedModel, $normalizedWithSlash, $normalizedWithBackslash, $normalizedPlain, $shortName) {
-                        $query->where('model_name', $requestedModel)
-                            ->orWhere('model_name', $normalizedWithSlash)
-                            ->orWhere('model_name', $normalizedWithBackslash)
-                            ->orWhere('model_name', $normalizedPlain)
-                            ->orWhere('model_name', 'like', "%/{$shortName}")
-                            ->orWhere('model_name', 'like', "%\\{$shortName}")
-                            ->orWhere('table_name', $requestedModel)
-                            ->orWhere('id', $requestedModel);
-                    })
-                    ->first();
-
-                if ($modelRow && ! empty($modelRow->table_name)) {
-                    $tableName = $modelRow->table_name;
-                } elseif (str_contains($requestedModel, 'TempleNews')) {
-                    $tableName = 'temple_news';
-                } elseif (str_contains($requestedModel, 'TempleGalleryCategory')) {
-                    $tableName = 'temple_gallery_categories';
-                } elseif (str_contains($requestedModel, 'TempleGallery')) {
-                    $tableName = 'temple_galleries';
-                } elseif (str_contains($requestedModel, 'TempleInfo')) {
-                    $tableName = 'temple_info';
-                }
-            }
-
-            $folderName = match ($tableName) {
-                'temple_news' => 'temple-news',
-                'temple_galleries' => 'temple-gallery',
-                'temple_gallery_categories' => 'temple-gallery-category',
-                default => $tableName,
-            };
-
-            $targetDir = $folderName ?: 'uploads/editor';
-            $storagePath = MediaStorage::put((string) $encoded, $targetDir, $extension);
-            $fileName = basename($storagePath);
 
             $url = asset('storage/'.$storagePath);
 
@@ -332,14 +293,14 @@ class TempleMediaController extends Controller
                 'alt_text' => $originalNameWithoutExtension,
                 'title' => $originalNameWithoutExtension,
                 'caption' => null,
-                'conversions' => null,
+                'conversions' => $processed['conversions'],
                 'is_public' => true,
                 'is_optimized' => true,
             ];
 
             $entity = $this->createUseCase->execute($mediaData);
 
-            $modelType = $request->input('model_type') ?: ($requestedModel ?: null);
+            $modelType = $request->input('model_type') ?: $request->input('model_name');
             $modelId = (int) $request->input('model_id');
             if ($modelType && $modelId > 0) {
                 $this->createPivotUseCase->execute([

@@ -14,4 +14,9 @@ class MediaStorageException extends BusinessException
 
         return new self($message);
     }
+
+    public static function invalidUpload(string $message = 'Invalid uploaded file.'): self
+    {
+        return new self($message);
+    }
 }

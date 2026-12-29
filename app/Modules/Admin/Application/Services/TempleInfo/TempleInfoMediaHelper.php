@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Application\Services\TempleInfo;
 
 use App\Models\TempleInfo as TempleInfoModel;
 use App\Modules\Admin\Application\Services\Media\AbstractContentMediaHelper;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TempleInfoMediaHelper extends AbstractContentMediaHelper
@@ -46,7 +47,7 @@ class TempleInfoMediaHelper extends AbstractContentMediaHelper
         $data = $request->validated();
 
         if ($request->hasFile('logo')) {
-            $stored = $this->uploadService->store($request->file('logo'), 'image', $this->uploadContext());
+            $stored = $this->uploadService->store($request->file('logo'), 'image', $this->uploadContext(), ImageUploadProcessor::PRESET_AVATAR);
             $data['logo'] = self::STORAGE_PREFIX.$stored['path'];
         } elseif (! isset($data['logo']) || ! is_string($data['logo']) || str_starts_with($data['logo'], '{')) {
             unset($data['logo']);

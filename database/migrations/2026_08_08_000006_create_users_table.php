@@ -29,7 +29,7 @@ return new class extends Migration
                 $table->boolean('two_factor_enabled')->default(false);
                 $table->string('two_factor_secret', 255)->nullable();
                 $table->string('remember_token', 255)->nullable();
-                $table->string('image_qr', 255)->nullable()->comment('Personal QR code image (e.g. for temple check-in / donation lookup)');
+                $table->text('image_qr')->nullable()->comment('Personal QR code image (e.g. for temple check-in / donation lookup)');
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

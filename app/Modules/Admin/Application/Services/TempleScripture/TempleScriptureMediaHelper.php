@@ -26,13 +26,13 @@ class TempleScriptureMediaHelper
         if ($request->hasFile('pdf_url')) {
             $pdfFile = $request->file('pdf_url');
             $data['pdf_file_size'] = $pdfFile->getSize();
-            $data['pdf_url'] = $pdfFile->store(self::TEMP_DOCUMENT_DIR, 'public');
+            $data['pdf_url'] = MediaStorage::store($pdfFile, self::TEMP_DOCUMENT_DIR);
         } else {
             $data['pdf_url'] = $this->sanitizeExternalUrl($data['pdf_url'] ?? null);
         }
 
         if ($request->hasFile('epub_url')) {
-            $data['epub_url'] = $request->file('epub_url')->store(self::TEMP_DOCUMENT_DIR, 'public');
+            $data['epub_url'] = MediaStorage::store($request->file('epub_url'), self::TEMP_DOCUMENT_DIR);
         } else {
             $data['epub_url'] = $this->sanitizeExternalUrl($data['epub_url'] ?? null);
         }
@@ -55,7 +55,7 @@ class TempleScriptureMediaHelper
         if ($request->hasFile('pdf_url')) {
             $pdfFile = $request->file('pdf_url');
             $data['pdf_file_size'] = $pdfFile->getSize();
-            $data['pdf_url'] = $pdfFile->store(self::TEMP_DOCUMENT_DIR, 'public');
+            $data['pdf_url'] = MediaStorage::store($pdfFile, self::TEMP_DOCUMENT_DIR);
         } elseif ($request->boolean('remove_pdf_url')) {
             $data['pdf_url'] = '';
         } else {
@@ -63,7 +63,7 @@ class TempleScriptureMediaHelper
         }
 
         if ($request->hasFile('epub_url')) {
-            $data['epub_url'] = $request->file('epub_url')->store(self::TEMP_DOCUMENT_DIR, 'public');
+            $data['epub_url'] = MediaStorage::store($request->file('epub_url'), self::TEMP_DOCUMENT_DIR);
         } elseif ($request->boolean('remove_epub_url')) {
             $data['epub_url'] = '';
         } else {

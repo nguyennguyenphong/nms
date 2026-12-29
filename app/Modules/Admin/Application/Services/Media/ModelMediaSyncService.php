@@ -141,6 +141,7 @@ class ModelMediaSyncService extends BaseService
      * Record a standalone uploaded file (e.g. RichEditor upload) in media_folders and temple_media.
      *
      * @param  array{slug: string, name: string, path: string, description?: string}  $folderConfig
+     * @param  array<string, array{path: string, url: string, width: int, height: int, size: int}>|null  $conversions
      */
     public function registerUploadedMedia(
         string $relativePath,
@@ -149,6 +150,8 @@ class ModelMediaSyncService extends BaseService
         ?string $originalName = null,
         ?string $title = null,
         string $disk = 'public',
+        ?array $conversions = null,
+        bool $isOptimized = false,
     ): ?TempleMedia {
         $normalized = $this->htmlMediaExtractor->normalizeStoragePath($relativePath);
         if ($normalized === null) {
@@ -164,6 +167,8 @@ class ModelMediaSyncService extends BaseService
             titlePrefix: $title,
             originalName: $originalName,
             disk: $disk,
+            conversions: $conversions,
+            isOptimized: $isOptimized,
         );
     }
 
@@ -184,6 +189,9 @@ class ModelMediaSyncService extends BaseService
         );
     }
 
+    /**
+     * @param  array<string, array{path: string, url: string, width: int, height: int, size: int}>|null  $conversions
+     */
     private function upsertMediaRecord(
         string $relativePath,
         int $folderId,
@@ -191,6 +199,8 @@ class ModelMediaSyncService extends BaseService
         ?string $titlePrefix = null,
         ?string $originalName = null,
         string $disk = 'public',
+        ?array $conversions = null,
+        bool $isOptimized = false,
     ): ?TempleMedia {
         /** @var FilesystemAdapter $storage */
         $storage = Storage::disk($disk);
@@ -213,26 +223,36 @@ class ModelMediaSyncService extends BaseService
         $size = (int) $storage->size($relativePath);
         [$width, $height] = $this->extractImageDimensions($storage->path($relativePath), $mimeType);
 
+        $attributes = [
+            'folder_id' => $existing?->folder_id ?? $folderId,
+            'url' => 'storage/'.$relativePath,
+            'file_name' => $fileName,
+            'original_name' => $originalName ?? $existing?->original_name ?? $fileName,
+            'mime_type' => $mimeType,
+            'extension' => $extension,
+            'size' => $size,
+            'width' => $width,
+            'height' => $height,
+            'title' => $existing?->title ?? ($titlePrefix ? "{$titlePrefix} ({$fileName})" : $fileName),
+            'is_public' => true,
+            'created_by' => $existing?->created_by ?? $actorId,
+            'updated_by' => $actorId,
+        ];
+
+        if ($conversions !== null) {
+            $attributes['conversions'] = $conversions;
+        }
+
+        if ($isOptimized) {
+            $attributes['is_optimized'] = true;
+        }
+
         return TempleMedia::query()->updateOrCreate(
             [
                 'disk' => $disk,
                 'path' => $relativePath,
             ],
-            [
-                'folder_id' => $existing?->folder_id ?? $folderId,
-                'url' => 'storage/'.$relativePath,
-                'file_name' => $fileName,
-                'original_name' => $originalName ?? $existing?->original_name ?? $fileName,
-                'mime_type' => $mimeType,
-                'extension' => $extension,
-                'size' => $size,
-                'width' => $width,
-                'height' => $height,
-                'title' => $existing?->title ?? ($titlePrefix ? "{$titlePrefix} ({$fileName})" : $fileName),
-                'is_public' => true,
-                'created_by' => $existing?->created_by ?? $actorId,
-                'updated_by' => $actorId,
-            ]
+            $attributes
         );
     }
 

@@ -40,7 +40,13 @@ class TempleHeroController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('background_image')) {
-            $data['background_image'] = MediaStorage::store($request->file('background_image'), 'uploads');
+            $stored = app(\App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService::class)->store(
+                $request->file('background_image'),
+                'image',
+                'temple-heroes',
+                \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_BANNER,
+            );
+            $data['background_image'] = $stored['path'];
         }
         $this->createUseCase->execute($data);
 
@@ -64,7 +70,13 @@ class TempleHeroController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('background_image')) {
-            $data['background_image'] = MediaStorage::store($request->file('background_image'), 'uploads');
+            $stored = app(\App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService::class)->store(
+                $request->file('background_image'),
+                'image',
+                'temple-heroes',
+                \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_BANNER,
+            );
+            $data['background_image'] = $stored['path'];
         }
         $this->updateUseCase->execute($id, $data);
 

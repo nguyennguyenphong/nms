@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Application\Services\TempleAchievement;
 use App\Models\TempleAchievement;
 use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -39,7 +40,7 @@ class TempleAchievementMediaHelper
         unset($data['remove_image']);
 
         if ($request->hasFile('achievement_image')) {
-            $stored = $this->uploadService->store($request->file('achievement_image'), 'image', 'temple-achievements');
+            $stored = $this->uploadService->store($request->file('achievement_image'), 'image', 'temple-achievements', ImageUploadProcessor::PRESET_ARTICLE);
             $data['achievement_image'] = self::STORAGE_PREFIX.$stored['path'];
         } elseif (! isset($data['achievement_image']) || ! is_string($data['achievement_image'])) {
             $data['achievement_image'] = null;
@@ -59,7 +60,7 @@ class TempleAchievementMediaHelper
         if ($request->hasFile('achievement_image')) {
             $uploaded = $request->file('achievement_image');
             if ($uploaded instanceof UploadedFile) {
-                $stored = $this->uploadService->store($uploaded, 'image', 'temple-achievements');
+                $stored = $this->uploadService->store($uploaded, 'image', 'temple-achievements', ImageUploadProcessor::PRESET_ARTICLE);
                 $resolved = self::STORAGE_PREFIX.$stored['path'];
             }
         } elseif ($data['remove_image'] ?? false) {

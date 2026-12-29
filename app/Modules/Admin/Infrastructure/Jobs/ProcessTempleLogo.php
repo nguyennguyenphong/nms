@@ -54,15 +54,15 @@ class ProcessTempleLogo implements ShouldQueue
 
             $fullTempPath = $disk->path($this->tempPath);
 
-            // Process image with Intervention Image V3
-            $manager = new ImageManager(new Driver);
-            $img = $manager->read($fullTempPath);
+            $processed = app(\App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::class)
+                ->processAndStoreFromPath(
+                    absolutePath: $fullTempPath,
+                    preset: \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_AVATAR,
+                    originalName: basename($this->tempPath),
+                    diskName: 'public',
+                );
 
-            // Using a standard square format context for a corporate logo identity
-            $img->cover(300, 300);
-
-            $finalPath = MediaStorage::put((string) $img->toJpeg(85), 'temple-info/logo', 'jpg');
-            $filename = basename($finalPath);
+            $finalPath = $processed['path'];
 
             // Update Eloquent database model reference path
             $templeInfo->update([

@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Application\Services\TempleHero;
 
 use App\Models\TempleHero;
 use App\Modules\Admin\Application\Services\Media\AbstractContentMediaHelper;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TempleHeroMediaHelper extends AbstractContentMediaHelper
@@ -50,6 +51,7 @@ class TempleHeroMediaHelper extends AbstractContentMediaHelper
                 $request->file('background_image'),
                 'image',
                 $this->uploadContext(),
+                ImageUploadProcessor::PRESET_BANNER,
             );
             $data['background_image'] = self::STORAGE_PREFIX.$stored['path'];
         } elseif (! isset($data['background_image']) || ! is_string($data['background_image']) || trim($data['background_image']) === '') {

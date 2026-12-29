@@ -6,12 +6,23 @@ namespace App\Modules\Admin\Application\Services\RichEditor;
 
 use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
 use App\Modules\Admin\Domain\Exceptions\MediaStorageException;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
+use App\Modules\Common\Infrastructure\Support\MediaNameGenerator;
+use finfo;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
+/**
+ * Unified media upload service for all media types (image, document, video, audio).
+ *
+ * - Naming: Str::random(40).<ext> (extension derived from validated real MIME).
+ * - Folder structure: Y/m/d/.
+ * - Images: validated, EXIF-stripped, resized & optimized via ImageUploadProcessor.
+ * - Tracking: registered in media_folders and temple_media (including conversions JSON).
+ */
 class RichEditorUploadService
 {
     /**
@@ -26,10 +37,11 @@ class RichEditorUploadService
 
     public function __construct(
         private readonly ModelMediaSyncService $mediaSyncService,
+        private readonly ImageUploadProcessor $imageProcessor,
     ) {}
 
     /**
-     * Store an uploaded rich-editor file securely on the public disk.
+     * Store an uploaded media file securely on the public disk.
      *
      * @return array{
      *     url: string,
@@ -37,20 +49,57 @@ class RichEditorUploadService
      *     name: string,
      *     size: int,
      *     mime_type: string,
-     *     kind: string
+     *     kind: string,
+     *     width?: int,
+     *     height?: int,
+     *     conversions?: array<string, array{path: string, url: string, width: int, height: int, size: int}>
      * }
      */
-    public function store(UploadedFile $file, string $kind = 'image', ?string $context = null): array
-    {
+    public function store(
+        UploadedFile $file,
+        string $kind = 'image',
+        ?string $context = null,
+        ?string $preset = null,
+    ): array {
+        $actorId = Auth::id();
+        $folderConfig = $this->resolveFolderConfig($context);
+
+        if ($kind === 'image') {
+            $processed = $this->imageProcessor->processAndStore(
+                file: $file,
+                preset: $preset ?? ImageUploadProcessor::PRESET_ARTICLE,
+                diskName: 'public',
+            );
+
+            $this->mediaSyncService->registerUploadedMedia(
+                relativePath: $processed['path'],
+                folderConfig: $folderConfig,
+                actorId: $actorId !== null ? (int) $actorId : null,
+                originalName: $processed['original_name'],
+                conversions: $processed['conversions'],
+                isOptimized: $processed['is_optimized'],
+            );
+
+            return [
+                'url' => $processed['url'],
+                'path' => $processed['path'],
+                'name' => $processed['original_name'],
+                'size' => $processed['size'],
+                'mime_type' => $processed['mime_type'],
+                'kind' => $kind,
+                'width' => $processed['width'],
+                'height' => $processed['height'],
+                'conversions' => $processed['conversions'],
+            ];
+        }
+
+        // Non-image media (document, video, audio): strict real MIME validation + Y/m/d + Str::random(40).<ext>
+        $validated = $this->validateNonImageFile($file, $kind);
+
         /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('public');
-
-        $dateSegment = now()->format('Y/m/d');
-        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'bin');
-        $originalBaseName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $slugBaseName = Str::slug($originalBaseName) ?: 'media';
-        $filename = $slugBaseName.'-'.Str::random(40).'.'.$extension;
-        $directory = $dateSegment;
+        $directory = now()->format('Y/m/d');
+        $filename = MediaNameGenerator::generate('public', $directory, $validated['extension']);
 
         $storedPath = $disk->putFileAs($directory, $file, $filename);
 
@@ -58,11 +107,9 @@ class RichEditorUploadService
             throw MediaStorageException::failedToStore($directory.'/'.$filename);
         }
 
-        $actorId = Auth::id();
-
         $this->mediaSyncService->registerUploadedMedia(
             relativePath: $storedPath,
-            folderConfig: $this->resolveFolderConfig($context),
+            folderConfig: $folderConfig,
             actorId: $actorId !== null ? (int) $actorId : null,
             originalName: $file->getClientOriginalName(),
         );
@@ -72,8 +119,50 @@ class RichEditorUploadService
             'path' => $storedPath,
             'name' => $file->getClientOriginalName(),
             'size' => (int) ($file->getSize() ?: 0),
-            'mime_type' => (string) ($file->getMimeType() ?: 'application/octet-stream'),
+            'mime_type' => $validated['mime_type'],
             'kind' => $kind,
+        ];
+    }
+
+    /**
+     * Validate non-image uploads strictly via real MIME type and configured max size.
+     *
+     * @return array{mime_type: string, extension: string}
+     */
+    private function validateNonImageFile(UploadedFile $file, string $kind): array
+    {
+        if (! $file->isValid()) {
+            throw MediaStorageException::invalidUpload('Invalid or corrupted uploaded file.');
+        }
+
+        $realPath = $file->getRealPath();
+        if (! is_string($realPath) || $realPath === '' || ! is_file($realPath)) {
+            throw MediaStorageException::invalidUpload('Uploaded file path is unreadable.');
+        }
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $realMime = strtolower((string) $finfo->file($realPath));
+
+        $configKey = in_array($kind, ['document', 'video', 'audio'], true) ? $kind : 'document';
+        $allowedMimes = config("media.{$configKey}.mime_types", []);
+        if (is_array($allowedMimes) && $allowedMimes !== [] && ! in_array($realMime, $allowedMimes, true)) {
+            throw MediaStorageException::invalidUpload("Disallowed {$configKey} MIME type: {$realMime}.");
+        }
+
+        $maxKb = (int) config("media.{$configKey}.max_size", 20480);
+        $sizeBytes = (int) ($file->getSize() ?: filesize($realPath));
+        if ($sizeBytes <= 0 || $sizeBytes > ($maxKb * 1024)) {
+            throw MediaStorageException::invalidUpload("File size exceeds allowed limit of {$maxKb} KB.");
+        }
+
+        $extension = strtolower((string) ($file->guessExtension() ?: ''));
+        if ($extension === '' || ! preg_match('/\A[a-z0-9]{1,10}\z/', $extension)) {
+            throw MediaStorageException::invalidUpload('Unable to determine a safe file extension.');
+        }
+
+        return [
+            'mime_type' => $realMime,
+            'extension' => $extension,
         ];
     }
 

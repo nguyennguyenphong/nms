@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Application\Services\Account;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -31,7 +32,7 @@ class AccountMediaHelper
 
     public function uploadAvatar(UploadedFile $file): string
     {
-        $stored = $this->uploadService->store($file, 'image', 'user-avatars');
+        $stored = $this->uploadService->store($file, 'image', 'user-avatars', ImageUploadProcessor::PRESET_AVATAR);
 
         return self::STORAGE_PREFIX.$stored['path'];
     }

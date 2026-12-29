@@ -55,13 +55,16 @@ class ProcessTempleScriptureImage implements ShouldQueue
 
             $fullTempPath = $disk->path($this->tempPath);
 
-            $manager = new ImageManager(new Driver);
-            $img = $manager->read($fullTempPath);
-            $img->scale(width: 800);
+            $processed = app(\App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::class)
+                ->processAndStoreFromPath(
+                    absolutePath: $fullTempPath,
+                    preset: \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_THUMBNAIL,
+                    originalName: basename($this->tempPath),
+                    diskName: 'public',
+                );
 
-            $targetDir = 'temple-scripture/images';
-            $finalDiskPath = MediaStorage::put((string) $img->toJpeg(85), $targetDir, 'jpg');
-            $filename = basename($finalDiskPath);
+            $finalDiskPath = $processed['path'];
+            $filename = $processed['file_name'];
             $dbPath = 'storage/'.$finalDiskPath;
 
             $templeScripture->update([
@@ -74,12 +77,14 @@ class ProcessTempleScriptureImage implements ShouldQueue
                     'path' => $finalDiskPath,
                     'url' => $dbPath,
                     'file_name' => $filename,
-                    'original_name' => basename($this->tempPath),
-                    'mime_type' => 'image/jpeg',
-                    'extension' => 'jpg',
-                    'size' => $disk->size($finalDiskPath),
-                    'width' => $img->width(),
-                    'height' => $img->height(),
+                    'original_name' => $processed['original_name'],
+                    'mime_type' => $processed['mime_type'],
+                    'extension' => $processed['extension'],
+                    'size' => $processed['size'],
+                    'width' => $processed['width'],
+                    'height' => $processed['height'],
+                    'conversions' => $processed['conversions'],
+                    'is_optimized' => true,
                     'title' => $templeScripture->title,
                     'is_public' => true,
                     'created_by' => $templeScripture->created_by ?? 1,

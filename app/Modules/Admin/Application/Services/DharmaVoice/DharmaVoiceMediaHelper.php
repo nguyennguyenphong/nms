@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\DharmaVoice;
 
+use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
 use App\Modules\Admin\Presentation\Http\Requests\DharmaVoice\DharmaVoiceRequest;
-use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class DharmaVoiceMediaHelper
 {
     private const STORAGE_PREFIX = 'storage/';
+
+    public function __construct(
+        private readonly RichEditorUploadService $uploadService,
+    ) {}
 
     /**
      * @return array<string, mixed>
@@ -21,13 +26,15 @@ class DharmaVoiceMediaHelper
         $data = $request->validated();
 
         if ($request->hasFile('media_file')) {
-            $path = $request->file('media_file')->store('dharma-voices/media', 'public');
-            $data['media_url'] = self::STORAGE_PREFIX.$path;
+            $uploaded = $request->file('media_file');
+            $kind = str_starts_with((string) $uploaded->getMimeType(), 'video/') ? 'video' : 'audio';
+            $stored = $this->uploadService->store($uploaded, $kind, 'dharma-voices');
+            $data['media_url'] = self::STORAGE_PREFIX.$stored['path'];
         }
 
         if ($request->hasFile('thumbnail')) {
-            $path = MediaStorage::store($request->file('thumbnail'), 'dharma-voices');
-            $data['thumbnail'] = self::STORAGE_PREFIX.$path;
+            $stored = $this->uploadService->store($request->file('thumbnail'), 'image', 'dharma-voices', ImageUploadProcessor::PRESET_THUMBNAIL);
+            $data['thumbnail'] = self::STORAGE_PREFIX.$stored['path'];
         } elseif (! isset($data['thumbnail']) || ! is_string($data['thumbnail']) || str_starts_with($data['thumbnail'], '{')) {
             unset($data['thumbnail']);
         }
@@ -67,7 +74,10 @@ class DharmaVoiceMediaHelper
 
             $this->deletePublicStorageFile($existingMediaUrl);
 
-            return self::STORAGE_PREFIX.$uploaded->store('dharma-voices/media', 'public');
+            $kind = str_starts_with((string) $uploaded->getMimeType(), 'video/') ? 'video' : 'audio';
+            $stored = $this->uploadService->store($uploaded, $kind, 'dharma-voices');
+
+            return self::STORAGE_PREFIX.$stored['path'];
         }
 
         if (! empty($data['remove_media_file'])) {
@@ -100,7 +110,9 @@ class DharmaVoiceMediaHelper
 
             $this->deletePublicStorageFile($existingThumbnail);
 
-            return self::STORAGE_PREFIX.MediaStorage::store($uploaded, 'dharma-voices');
+            $stored = $this->uploadService->store($uploaded, 'image', 'dharma-voices', ImageUploadProcessor::PRESET_THUMBNAIL);
+
+            return self::STORAGE_PREFIX.$stored['path'];
         }
 
         if (! empty($data['remove_thumbnail'])) {

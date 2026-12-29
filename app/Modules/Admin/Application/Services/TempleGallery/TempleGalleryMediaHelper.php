@@ -8,6 +8,7 @@ use App\Models\TempleGallery as TempleGalleryModel;
 use App\Models\TempleMedia;
 use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use App\Modules\Admin\Presentation\Http\Requests\TempleGallery\TempleGalleryRequest;
 use App\Modules\Common\Infrastructure\Support\Media\HtmlMediaExtractor;
 use Illuminate\Http\UploadedFile;
@@ -42,7 +43,10 @@ class TempleGalleryMediaHelper
 
         foreach (['thumbnail', 'banner'] as $field) {
             if ($request->hasFile($field)) {
-                $stored = $this->uploadService->store($request->file($field), 'image', 'temple-galleries');
+                $preset = $field === 'banner'
+                    ? ImageUploadProcessor::PRESET_BANNER
+                    : ImageUploadProcessor::PRESET_THUMBNAIL;
+                $stored = $this->uploadService->store($request->file($field), 'image', 'temple-galleries', $preset);
                 $data[$field] = self::STORAGE_PREFIX.$stored['path'];
             } elseif (! $this->isValidStoredPath($data[$field] ?? null)) {
                 unset($data[$field]);
@@ -88,7 +92,8 @@ class TempleGalleryMediaHelper
     public function storeGalleryItemFile(UploadedFile $file, string $mediaType): string
     {
         $type = $mediaType === 'video' ? 'video' : 'image';
-        $stored = $this->uploadService->store($file, $type, 'temple-galleries');
+        $preset = $type === 'image' ? ImageUploadProcessor::PRESET_ARTICLE : null;
+        $stored = $this->uploadService->store($file, $type, 'temple-galleries', $preset);
 
         return self::STORAGE_PREFIX.$stored['path'];
     }
@@ -234,7 +239,10 @@ class TempleGalleryMediaHelper
             if ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath)) {
                 $resolvedPath = $existingPath;
             } else {
-                $stored = $this->uploadService->store($uploaded, 'image', 'temple-galleries');
+                $preset = $field === 'banner'
+                    ? ImageUploadProcessor::PRESET_BANNER
+                    : ImageUploadProcessor::PRESET_THUMBNAIL;
+                $stored = $this->uploadService->store($uploaded, 'image', 'temple-galleries', $preset);
                 $resolvedPath = self::STORAGE_PREFIX.$stored['path'];
             }
         } elseif (! empty($data[$removeField])) {

@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Application\Services\Media;
 
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
 use App\Modules\Common\Infrastructure\Support\Media\HtmlMediaExtractor;
+use App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -45,7 +46,12 @@ abstract class AbstractContentMediaHelper
 
         foreach (['thumbnail', 'banner'] as $field) {
             if ($request->hasFile($field)) {
-                $stored = $this->uploadService->store($request->file($field), 'image', $this->uploadContext());
+                $stored = $this->uploadService->store(
+                    $request->file($field),
+                    'image',
+                    $this->uploadContext(),
+                    $this->resolvePresetForField($field),
+                );
                 $data[$field] = self::STORAGE_PREFIX.$stored['path'];
             } elseif (! isset($data[$field]) || ! is_string($data[$field]) || str_starts_with($data[$field], '{')) {
                 unset($data[$field]);
@@ -124,6 +130,17 @@ abstract class AbstractContentMediaHelper
         );
     }
 
+    protected function resolvePresetForField(string $field): string
+    {
+        return match ($field) {
+            'thumbnail' => ImageUploadProcessor::PRESET_THUMBNAIL,
+            'banner', 'background_image' => ImageUploadProcessor::PRESET_BANNER,
+            'avatar', 'logo' => ImageUploadProcessor::PRESET_AVATAR,
+            'og_image' => ImageUploadProcessor::PRESET_OG,
+            default => ImageUploadProcessor::PRESET_ARTICLE,
+        };
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -140,7 +157,12 @@ abstract class AbstractContentMediaHelper
             $uploaded = $request->file($field);
 
             if (! ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath))) {
-                $stored = $this->uploadService->store($uploaded, 'image', $this->uploadContext());
+                $stored = $this->uploadService->store(
+                    $uploaded,
+                    'image',
+                    $this->uploadContext(),
+                    $this->resolvePresetForField($field),
+                );
                 $resolvedPath = self::STORAGE_PREFIX.$stored['path'];
             }
         } elseif ($data[$removeKey] ?? false) {

@@ -309,21 +309,11 @@ class User extends Authenticatable implements QrCodeable
     }
 
     /**
-     * QR code payload
-     * (URL main route containing username)
+     * QR code payload (uses username as requested)
      */
     public function qrCodePayload(): string
     {
-        $query = http_build_query([
-            'uid' => $this->id,
-            'username' => $this->username,
-        ]);
-
-        if (Route::has('account.index')) {
-            return route('account.index').'?'.$query;
-        }
-
-        return url('/users/'.$this->id).'?'.$query;
+        return (string) $this->username;
     }
 
     /**

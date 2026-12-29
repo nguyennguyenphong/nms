@@ -1,8 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\User\Infrastructure\Listeners;
 
-use App\Modules\User\Application\Services\User\QrCodeService;
+use App\Modules\Common\Infrastructure\Jobs\GenerateUserQrCodeJob;
 use App\Modules\User\Infrastructure\Events\UserRegistered;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
@@ -12,29 +14,17 @@ class CreateUserQrCode implements ShouldQueue
     use InteractsWithQueue;
 
     /**
-     * Create the event listener instance.
-     */
-    public function __construct(
-        protected QrCodeService $qrCodeService
-    ) {}
-
-    /**
-     * Handle the user registered event by creating a unique profile QR code.
+     * Handle the user registered event by queuing async base64 QR generation
+     * from the user's username into users.image_qr.
      */
     public function handle(UserRegistered $event): void
     {
         $user = $event->user;
 
-        // Idempotency check: Skip if the user already possesses a QR code path
-        if ($user->qr_path) {
+        if (! empty($user->image_qr)) {
             return;
         }
 
-        $path = $this->qrCodeService->generate($user);
-
-        // Update user profile using Eloquent encapsulation or Repository if strict
-        $user->update([
-            'qr_path' => $path,
-        ]);
+        GenerateUserQrCodeJob::dispatch($user->id)->afterCommit();
     }
 }

@@ -80,7 +80,7 @@ class UserController extends Controller
                 ->with('roles:id,role_name')
                 ->whereIn('id', $userIds)
                 ->get()
-                ->mapWithKeys(static fn (User $user): array => [
+                ->mapWithKeys(static fn (object $user): array => [
                     $user->id => $user->roles
                         ->map(static fn ($role): string => (string) $role->role_name)
                         ->values()
@@ -134,15 +134,17 @@ class UserController extends Controller
         try {
             $data = $request->validated();
             if ($request->hasFile('user_avatar')) {
-                $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
+                $stored = app(\App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService::class)->store(
+                    $request->file('user_avatar'),
+                    'image',
+                    'user-avatars',
+                    \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_AVATAR,
+                );
+                $data['user_avatar'] = $stored['path'];
             }
 
             $created = $this->createUseCase->execute($data);
-            $userModel = User::query()->whereKey($created->getId())->first();
-            if ($userModel !== null) {
-                $qrPath = $this->qrCodeService->generateForUser($userModel);
-                $userModel->forceFill(['image_qr' => $qrPath])->save();
-            }
+            \App\Modules\Common\Infrastructure\Jobs\GenerateUserQrCodeJob::dispatch($created->getId(), true)->afterCommit();
 
             $response = redirect()
                 ->route('admin.user.show', ['id' => $created->getId()])
@@ -202,7 +204,13 @@ class UserController extends Controller
             } else {
                 $data = $request->validated();
                 if ($request->hasFile('user_avatar')) {
-                    $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
+                    $stored = app(\App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService::class)->store(
+                        $request->file('user_avatar'),
+                        'image',
+                        'user-avatars',
+                        \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_AVATAR,
+                    );
+                    $data['user_avatar'] = $stored['path'];
                 }
 
                 $result = $this->updateUseCase->execute($id, $data);
@@ -370,23 +378,16 @@ class UserController extends Controller
 
     private function syncUserQrIfNeeded(?User $existingUser, int $id, string $nextUsername): bool
     {
-        $needsQr = ($existingUser !== null && $existingUser->username !== $nextUsername)
-            || empty($existingUser?->image_qr);
-        $updated = false;
+        $usernameChanged = $existingUser !== null && $existingUser->username !== $nextUsername;
+        $needsQr = $usernameChanged || empty($existingUser?->image_qr);
 
         if ($needsQr) {
-            $updatedUser = User::query()->whereKey($id)->first();
-            if ($updatedUser !== null) {
-                if (! empty($updatedUser->image_qr)) {
-                    MediaStorage::deletePublicUrl($updatedUser->image_qr);
-                }
-                $newQrPath = $this->qrCodeService->generateForUser($updatedUser);
-                $updatedUser->forceFill(['image_qr' => $newQrPath])->save();
-                $updated = true;
-            }
+            \App\Modules\Common\Infrastructure\Jobs\GenerateUserQrCodeJob::dispatch($id, $usernameChanged)->afterCommit();
+
+            return true;
         }
 
-        return $updated;
+        return false;
     }
 
     private function resolveSelfLogoutRedirect(Request $request, int $id): ?RedirectResponse

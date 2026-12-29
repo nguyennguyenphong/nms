@@ -54,11 +54,15 @@ class ProcessTempleAbbotImage implements ShouldQueue
 
             $fullTempPath = $disk->path($this->tempPath);
 
-            $manager = new ImageManager(new Driver);
-            $img = $manager->read($fullTempPath);
-            $img->cover(300, 300);
+            $processed = app(\App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::class)
+                ->processAndStoreFromPath(
+                    absolutePath: $fullTempPath,
+                    preset: \App\Modules\Common\Infrastructure\Support\Media\ImageUploadProcessor::PRESET_AVATAR,
+                    originalName: basename($this->tempPath),
+                    diskName: 'public',
+                );
 
-            $finalPath = MediaStorage::put((string) $img->toJpeg(85), 'temple-abbot/avatar', 'jpg');
+            $finalPath = $processed['path'];
 
             $templeAbbot->update([
                 'avatar' => $finalPath,
