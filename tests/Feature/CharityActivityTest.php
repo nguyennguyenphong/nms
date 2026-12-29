@@ -143,7 +143,7 @@ test('edit page displays existing charity activity', function () {
     $tag = TempleTag::create(['name' => 'Xây dựng', 'id' => 'TAG-XD', 'slug' => 'xay-dung']);
     $activity->tags()->attach($tag->id);
 
-    $response = $this->get(route('admin.charity-activity.edit', $activity->id));
+    $response = $this->get(route('admin.charity-activity.detail', $activity->id));
 
     $response->assertStatus(200)
         ->assertInertia(fn (Assert $page) => $page
@@ -582,7 +582,7 @@ test('store action creates content_setting and binds properly on edit page', fun
     expect($activity->contentSetting->id)->toBe($setting->id);
 
     // Verify edit page binds content setting values
-    $editResponse = $this->get(route('admin.charity-activity.edit', ['id' => $activity->id]));
+    $editResponse = $this->get(route('admin.charity-activity.detail', ['id' => $activity->id]));
     $editResponse->assertStatus(200)
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/charity-activity/show')
@@ -847,7 +847,7 @@ test('delete action soft deletes charity activity and its content_setting', func
         'slug' => 'hoat-dong-xoa-cung-setting-settings',
     ]);
 
-    $response = $this->delete(route('admin.charity-activity.destroy', $activity->id));
+    $response = $this->delete(route('admin.charity-activity.delete', $activity->id));
 
     $response->assertRedirect(route('admin.charity-activity.index'));
 

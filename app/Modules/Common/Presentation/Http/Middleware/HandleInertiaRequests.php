@@ -240,7 +240,7 @@ class HandleInertiaRequests extends Middleware
                     $navigationLink('eventCategories', 'admin.temple-event-category.index', 'folder', ['admin.temple-event-category.*']),
                 ], ['admin.temple-event.*', 'admin.temple-event-category.*']),
                 $navigationMenu('retreatsTitle', 'retreat', [
-                    $navigationLink('retreatsList', 'admin.retreat.index', 'list', ['admin.retreat.index', 'admin.retreat.index', 'admin.retreat.edit', 'admin.retreat.detail']),
+                    $navigationLink('retreatsList', 'admin.retreat.index', 'list', ['admin.retreat.index', 'admin.retreat.detail']),
                     $navigationLink('retreatsCreate', 'admin.retreat.create', 'plus'),
                     $navigationLink('retreatsCategories', 'admin.retreat-category.index', 'folder', ['admin.retreat-category.*']),
                 ], ['admin.retreat.*', 'admin.retreat-category.*']),

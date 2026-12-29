@@ -16,10 +16,6 @@ Route::prefix('temple-refuge-registrations')->as('temple-refuge-registrations.')
     Route::post('/periods', [TempleRefugeRegistrationsController::class, 'savePeriod'])
         ->middleware('permission:temple_refuge_registrations.update')
         ->name('periods.store');
-    Route::put('/periods/{periodId}', [TempleRefugeRegistrationsController::class, 'savePeriod'])
-        ->whereNumber('periodId')
-        ->middleware('permission:temple_refuge_registrations.update')
-        ->name('periods.update');
     Route::patch('/periods/{periodId}/toggle', [TempleRefugeRegistrationsController::class, 'togglePeriod'])
         ->whereNumber('periodId')
         ->middleware('permission:temple_refuge_registrations.update')

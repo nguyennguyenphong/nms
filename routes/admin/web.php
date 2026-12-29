@@ -35,7 +35,3 @@ Route::prefix(config('admin.prefix', 'admin'))
                 ->middleware(['can:system.sync-permissions']);
         });
     });
-
-Route::fallback(function () {
-    abort(404);
-});
