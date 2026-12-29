@@ -24,17 +24,23 @@ export default function PageHeader({
             {breadcrumbs.length > 0 && <PageBreadcrumbs items={breadcrumbs} />}
             <SectionCard>
                 <Stack gap="sm">
-                    <Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
-                        <div>
-                            <AppTitle order={2}>{title}</AppTitle>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <div className="min-w-0 flex-1">
+                            <AppTitle order={2} className="break-words text-xl sm:text-2xl">
+                                {title}
+                            </AppTitle>
                             {description && (
-                                <AppText size="sm" c="dimmed" mt={5}>
+                                <AppText size="sm" c="dimmed" mt={5} className="break-words">
                                     {description}
                                 </AppText>
                             )}
                         </div>
-                        {actions && <Group gap="sm">{actions}</Group>}
-                    </Group>
+                        {actions && (
+                            <Group gap="xs" wrap="wrap" className="shrink-0">
+                                {actions}
+                            </Group>
+                        )}
+                    </div>
                 </Stack>
             </SectionCard>
         </>

@@ -135,6 +135,8 @@ export default function DataTable<Row>({
         styles: {
             root: {
                 width: '100%',
+                maxWidth: '100%',
+                overflowX: 'auto' as const,
             },
             table: {
                 minWidth: `max(100%, ${minWidth}px)`,
@@ -159,7 +161,7 @@ export default function DataTable<Row>({
     };
 
     return (
-        <Stack gap="md" aria-busy={fetching || isLoading}>
+        <Stack gap="md" w="100%" miw={0} className="min-w-0 max-w-full" aria-busy={fetching || isLoading}>
             {(search || columnVisibility) && (
                 <DataTableToolbar
                     search={search}

@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { Paper, Group } from '@mantine/core';
 import type { ButtonProps } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
@@ -59,12 +59,44 @@ export default function AppActions({
     reference,
     scrollTop,
     position = 'fixed',
-    scrollTopLabel = 'Scroll to top',
+    scrollTopLabel,
     extraLeftActions,
     extraRightActions,
     className = '',
 }: AppActionsProps) {
     const { t } = useTranslation();
+    const resolvedScrollTopLabel = scrollTopLabel ?? t('actions.scrollToTop');
+    const barRef = useRef<HTMLElement | null>(null);
+    const [spacerHeight, setSpacerHeight] = useState(0);
+
+    useEffect(() => {
+        if (position !== 'fixed') {
+            return;
+        }
+
+        const element = barRef.current;
+        if (!element) {
+            return;
+        }
+
+        const updateHeight = () => {
+            setSpacerHeight(Math.ceil(element.getBoundingClientRect().height));
+        };
+
+        if (typeof ResizeObserver === 'undefined') {
+            const rafId = window.requestAnimationFrame(updateHeight);
+            window.addEventListener('resize', updateHeight);
+            return () => {
+                window.cancelAnimationFrame(rafId);
+                window.removeEventListener('resize', updateHeight);
+            };
+        }
+
+        const observer = new ResizeObserver(updateHeight);
+        observer.observe(element);
+
+        return () => observer.disconnect();
+    }, [position]);
     const backConfig = normalizeAction(back, true);
     const saveConfig = normalizeAction(save, true);
     const deleteConfig = normalizeAction(deleteAction, false);
@@ -90,15 +122,15 @@ export default function AppActions({
         position === 'fixed'
             ? 'fixed right-0 z-40 border-x-0 border-b-0'
             : position === 'sticky'
-              ? 'sticky bottom-0 z-30'
-              : '';
+                ? 'sticky bottom-0 z-30'
+                : '';
 
     const positionStyle =
         position === 'fixed'
             ? {
-                  left: 'var(--app-shell-navbar-offset, 0px)',
-                  bottom: 'var(--app-shell-footer-offset, 0px)',
-              }
+                left: 'var(--app-shell-navbar-offset, 0px)',
+                bottom: 'var(--app-shell-footer-offset, 0px)',
+            }
             : undefined;
 
     const handleNavigateOrClick = (config: AppActionItemConfig, fallback?: () => void) => {
@@ -122,19 +154,25 @@ export default function AppActions({
     };
 
     return (
-        <Paper
-            component="footer"
-            role="region"
-            aria-label={t('actions.appAction')}
-            radius={position === 'fixed' ? 0 : 'md'}
-            px="lg"
-            py="sm"
-            shadow="sm"
-            style={positionStyle}
-            className={`${positionClass} border-t border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:bg-dark-7/95 ${className}`.trim()}
-        >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <Group gap="sm" wrap="wrap">
+        <>
+            {position === 'fixed' && spacerHeight > 0 && (
+                <div aria-hidden="true" style={{ height: spacerHeight }} />
+            )}
+
+            <Paper
+                ref={barRef}
+                component="footer"
+                role="region"
+                aria-label={t('actions.appAction')}
+                radius={position === 'fixed' ? 0 : 'md'}
+                px={{ base: 'sm', sm: 'lg' }}
+                py={{ base: 'xs', sm: 'sm' }}
+                shadow="sm"
+                style={positionStyle}
+                className={`${positionClass} border-t border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:bg-dark-7/95 ${className}`.trim()}
+            >
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                    <Group gap="xs" wrap="wrap">
                     {backConfig.show && (
                         <AppButton
                             type={backConfig.type ?? 'button'}
@@ -225,22 +263,23 @@ export default function AppActions({
                     {extraRightActions}
 
                     {scrollTopConfig.show && (
-                        <Tooltip label={scrollTopConfig.label ?? scrollTopLabel} withArrow>
+                        <Tooltip label={scrollTopConfig.label ?? resolvedScrollTopLabel} withArrow>
                             <AppButton
                                 type="button"
                                 variant={scrollTopConfig.variant ?? 'subtle'}
                                 color={scrollTopConfig.color ?? 'gray'}
                                 disabled={scrollTopConfig.disabled}
-                                aria-label={scrollTopConfig.label}
+                                aria-label={scrollTopConfig.label ?? resolvedScrollTopLabel}
                                 leftSection={<Icon name="arrowUp" size={16} />}
                                 onClick={handleScrollToTop}
                             >
-                                {scrollTopConfig.label ?? scrollTopLabel}
+                                {scrollTopConfig.label ?? resolvedScrollTopLabel}
                             </AppButton>
                         </Tooltip>
                     )}
                 </Group>
             </div>
         </Paper>
+        </>
     );
 }

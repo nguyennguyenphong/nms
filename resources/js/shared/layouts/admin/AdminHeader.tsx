@@ -104,12 +104,13 @@ export default function AdminHeader({
         <>
             <Group
                 h="100%"
-                px={{ base: 16, sm: 20, lg: 28, xl: 32 }}
-                gap="sm"
+                px={{ base: 10, sm: 16, lg: 28, xl: 32 }}
+                gap="xs"
                 wrap="nowrap"
                 justify="space-between"
+                className="min-w-0 overflow-hidden"
             >
-                <Group gap="sm" wrap="nowrap" flex="0 0 auto">
+                <Group gap="xs" wrap="nowrap" flex="0 1 auto" miw={0}>
                     <Burger
                         opened={mobileOpened}
                         onClick={onToggleMobile}
@@ -121,23 +122,25 @@ export default function AdminHeader({
                     <Group
                         gap="xs"
                         wrap="nowrap"
+                        miw={0}
                         onClick={() => router.visit(admin.routes.dashboard)}
-                        className="cursor-pointer"
+                        className="cursor-pointer min-w-0"
                     >
                         <Image
                             src={templeLogo}
                             alt={templeName}
-                            w={36}
-                            h={36}
+                            w={{ base: 32, sm: 36 }}
+                            h={{ base: 32, sm: 36 }}
                             fit="contain"
                             radius="sm"
+                            className="shrink-0"
                         />
 
-                        <div className="min-w-0">
+                        <div className="min-w-0 max-w-[110px] sm:max-w-[180px] lg:max-w-[220px]">
                             <AppText fw={700} size="sm" truncate>
                                 {templeName}
                             </AppText>
-                            <AppText size="xs" c="dimmed" visibleFrom="sm" truncate>
+                            <AppText size="xs" c="dimmed" visibleFrom="md" truncate>
                                 {templeSlogan}
                             </AppText>
                         </div>
@@ -145,20 +148,18 @@ export default function AdminHeader({
                 </Group>
 
                 <Group
-                    gap="xs"
+                    gap={6}
                     wrap="nowrap"
                     flex="1 1 0"
                     justify="flex-end"
                     miw={0}
                 >
-                    <div className="min-w-0 flex-1" style={{ maxWidth: 420 }}>
-                        <div className="hidden sm:block">
-                            <TextField
-                                leftSection={<Icon name="search" size={16} />}
-                                placeholder={t('layout.header.searchQuickly')}
-                                type="search"
-                            />
-                        </div>
+                    <div className="hidden min-w-0 flex-1 lg:block" style={{ maxWidth: 420 }}>
+                        <TextField
+                            leftSection={<Icon name="search" size={16} />}
+                            placeholder={t('layout.header.searchQuickly')}
+                            type="search"
+                        />
                     </div>
 
                     <NotificationBell />
@@ -205,6 +206,7 @@ export default function AdminHeader({
                     >
                         <ActionIcon
                             variant="default"
+                            visibleFrom="sm"
                             aria-label={isFullscreen ? t('overlay.tooltip.exitFullscreen') : t('overlay.tooltip.enterFullscreen')}
                             size="lg"
                             flex="0 0 auto"
@@ -260,7 +262,7 @@ export default function AdminHeader({
                                 </AppText>
 
                                 <span
-                                    className="inline-flex transition-transform duration-200"
+                                    className="hidden transition-transform duration-200 sm:inline-flex"
                                     style={{
                                         transform: menuOpened
                                             ? 'rotate(180deg)'

@@ -49,8 +49,8 @@ export default function AdminLayout({
                     <AdminSidebar onNavigate={close} />
                 </AppShell.Navbar>
 
-                <AppShell.Main>
-                    <Container fluid className="pb-16">
+                <AppShell.Main className="min-w-0 overflow-x-clip">
+                    <Container fluid px={{ base: 'xs', sm: 'md' }} className="min-w-0 pb-16">
                         <FlashNotifications />
                         {children}
                     </Container>
@@ -60,9 +60,10 @@ export default function AdminLayout({
                     <Container
                         fluid
                         h={FOOTER_HEIGHT}
+                        px={{ base: 'xs', sm: 'md' }}
                         className="flex items-center justify-center"
                     >
-                        <span className="text-sm text-slate-500">
+                        <span className="truncate text-center text-xs text-slate-500 sm:text-sm">
                             &copy; {new Date().getFullYear()} NMS. All rights reserved.
                         </span>
                     </Container>

@@ -1,10 +1,10 @@
 import { router } from '@inertiajs/react';
-import { Group } from '@mantine/core';
-import { useEffect } from 'react';
+import { Menu, UnstyledButton } from '@mantine/core';
+import { useEffect, useState } from 'react';
 
 import type { LocaleOption, SupportedLocale } from '@/shared/types/admin';
-
-import SelectField from '@/shared/ui/forms/SelectField';
+import { Icon } from '@/shared/ui/icons/Icon';
+import AppText from '@/shared/ui/typography/AppText';
 
 interface LanguageSwitcherProps {
     locale: SupportedLocale;
@@ -24,7 +24,7 @@ function LocaleFlag({ locale }: { locale: SupportedLocale }) {
         <img
             src={LOCALE_FLAGS[locale]}
             alt={locale}
-            className='w-5 h-5 rounded-full object-cover'
+            className="h-5 w-5 shrink-0 rounded-full object-cover"
         />
     );
 }
@@ -35,45 +35,90 @@ export default function LanguageSwitcher({
     switchUrl,
     label,
 }: LanguageSwitcherProps) {
+    const [opened, setOpened] = useState(false);
+
     useEffect(() => {
         document.documentElement.lang = locale;
     }, [locale]);
 
-    return (
-        <Group gap={10} wrap="nowrap">
-            <SelectField
-                aria-label={label}
-                allowDeselect={false}
-                data={options}
-                searchable={false}
-                leftSection={<LocaleFlag locale={locale} />}
-                leftSectionPointerEvents="none"
-                renderOption={({ option }) => {
-                    const selected = options.find((item) => item.value === option.value);
+    const currentOption = options.find((item) => item.value === locale);
 
-                    if (!selected) {
-                        return option.label;
-                    }
+    return (
+        <Menu
+            position="bottom-end"
+            width={176}
+            trigger="hover"
+            openDelay={60}
+            closeDelay={180}
+            shadow="md"
+            radius="md"
+            withinPortal
+            opened={opened}
+            onChange={setOpened}
+        >
+            <Menu.Target>
+                <UnstyledButton
+                    aria-label={label}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap transition-colors hover:bg-[var(--mantine-color-default-hover)]"
+                    style={{
+                        height: 36,
+                        padding: '0 12px',
+                        borderRadius: 'var(--mantine-radius-default)',
+                        border: '1px solid var(--mantine-color-default-border)',
+                        backgroundColor: 'var(--mantine-color-default)',
+                    }}
+                >
+                    <LocaleFlag locale={locale} />
+
+                    {currentOption && (
+                        <AppText
+                            size="sm"
+                            fw={500}
+                            visibleFrom="sm"
+                            className="whitespace-nowrap leading-none"
+                        >
+                            {currentOption.label}
+                        </AppText>
+                    )}
+
+                    <span
+                        className="inline-flex shrink-0 transition-transform duration-200"
+                        style={{
+                            transform: opened ? 'rotate(180deg)' : 'rotate(0deg)',
+                        }}
+                    >
+                        <Icon name="chevronDown" size={14} />
+                    </span>
+                </UnstyledButton>
+            </Menu.Target>
+
+            <Menu.Dropdown p={6}>
+                {options.map((option) => {
+                    const isActive = option.value === locale;
 
                     return (
-                        <Group gap={8} wrap="nowrap">
-                            <LocaleFlag locale={selected.value} />
-                            <span>{option.label}</span>
-                        </Group>
+                        <Menu.Item
+                            key={option.value}
+                            px={12}
+                            py={8}
+                            leftSection={<LocaleFlag locale={option.value} />}
+                            rightSection={isActive ? <Icon name="check" size={15} /> : null}
+                            fw={isActive ? 600 : 400}
+                            onClick={() => {
+                                if (!isActive) {
+                                    router.post(
+                                        switchUrl,
+                                        { locale: option.value },
+                                        { preserveScroll: true },
+                                    );
+                                }
+                            }}
+                        >
+                            {option.label}
+                        </Menu.Item>
                     );
-                }}
-                value={locale}
-                w={140}
-                onChange={(value) => {
-                    const selected = options.find((option) => option.value === value);
-
-                    if (selected && selected.value !== locale) {
-                        router.post(switchUrl, { locale: selected.value }, {
-                            preserveScroll: true,
-                        });
-                    }
-                }}
-            />
-        </Group>
+                })}
+            </Menu.Dropdown>
+        </Menu>
     );
 }

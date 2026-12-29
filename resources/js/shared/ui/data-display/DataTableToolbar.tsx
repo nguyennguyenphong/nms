@@ -82,6 +82,7 @@ export default function DataTableToolbar({
                     <AppButton
                         type="submit"
                         loading={fetching}
+                        className="w-full shrink-0 sm:w-auto"
                         leftSection={<IconSearch size={16} />}
                     >
                         {search.buttonLabel}
@@ -89,7 +90,7 @@ export default function DataTableToolbar({
                 </form>
             )}
 
-            <Group gap="xs" justify="flex-end" wrap="wrap">
+            <Group gap="xs" justify="flex-end" wrap="wrap" className="w-full sm:w-auto">
                 {hasActiveFilters &&
                     clearFiltersLabel &&
                     onClearFilters && (
