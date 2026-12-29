@@ -189,12 +189,13 @@ class ImageUploadProcessor
         }
 
         $outputMime = $outputFormat === 'webp' ? 'image/webp' : 'image/jpeg';
+        $safeOriginalName = self::sanitizeOriginalName($originalName ?? basename($realPath));
 
         return [
             'path' => $primaryPath,
             'url' => $disk->url($primaryPath),
             'file_name' => $primaryFileName,
-            'original_name' => $originalName ?? basename($realPath),
+            'original_name' => $safeOriginalName,
             'mime_type' => $outputMime,
             'extension' => $outputFormat,
             'size' => strlen($encodedPrimary),
@@ -203,6 +204,19 @@ class ImageUploadProcessor
             'conversions' => $conversions,
             'is_optimized' => true,
         ];
+    }
+
+    /**
+     * Sanitize user-supplied filename for safe database storage/display.
+     * Strips path separators, null bytes, and control characters.
+     */
+    public static function sanitizeOriginalName(string $name): string
+    {
+        $clean = str_replace(["\0", '\\', '/'], '', $name);
+        $clean = (string) preg_replace('/[\x00-\x1F\x7F]+/u', '', $clean);
+        $clean = trim($clean);
+
+        return mb_substr($clean !== '' ? $clean : 'media', 0, 255);
     }
 
     /**

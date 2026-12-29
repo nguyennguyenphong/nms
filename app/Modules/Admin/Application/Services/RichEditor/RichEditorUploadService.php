@@ -107,22 +107,48 @@ class RichEditorUploadService
             throw MediaStorageException::failedToStore($directory.'/'.$filename);
         }
 
+        $safeOriginalName = ImageUploadProcessor::sanitizeOriginalName($file->getClientOriginalName());
+
         $this->mediaSyncService->registerUploadedMedia(
             relativePath: $storedPath,
             folderConfig: $folderConfig,
             actorId: $actorId !== null ? (int) $actorId : null,
-            originalName: $file->getClientOriginalName(),
+            originalName: $safeOriginalName,
         );
 
         return [
             'url' => $disk->url($storedPath),
             'path' => $storedPath,
-            'name' => $file->getClientOriginalName(),
+            'name' => $safeOriginalName,
             'size' => (int) ($file->getSize() ?: 0),
             'mime_type' => $validated['mime_type'],
             'kind' => $kind,
         ];
     }
+
+    /**
+     * Strict real-MIME to safe extension whitelist for non-image uploads.
+     * Never trust client-supplied extensions.
+     *
+     * @var array<string, string>
+     */
+    private const MIME_EXTENSION_MAP = [
+        'application/pdf' => 'pdf',
+        'application/msword' => 'doc',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'video/mp4' => 'mp4',
+        'video/quicktime' => 'mov',
+        'video/webm' => 'webm',
+        'video/ogg' => 'ogg',
+        'audio/mpeg' => 'mp3',
+        'audio/mp3' => 'mp3',
+        'audio/wav' => 'wav',
+        'audio/x-wav' => 'wav',
+        'audio/ogg' => 'ogg',
+        'audio/mp4' => 'm4a',
+        'audio/aac' => 'aac',
+        'audio/webm' => 'webm',
+    ];
 
     /**
      * Validate non-image uploads strictly via real MIME type and configured max size.
@@ -149,15 +175,15 @@ class RichEditorUploadService
             throw MediaStorageException::invalidUpload("Disallowed {$configKey} MIME type: {$realMime}.");
         }
 
+        $extension = self::MIME_EXTENSION_MAP[$realMime] ?? null;
+        if ($extension === null) {
+            throw MediaStorageException::invalidUpload("Unsupported file MIME type: {$realMime}.");
+        }
+
         $maxKb = (int) config("media.{$configKey}.max_size", 20480);
         $sizeBytes = (int) ($file->getSize() ?: filesize($realPath));
         if ($sizeBytes <= 0 || $sizeBytes > ($maxKb * 1024)) {
             throw MediaStorageException::invalidUpload("File size exceeds allowed limit of {$maxKb} KB.");
-        }
-
-        $extension = strtolower((string) ($file->guessExtension() ?: ''));
-        if ($extension === '' || ! preg_match('/\A[a-z0-9]{1,10}\z/', $extension)) {
-            throw MediaStorageException::invalidUpload('Unable to determine a safe file extension.');
         }
 
         return [

@@ -22,4 +22,11 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+
+    # Block direct execution of scripts/active content inside public storage
+    RewriteRule ^storage/.*\.(php|phtml|php[3-8]|phar|pl|py|cgi|sh|bat|exe|svg|svgz|html|htm|xhtml|js|mjs|cjs)$ - [F,L,NC]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
 </IfModule>

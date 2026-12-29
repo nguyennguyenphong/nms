@@ -25,31 +25,34 @@ class RichEditorUploadRequest extends BaseFormRequest
         $documentMaxKb = (int) config('media.document.max_size', 20480);
         $imageMaxKb = (int) config('media.image.max_size', 10240);
 
+        $imageMimes = implode(',', (array) config('media.image.mimes', ['jpg', 'jpeg', 'png', 'webp']));
+        $documentMimes = implode(',', (array) config('media.document.mimes', ['pdf', 'doc', 'docx']));
+
         $fileRules = match ($kind) {
             'audio' => [
                 'required',
                 'file',
                 'max:'.$audioMaxKb,
-                'mimetypes:audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm',
+                'mimetypes:'.implode(',', (array) config('media.audio.mime_types', ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/mp4', 'audio/aac', 'audio/webm'])),
             ],
             'video' => [
                 'required',
                 'file',
                 'max:'.$videoMaxKb,
-                'mimetypes:video/mp4,video/webm,video/ogg,video/quicktime',
+                'mimetypes:'.implode(',', (array) config('media.video.mime_types', ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'])),
             ],
             'attachment' => [
                 'required',
                 'file',
                 'max:'.$documentMaxKb,
-                'mimes:pdf,doc,docx,xls,xlsx,txt',
+                'mimes:'.$documentMimes,
             ],
             default => [
                 'required',
                 'file',
                 'image',
                 'max:'.$imageMaxKb,
-                'mimes:jpeg,jpg,png,webp,gif',
+                'mimes:'.$imageMimes,
             ],
         };
 
