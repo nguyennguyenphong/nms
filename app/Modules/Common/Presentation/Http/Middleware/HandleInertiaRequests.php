@@ -125,6 +125,8 @@ class HandleInertiaRequests extends Middleware
         $adminUser = $request->user('admin');
         $authService = app(AdminAuthorizationService::class);
         $isSuperadmin = $adminUser instanceof User && $adminUser->hasRole('superadmin');
+        $rawId = $request->route('id');
+        $recordId = is_numeric($rawId) ? (int) $rawId : null;
 
         return [
             'user' => $adminUser instanceof User ? [
@@ -135,6 +137,12 @@ class HandleInertiaRequests extends Middleware
                 'roles' => $adminUser->roles()->pluck('role.role_name')->values()->all(),
                 'permissions' => $authService->getEffectivePermissionsForUser($adminUser),
             ] : null,
+            'abilities' => $authService->resolveModuleAbilities(
+                $adminUser instanceof User ? $adminUser : null,
+                $request->route()?->getName(),
+                $request->method(),
+                $recordId,
+            ),
             'templeInfo' => fn (): ?array => $this->resolveAdminTempleInfo(),
             'navigation' => $this->adminNavigation($request),
             'routes' => $this->adminRoutes(),

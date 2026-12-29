@@ -4,6 +4,7 @@ import type { ButtonProps } from '@mantine/core';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
+import { useAdminPermissions } from '@/shared/hooks/useAdminPermissions';
 import { Icon } from '@/shared/ui/icons/Icon';
 import Tooltip from '@/shared/ui/overlays/Tooltip';
 import { useTranslation } from "@/shared/i18n";
@@ -65,9 +66,65 @@ export default function AppActions({
     className = '',
 }: AppActionsProps) {
     const { t } = useTranslation();
+    const { abilities, canCreate, canUpdate, canDelete } = useAdminPermissions();
+    const isRestrictedModule = abilities.resource !== null;
+    const isCreateRoute = abilities.routeAction === 'create';
+    const isDeleteRoute = abilities.routeAction === 'delete';
+    const canSaveCurrentForm = !isRestrictedModule || (isCreateRoute ? canCreate : canUpdate);
+    const canDeleteCurrentRecord = !isRestrictedModule || canDelete;
+    const isReadOnlyDetailForm = isRestrictedModule && !isCreateRoute && !isDeleteRoute && !canUpdate;
+
     const resolvedScrollTopLabel = scrollTopLabel ?? t('actions.scrollToTop');
     const barRef = useRef<HTMLElement | null>(null);
     const [spacerHeight, setSpacerHeight] = useState(0);
+
+    const backConfig = normalizeAction(back, true);
+    const rawSaveConfig = normalizeAction(save, true);
+    const saveConfig = {
+        ...rawSaveConfig,
+        show: rawSaveConfig.show && canSaveCurrentForm,
+    };
+    const rawDeleteConfig = normalizeAction(deleteAction, false);
+    const deleteConfig = {
+        ...rawDeleteConfig,
+        show: rawDeleteConfig.show && canDeleteCurrentRecord,
+    };
+    const exportPdfConfig = normalizeAction(exportPdf, false);
+    const referenceConfig = normalizeAction(reference, false);
+    const scrollTopConfig = normalizeAction(scrollTop, true);
+
+    useEffect(() => {
+        if (!isReadOnlyDetailForm) {
+            return;
+        }
+
+        const formElement = barRef.current?.closest('form');
+        if (!formElement) {
+            return;
+        }
+
+        const preventUnauthorizedSubmit = (event: Event) => {
+            event.preventDefault();
+            event.stopPropagation();
+        };
+
+        formElement.addEventListener('submit', preventUnauthorizedSubmit, true);
+
+        const controls = formElement.querySelectorAll<
+            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement
+        >('input, textarea, select, button');
+
+        controls.forEach((control) => {
+            if (barRef.current?.contains(control)) {
+                return;
+            }
+            control.disabled = true;
+        });
+
+        return () => {
+            formElement.removeEventListener('submit', preventUnauthorizedSubmit, true);
+        };
+    }, [isReadOnlyDetailForm]);
 
     useEffect(() => {
         if (position !== 'fixed') {
@@ -97,13 +154,6 @@ export default function AppActions({
 
         return () => observer.disconnect();
     }, [position]);
-    const backConfig = normalizeAction(back, true);
-    const saveConfig = normalizeAction(save, true);
-    const deleteConfig = normalizeAction(deleteAction, false);
-    const exportPdfConfig = normalizeAction(exportPdf, false);
-    const referenceConfig = normalizeAction(reference, false);
-    const scrollTopConfig = normalizeAction(scrollTop, true);
-
     const hasAnyAction =
         backConfig.show ||
         saveConfig.show ||

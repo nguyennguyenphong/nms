@@ -4,6 +4,7 @@ import type { DataTableSortStatus } from 'mantine-datatable';
 import { memo, useCallback, useMemo } from 'react';
 
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useAdminPermissions } from '@/shared/hooks/useAdminPermissions';
 import { useTranslation } from '@/shared/i18n';
 import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import DataTable, {
@@ -85,6 +86,9 @@ function AdminResourceTableComponent<T extends BaseResourceRecord>({
     onPageChange,
 }: AdminResourceTableProps<T>) {
     const { t } = useTranslation();
+    const { abilities, canRead, canUpdate, canDelete } = useAdminPermissions();
+    const allowShowAction = abilities.resource === null || canRead || canUpdate;
+    const allowDeleteAction = abilities.resource === null || canDelete;
     const { numberFormat } = useSystemFormat();
     const perPage = filters.perPage ?? items.per_page ?? 10;
     const page = filters.page ?? items.current_page ?? 1;
@@ -124,7 +128,7 @@ function AdminResourceTableComponent<T extends BaseResourceRecord>({
                 width: 170,
                 render: (record) => record.updated_at || '—',
             },
-            ...(hideDefaultActions
+            ...(hideDefaultActions || (!allowShowAction && !allowDeleteAction)
                 ? []
                 : [
                       {
@@ -135,7 +139,7 @@ function AdminResourceTableComponent<T extends BaseResourceRecord>({
                           toggleable: false,
                           render: (record: T) => (
                               <AppGroup gap="xs" justify="center" wrap="nowrap">
-                                  {record.urls.show ? (
+                                  {allowShowAction && record.urls.show ? (
                                       <AppTooltip label={t('actions.view')}>
                                           <AppActionIcon
                                               variant="light"
@@ -149,7 +153,7 @@ function AdminResourceTableComponent<T extends BaseResourceRecord>({
                                           </AppActionIcon>
                                       </AppTooltip>
                                   ) : null}
-                                  {record.urls.deleteConfirmation ? (
+                                  {allowDeleteAction && record.urls.deleteConfirmation ? (
                                       <AppTooltip label={t('actions.delete')}>
                                           <AppActionIcon
                                               variant="light"
@@ -171,7 +175,7 @@ function AdminResourceTableComponent<T extends BaseResourceRecord>({
                       },
                   ]),
         ],
-        [extraAdditionalColumns, hideDefaultActions, t],
+        [allowDeleteAction, allowShowAction, extraAdditionalColumns, hideDefaultActions, t],
     );
 
     const sortStatus: DataTableSortStatus<T> = {

@@ -251,20 +251,93 @@ class AdminAuthorizationService
         });
     }
 
-    public function resolvePermissionForRoute(?string $routeName, string $httpMethod = 'GET'): ?string
+    public function resolveResourceForRoute(?string $routeName): ?string
     {
-        $result = null;
-        if ($routeName !== null && str_starts_with($routeName, 'admin.')) {
-            $parts = explode('.', $routeName);
-            $segment = $parts[1] ?? '';
-            if ($segment !== '' && ! isset(self::EXEMPT_ROUTE_SEGMENTS[$segment])) {
-                $resource = self::ROUTE_SEGMENT_TO_RESOURCE[$segment] ?? str_replace('-', '_', $segment);
-                $action = $this->resolveActionFromSuffix((string) end($parts), $httpMethod);
-                $result = "{$resource}.{$action}";
-            }
+        if ($routeName === null || ! str_starts_with($routeName, 'admin.')) {
+            return null;
         }
 
-        return $result;
+        $parts = explode('.', $routeName);
+        $segment = $parts[1] ?? '';
+        if ($segment === '' || isset(self::EXEMPT_ROUTE_SEGMENTS[$segment])) {
+            return null;
+        }
+
+        return self::ROUTE_SEGMENT_TO_RESOURCE[$segment] ?? str_replace('-', '_', $segment);
+    }
+
+    public function resolvePermissionForRoute(?string $routeName, string $httpMethod = 'GET'): ?string
+    {
+        $resource = $this->resolveResourceForRoute($routeName);
+        if ($resource === null || $routeName === null) {
+            return null;
+        }
+
+        $parts = explode('.', $routeName);
+        $action = $this->resolveActionFromSuffix((string) end($parts), $httpMethod);
+
+        return "{$resource}.{$action}";
+    }
+
+    /**
+     * Resolve CRUD UI capabilities for the current route's module resource so frontend
+     * tables, headers, and forms strictly hide/lock actions the user's role lacks.
+     *
+     * @return array{
+     *     resource: string|null,
+     *     routeAction: string|null,
+     *     isListing: bool,
+     *     canCreate: bool,
+     *     canRead: bool,
+     *     canUpdate: bool,
+     *     canDelete: bool
+     * }
+     */
+    public function resolveModuleAbilities(
+        ?User $user,
+        ?string $routeName,
+        string $httpMethod = 'GET',
+        ?int $recordId = null,
+    ): array {
+        if ($user === null || ! $user->is_active || $user->deleted_at !== null || $user->isLocked()) {
+            return [
+                'resource' => null,
+                'routeAction' => null,
+                'isListing' => false,
+                'canCreate' => false,
+                'canRead' => false,
+                'canUpdate' => false,
+                'canDelete' => false,
+            ];
+        }
+
+        $resource = $this->resolveResourceForRoute($routeName);
+        if ($resource === null) {
+            // Exempt self-service routes (account settings/security, dashboard)
+            return [
+                'resource' => null,
+                'routeAction' => null,
+                'isListing' => false,
+                'canCreate' => true,
+                'canRead' => true,
+                'canUpdate' => true,
+                'canDelete' => true,
+            ];
+        }
+
+        $parts = $routeName !== null ? explode('.', $routeName) : [];
+        $suffix = mb_strtolower((string) end($parts));
+        $routeAction = $this->resolveActionFromSuffix($suffix, $httpMethod);
+
+        return [
+            'resource' => $resource,
+            'routeAction' => $routeAction,
+            'isListing' => in_array($suffix, ['index', 'list'], true),
+            'canCreate' => $user->canDo("{$resource}.create"),
+            'canRead' => $user->canDo("{$resource}.read", $recordId),
+            'canUpdate' => $user->canDo("{$resource}.update", $recordId),
+            'canDelete' => $user->canDo("{$resource}.delete", $recordId),
+        ];
     }
 
     /**

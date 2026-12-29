@@ -10,9 +10,9 @@ Route::prefix('retreat-category')->as('retreat-category.')->group(function () {
     Route::get('{id}', [RetreatCategoryController::class, 'detail'])->name('detail');
     Route::get('edit/{id}', [RetreatCategoryController::class, 'detail'])->name('show'); // alias
     Route::put('{id}', [RetreatCategoryController::class, 'update'])->name('update');
-    Route::put('update/{id}', [RetreatCategoryController::class, 'update']);
+    Route::put('update/{id}', [RetreatCategoryController::class, 'update'])->name('alias.update');
     Route::get('{id}/delete', [RetreatCategoryController::class, 'confirmDelete'])->name('confirmDelete');
-    Route::get('delete/{id}', [RetreatCategoryController::class, 'confirmDelete']);
+    Route::get('delete/{id}', [RetreatCategoryController::class, 'confirmDelete'])->name('alias.confirmDelete');
     Route::delete('{id}', [RetreatCategoryController::class, 'destroy'])->name('delete');
-    Route::delete('delete/{id}', [RetreatCategoryController::class, 'destroy']);
+    Route::delete('delete/{id}', [RetreatCategoryController::class, 'destroy'])->name('alias.delete');
 });

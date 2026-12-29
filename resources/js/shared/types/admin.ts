@@ -97,6 +97,16 @@ export interface TurnstileConfig {
     siteKey: string | null;
 }
 
+export interface AdminModuleAbilities {
+    resource: string | null;
+    routeAction: 'create' | 'read' | 'update' | 'delete' | string | null;
+    isListing?: boolean;
+    canCreate: boolean;
+    canRead: boolean;
+    canUpdate: boolean;
+    canDelete: boolean;
+}
+
 export interface AdminSharedProps extends Record<string, unknown> {
     locale: SupportedLocale;
     localeOptions: LocaleOption[];
@@ -110,7 +120,11 @@ export interface AdminSharedProps extends Record<string, unknown> {
             username: string;
             email: string;
             user_avatar?: string | null;
+            is_superadmin?: boolean;
+            roles?: string[];
+            permissions?: string[];
         } | null;
+        abilities?: AdminModuleAbilities;
         templeInfo?: {
             name: string | null;
             slogan: string | null;
