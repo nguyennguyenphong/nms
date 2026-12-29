@@ -148,11 +148,49 @@ class RoleMenuPermissionService
     public function deletePermission(RoleMenuPermission $record, ?int $adminId): void
     {
         DB::transaction(static function () use ($record, $adminId): void {
-            $record->forceFill(['updated_by' => $adminId])->save();
+            $record->forceFill([
+                'can_view' => false,
+                'is_active' => false,
+                'updated_by' => $adminId,
+            ])->save();
             $record->delete();
         });
 
         $this->menuService->clearCache();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function resolveUpdateError(?RoleMenuPermission $record, array $data, ?User $actor): ?string
+    {
+        $error = $this->resolveAccessError($record, $actor);
+        if ($error !== null || $record === null) {
+            return $error;
+        }
+
+        $nextRoleId = (int) ($data['role_id'] ?? $record->role_id);
+        $nextMenuId = (int) ($data['menu_id'] ?? $record->menu_id);
+        $nextCanView = (bool) ($data['can_view'] ?? $record->can_view);
+        $nextActive = (bool) ($data['is_active'] ?? $record->is_active);
+
+        if (! $this->isSuperadmin($actor)) {
+            $targetRoleName = Role::query()->whereKey($nextRoleId)->value('role_name');
+            if ($targetRoleName === 'superadmin') {
+                return trans('admin.roleMenuPermissions.superadminProtected');
+            }
+        }
+
+        $isDisablingOrMoving = ! $nextCanView
+            || ! $nextActive
+            || $nextRoleId !== (int) $record->role_id
+            || $nextMenuId !== (int) $record->menu_id;
+
+        if ($isDisablingOrMoving && $this->cannotDeleteRecord($record, $actor)) {
+            return trans('admin.roleMenuPermissions.cannotDisableProtectedMenu');
+        }
+
+        return null;
     }
 
     public function resolveAccessError(?RoleMenuPermission $record, ?User $actor): ?string

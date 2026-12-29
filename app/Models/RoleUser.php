@@ -189,4 +189,27 @@ class RoleUser extends Pivot
                 ->orWhereNotNull('revoked_at');
         });
     }
+
+    protected static function booted(): void
+    {
+        static::saving(static function (self $model): void {
+            $actorId = auth('admin')->id() ?? auth()->id();
+
+            if (! $model->is_active) {
+                $model->revoked_at ??= now();
+                if ($actorId !== null) {
+                    $model->revoked_by ??= (int) $actorId;
+                }
+            } else {
+                if (! $model->exists || $model->isDirty('is_active')) {
+                    $model->revoked_at = null;
+                    $model->revoked_by = null;
+                }
+                $model->assigned_at ??= now();
+                if ($actorId !== null) {
+                    $model->assigned_by ??= (int) $actorId;
+                }
+            }
+        });
+    }
 }

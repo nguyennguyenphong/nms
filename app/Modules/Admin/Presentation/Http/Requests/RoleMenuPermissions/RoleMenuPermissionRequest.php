@@ -38,13 +38,26 @@ class RoleMenuPermissionRequest extends BaseFormRequest
     {
         $id = $this->route('id');
         $roleId = (int) $this->input('role_id', 0);
+        $menuId = (int) $this->input('menu_id', 0);
+        $isActivating = $this->boolean('is_active') && $this->boolean('can_view');
+        $existing = $id !== null ? RoleMenuPermission::query()->whereKey($id)->first() : null;
+
+        $roleExistsRule = Rule::exists('role', 'id')->whereNull('deleted_at');
+        if ($isActivating || $existing === null || $roleId !== (int) $existing->role_id) {
+            $roleExistsRule->where('is_active', true);
+        }
+
+        $menuExistsRule = Rule::exists('temple_menus', 'id')->whereNull('deleted_at');
+        if ($isActivating || $existing === null || $menuId !== (int) $existing->menu_id) {
+            $menuExistsRule->where('is_active', true);
+        }
 
         return [
-            'role_id' => ['required', 'integer', Rule::exists('role', 'id')->whereNull('deleted_at')],
+            'role_id' => ['required', 'integer', $roleExistsRule],
             'menu_id' => [
                 'required',
                 'integer',
-                Rule::exists('temple_menus', 'id')->whereNull('deleted_at'),
+                $menuExistsRule,
                 Rule::unique('role_menu_permissions', 'menu_id')
                     ->where(static fn ($q) => $q->where('role_id', $roleId)->whereNull('deleted_at'))
                     ->ignore($id),

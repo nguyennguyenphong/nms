@@ -205,9 +205,10 @@ class User extends Authenticatable implements QrCodeable
     }
 
     /**
-     * Check if the user has a specific permission across active roles, active permissions, and active model registry.
+     * Check if the user has a specific permission across active roles, active permissions,
+     * active permission_models mappings, and active model registry.
      */
-    public function canDo(string $permission): bool
+    public function canDo(string $permission, ?int $recordId = null): bool
     {
         if (! $this->is_active || $this->deleted_at !== null || $this->isLocked()) {
             return false;
@@ -217,11 +218,11 @@ class User extends Authenticatable implements QrCodeable
         $isResourceAction = count($parts) === 2 && $parts[0] !== '' && $parts[1] !== '';
 
         return $isResourceAction
-            ? $this->canDoResourceAction($parts[0], $parts[1])
-            : $this->canDoNamedPermission($permission);
+            ? $this->canDoResourceAction($parts[0], $parts[1], $recordId)
+            : $this->canDoNamedPermission($permission, $recordId);
     }
 
-    private function canDoResourceAction(string $resource, string $action): bool
+    private function canDoResourceAction(string $resource, string $action, ?int $recordId = null): bool
     {
         $authService = app(AdminAuthorizationService::class);
         if (! $authService->isResourceActiveInModelRegistry($resource)) {
@@ -230,10 +231,12 @@ class User extends Authenticatable implements QrCodeable
 
         $aliases = AdminAuthorizationService::expandResourceAliases($resource);
         $hasExplicit = $this->roles()
-            ->whereHas('permissions', static function ($query) use ($aliases, $action): void {
+            ->whereHas('permissions', static function ($query) use ($aliases, $action, $recordId, $authService): void {
                 $query->whereIn('permissions.resource', $aliases)
                     ->where('permissions.action', $action)
                     ->where('permissions.is_active', true);
+
+                $authService->constrainActivePermissionModels($query, $recordId);
             })
             ->exists();
 
@@ -246,12 +249,15 @@ class User extends Authenticatable implements QrCodeable
         );
     }
 
-    private function canDoNamedPermission(string $permissionName): bool
+    private function canDoNamedPermission(string $permissionName, ?int $recordId = null): bool
     {
+        $authService = app(AdminAuthorizationService::class);
         $hasExplicit = $this->roles()
-            ->whereHas('permissions', static function ($query) use ($permissionName): void {
+            ->whereHas('permissions', static function ($query) use ($permissionName, $recordId, $authService): void {
                 $query->where('permissions.permission_name', $permissionName)
                     ->where('permissions.is_active', true);
+
+                $authService->constrainActivePermissionModels($query, $recordId);
             })
             ->exists();
 

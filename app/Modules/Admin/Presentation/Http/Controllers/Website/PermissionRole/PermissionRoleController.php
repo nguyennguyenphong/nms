@@ -42,13 +42,19 @@ class PermissionRoleController extends Controller
     {
         $filters = $this->resolveFilters($request);
 
+        $actor = Auth::guard('admin')->user();
+        $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+
         $query = PermissionRole::query()
             ->with([
                 'role:id,role_name,is_active',
                 'permission:id,permission_name,resource,action,is_active',
                 'creator:id,username',
                 'updater:id,username',
-            ]);
+            ])
+            ->when(! $isSuperadmin, static function ($builder): void {
+                $builder->whereHas('role', static fn ($r) => $r->where('role_name', '!=', 'superadmin'));
+            });
 
         if ($filters['search'] !== null) {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['search']);
@@ -82,6 +88,9 @@ class PermissionRoleController extends Controller
             ->through(fn (PermissionRole $permissionRole): array => $this->formatPermissionRole($permissionRole));
 
         $counts = PermissionRole::query()
+            ->when(! $isSuperadmin, static function ($builder): void {
+                $builder->whereHas('role', static fn ($r) => $r->where('role_name', '!=', 'superadmin'));
+            })
             ->selectRaw(
                 'COUNT(*) as total, '
                 .'SUM(CASE WHEN is_active = true THEN 1 ELSE 0 END) as active, '
@@ -208,8 +217,12 @@ class PermissionRoleController extends Controller
             ->whereKey($id)
             ->first();
 
-        if ($permissionRole === null) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        if ($permissionRole === null || ! $this->canManageRoleAssignment((int) $permissionRole->role_id)) {
+            $errorMsg = $permissionRole === null
+                ? trans('admin.messages.notFound')
+                : trans('admin.permissionRole.messages.onlySuperadminCanManageSuperadmin');
+
+            return $this->redirectIndexWithError($errorMsg);
         }
 
         $formatted = $this->formatPermissionRole($permissionRole);

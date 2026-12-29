@@ -44,7 +44,7 @@ export default function RoleMenuPermissionSection({
         >
             <AppStack gap="md">
                 <AppGrid>
-                    <AppGrid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid.Col span={12}>
                         <AppCombobox
                             required
                             autoFocus
@@ -59,7 +59,7 @@ export default function RoleMenuPermissionSection({
                             onChange={(value) => onChange('role_id', value ?? '')}
                         />
                     </AppGrid.Col>
-                    <AppGrid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid.Col span={12}>
                         <AppCombobox
                             required
                             searchable

@@ -204,9 +204,12 @@ class PermissionController extends Controller
         try {
             $permission = Permission::query()->whereKey($id)->first();
             $data = $request->validated();
+            $guardError = $this->resolveUpdateGuardError($permission, $data);
 
             if ($permission === null) {
                 $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($guardError !== null) {
+                $response = $this->redirectBackWithError($guardError);
             } elseif ($this->hasTrashedResourceActionConflict($permission, $data)) {
                 $response = redirect()
                     ->back()
@@ -236,7 +239,10 @@ class PermissionController extends Controller
                 $response = $this->redirectBackWithError($guardError);
             } else {
                 DB::transaction(function () use ($permission): void {
-                    $permission->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
+                    $permission->forceFill([
+                        'is_active' => false,
+                        'updated_by' => Auth::guard('admin')->id(),
+                    ])->save();
                     $permission->delete();
                 });
 
@@ -295,6 +301,27 @@ class PermissionController extends Controller
                 'type' => $changed ? 'success' : 'info',
                 'message' => $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges'),
             ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveUpdateGuardError(?Permission $permission, array $data): ?string
+    {
+        if ($permission === null) {
+            return trans('admin.messages.notFound');
+        }
+
+        if (AdminAuthorizationService::isCoreGovernancePermission($permission->resource, $permission->action)) {
+            $mutatingTarget = (string) $data['resource'] !== (string) $permission->resource
+                || (string) $data['action'] !== (string) $permission->action;
+
+            if (! (bool) $data['is_active'] || $mutatingTarget) {
+                return trans('admin.permission.messages.cannotDeleteCorePermission');
+            }
+        }
+
+        return null;
     }
 
     private function resolveDeleteGuardError(?Permission $permission, bool $checkAssignedRoles): ?string

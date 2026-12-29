@@ -47,6 +47,7 @@ class PermissionModel extends Model
     protected $fillable = [
         'model_id',
         'permission_id',
+        'record_id',
         'is_active',
         'created_by',
         'updated_by',
@@ -71,6 +72,7 @@ class PermissionModel extends Model
         return [
             'model_id' => 'integer',
             'permission_id' => 'integer',
+            'record_id' => 'integer',
             'is_active' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',

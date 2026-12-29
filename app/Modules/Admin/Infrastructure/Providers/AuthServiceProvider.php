@@ -10,8 +10,15 @@ class AuthServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        Gate::before(function ($user, string $ability) {
-            /** @var User $user */
+        Gate::define('system.sync-permissions', static function (User $user): bool {
+            return $user->hasRole('superadmin') || $user->canDo('permissions.create');
+        });
+
+        Gate::before(static function ($user, string $ability): ?bool {
+            if (! ($user instanceof User)) {
+                return false;
+            }
+
             return $user->canDo($ability) ? true : null;
         });
     }

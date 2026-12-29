@@ -116,13 +116,16 @@ class RoleMenuPermissionsController extends Controller
     public function update(RoleMenuPermissionRequest $request, int $id): RedirectResponse
     {
         try {
+            $validated = $request->validated();
             $record = $this->service->findById($id);
-            $error = $this->service->resolveDeleteError($record, $this->currentAdmin());
+            $error = $this->service->resolveUpdateError($record, $validated, $this->currentAdmin());
 
             if ($error !== null || $record === null) {
-                $response = $this->redirectIndexWithFlash('admin.role-menu-permissions.index', 'error', $error ?? trans('admin.messages.notFound'));
+                $response = $record === null
+                    ? $this->redirectIndexWithFlash('admin.role-menu-permissions.index', 'error', trans('admin.messages.notFound'))
+                    : $this->redirectBackWithError($error);
             } else {
-                $changed = $this->service->updatePermission($record, $request->validated(), Auth::guard('admin')->id());
+                $changed = $this->service->updatePermission($record, $validated, Auth::guard('admin')->id());
                 $type = $changed ? 'success' : 'info';
                 $message = $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges');
                 $response = $this->redirectShowWithFlash('admin.role-menu-permissions.show', $id, $type, $message);

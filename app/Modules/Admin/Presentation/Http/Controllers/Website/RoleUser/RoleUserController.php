@@ -46,6 +46,9 @@ class RoleUserController extends Controller
     {
         $filters = $this->resolveFilters($request);
 
+        $actor = Auth::guard('admin')->user();
+        $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+
         $query = RoleUser::query()
             ->with([
                 'user:id,username,email',
@@ -54,7 +57,10 @@ class RoleUserController extends Controller
                 'revoker:id,username',
                 'creator:id,username',
                 'updater:id,username',
-            ]);
+            ])
+            ->when(! $isSuperadmin, static function ($builder): void {
+                $builder->whereHas('role', static fn ($r) => $r->where('role_name', '!=', 'superadmin'));
+            });
 
         if ($filters['search'] !== null) {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['search']);
@@ -87,6 +93,9 @@ class RoleUserController extends Controller
             ->through(fn (RoleUser $roleUser): array => $this->formatRoleUser($roleUser));
 
         $counts = RoleUser::query()
+            ->when(! $isSuperadmin, static function ($builder): void {
+                $builder->whereHas('role', static fn ($r) => $r->where('role_name', '!=', 'superadmin'));
+            })
             ->selectRaw(
                 'COUNT(*) as total, '
                 .'SUM(CASE WHEN is_active = true THEN 1 ELSE 0 END) as active, '

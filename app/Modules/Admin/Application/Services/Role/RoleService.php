@@ -57,6 +57,17 @@ class RoleService extends BaseService
         }
 
         $this->roleRepository->syncPermissions($roleId, $permissionIds);
+
+        $authService = app(\App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService::class);
+        $authService->clearCaches();
+
+        $userIds = \App\Models\RoleUser::withTrashed()
+            ->where('role_id', $roleId)
+            ->pluck('user_id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+
+        $authService->revokeSessionsIfUnauthorized(...$userIds);
     }
 
     public function getRoleWithPermissions(int $roleId)

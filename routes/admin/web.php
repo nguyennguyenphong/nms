@@ -32,7 +32,7 @@ Route::prefix(config('admin.prefix', 'admin'))
 
             Route::post('/system/permissions/sync', [PermissionSystemController::class, 'sync'])
                 ->name('system.permissions.sync')
-                ->middleware(['can:sync-permissions']);
+                ->middleware(['can:system.sync-permissions']);
         });
     });
 

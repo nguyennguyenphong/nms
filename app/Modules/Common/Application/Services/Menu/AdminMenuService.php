@@ -98,22 +98,43 @@ class AdminMenuService
 
     public function canAccessRoute(?User $user, ?string $routeName): bool
     {
-        $allowed = true;
-
-        try {
-            if ($user !== null && $routeName !== null && $routeName !== '' && Schema::hasTable('temple_menus') && Schema::hasTable('role_menu_permissions')) {
-                $menus = $this->getCachedAdminMenus();
-                $matched = $this->findMenuForRoute($menus, $routeName);
-                if ($matched !== null) {
-                    $allowedIds = $this->resolveAllowedMenuIds($user, $menus);
-                    $allowed = isset($allowedIds[$matched->id]);
-                }
-            }
-        } catch (\Throwable) {
-            $allowed = true;
+        if ($user === null || ! $user->is_active || $user->deleted_at !== null || $user->isLocked()) {
+            return false;
         }
 
-        return $allowed;
+        if (AdminAuthorizationService::isExemptRoute($routeName)) {
+            return true;
+        }
+
+        if ($user->hasRole('superadmin')) {
+            return true;
+        }
+
+        if ($routeName === null || $routeName === '') {
+            return false;
+        }
+
+        try {
+            if (! Schema::hasTable('temple_menus') || ! Schema::hasTable('role_menu_permissions')) {
+                return true;
+            }
+
+            $menus = $this->getCachedAdminMenus();
+            if ($menus->isEmpty()) {
+                return true;
+            }
+
+            $matched = $this->findMenuForRoute($menus, $routeName);
+            if ($matched !== null) {
+                $allowedIds = $this->resolveAllowedMenuIds($user, $menus);
+
+                return isset($allowedIds[$matched->id]);
+            }
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
@@ -142,13 +163,14 @@ class AdminMenuService
     {
         $result = [];
 
-        if ($user !== null) {
+        if ($user !== null && $user->is_active && $user->deleted_at === null && ! $user->isLocked()) {
+            $isSuperadmin = $user->hasRole('superadmin');
             if (! Schema::hasTable('role_menu_permissions')) {
-                $blocked = $this->collectBlockedMenuIds($menus, []);
+                $blocked = $this->collectBlockedMenuIds($menus, [], $isSuperadmin);
                 $all = array_fill_keys($menus->pluck('id')->map(static fn ($id): int => (int) $id)->all(), true);
-                $result = array_diff_key($all, $blocked);
+                $result = $this->filterByRoutePermissions($user, $menus, array_diff_key($all, $blocked));
             } else {
-                $result = $this->resolveRoleMenuMap($user, $menus);
+                $result = $this->resolveRoleMenuMap($user, $menus, $isSuperadmin);
             }
         }
 
@@ -159,15 +181,15 @@ class AdminMenuService
      * @param  Collection<int, TempleMenu>  $menus
      * @return array<int, bool>
      */
-    private function resolveRoleMenuMap(User $user, Collection $menus): array
+    private function resolveRoleMenuMap(User $user, Collection $menus, bool $isSuperadmin = false): array
     {
         $roleIds = $user->roles()->pluck('role.id')->all();
         $result = [];
 
         if ($roleIds !== []) {
             [$grantedMap, $explicitlyDeniedIds] = $this->partitionRolePermissions($roleIds);
-            $blocked = $this->collectBlockedMenuIds($menus, $explicitlyDeniedIds);
-            $baseAllowed = $user->hasRole('superadmin')
+            $blocked = $this->collectBlockedMenuIds($menus, $explicitlyDeniedIds, $isSuperadmin);
+            $baseAllowed = $isSuperadmin
                 ? array_fill_keys($menus->pluck('id')->map(static fn ($id): int => (int) $id)->all(), true)
                 : $grantedMap;
 
@@ -207,6 +229,7 @@ class AdminMenuService
     {
         $rows = RoleMenuPermission::query()
             ->whereIn('role_id', $roleIds)
+            ->whereHas('role', static fn ($q) => $q->where('is_active', true))
             ->get(['menu_id', 'is_active', 'can_view']);
 
         $grantedMap = [];
@@ -230,20 +253,20 @@ class AdminMenuService
      * @param  list<int>  $explicitlyDeniedIds
      * @return array<int, bool>
      */
-    private function collectBlockedMenuIds(Collection $menus, array $explicitlyDeniedIds): array
+    private function collectBlockedMenuIds(Collection $menus, array $explicitlyDeniedIds, bool $isSuperadmin = false): array
     {
         $byId = $menus->keyBy('id');
         $byParent = $menus->whereNotNull('parent_id')->groupBy('parent_id');
         $blocked = [];
 
         foreach ($explicitlyDeniedIds as $deniedId) {
-            if (! self::isProtectedLockoutMenu($byId->get($deniedId))) {
+            if (! ($isSuperadmin && self::isProtectedLockoutMenu($byId->get($deniedId)))) {
                 $blocked[$deniedId] = true;
             }
         }
 
         foreach ($menus as $menu) {
-            if (! $menu->is_active && ! self::isProtectedLockoutMenu($menu)) {
+            if (! $menu->is_active && ! ($isSuperadmin && self::isProtectedLockoutMenu($menu))) {
                 $blocked[(int) $menu->id] = true;
             }
         }
@@ -253,7 +276,7 @@ class AdminMenuService
             $currentId = array_shift($queue);
             foreach ($byParent->get($currentId, collect()) as $child) {
                 $childId = (int) $child->id;
-                if (! isset($blocked[$childId]) && ! self::isProtectedLockoutMenu($child)) {
+                if (! isset($blocked[$childId]) && ! ($isSuperadmin && self::isProtectedLockoutMenu($child))) {
                     $blocked[$childId] = true;
                     $queue[] = $childId;
                 }

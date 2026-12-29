@@ -17,14 +17,20 @@ class EnsurePermission
      */
     public function handle(Request $request, Closure $next, string $permission): Response
     {
-        $user = Auth::guard('admin')->user() ?? Auth::user();
+        $isAdminRoute = $request->routeIs('admin.*');
+        $user = $isAdminRoute
+            ? Auth::guard('admin')->user()
+            : (Auth::guard('admin')->user() ?? Auth::user());
 
         if (! ($user instanceof User)) {
             abort(401);
         }
 
-        if (! $user->canDo($permission)) {
-            abort(403);
+        $rawId = $request->route('id');
+        $recordId = is_numeric($rawId) ? (int) $rawId : null;
+
+        if (! $user->canDo($permission, $recordId)) {
+            abort(403, __('admin.validation.accessDenied'));
         }
 
         return $next($request);

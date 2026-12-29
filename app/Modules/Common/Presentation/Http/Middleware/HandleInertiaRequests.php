@@ -8,6 +8,7 @@ use App\Models\VolunteerTeam;
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Application\Services\TempleRefugeRegistration\TempleRefugePeriodService;
 use App\Modules\Common\Application\Services\Announcement\UserAnnouncementService;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use App\Modules\Common\Application\Services\Cloudflare\TurnstileService;
 use App\Modules\Common\Application\Services\Menu\AdminMenuService;
 use App\Modules\Common\Application\Services\Setting\SystemSettingService;
@@ -122,12 +123,17 @@ class HandleInertiaRequests extends Middleware
     private function adminSharedData(Request $request): array
     {
         $adminUser = $request->user('admin');
+        $authService = app(AdminAuthorizationService::class);
+        $isSuperadmin = $adminUser instanceof User && $adminUser->hasRole('superadmin');
 
         return [
-            'user' => $adminUser ? [
+            'user' => $adminUser instanceof User ? [
                 'username' => $adminUser->username,
                 'email' => $adminUser->email,
                 'user_avatar' => $adminUser->user_avatar,
+                'is_superadmin' => $isSuperadmin,
+                'roles' => $adminUser->roles()->pluck('role.role_name')->values()->all(),
+                'permissions' => $authService->getEffectivePermissionsForUser($adminUser),
             ] : null,
             'templeInfo' => fn (): ?array => $this->resolveAdminTempleInfo(),
             'navigation' => $this->adminNavigation($request),
@@ -140,17 +146,28 @@ class HandleInertiaRequests extends Middleware
      */
     private function adminNavigation(Request $request): array
     {
-        $dynamicNavigation = app(AdminMenuService::class)->resolveAdminNavigation($request, $request->user('admin'));
+        $adminUser = $request->user('admin');
+        if (! ($adminUser instanceof User)) {
+            return [];
+        }
+
+        $dynamicNavigation = app(AdminMenuService::class)->resolveAdminNavigation($request, $adminUser);
         if ($dynamicNavigation !== null) {
             return $dynamicNavigation;
         }
+
+        $authService = app(AdminAuthorizationService::class);
 
         $navigationLink = function (
             string $labelKey,
             string $routeName,
             string $icon,
             array $routePatterns = []
-        ) use ($request): array {
+        ) use ($request, $adminUser, $authService): ?array {
+            if (! $authService->canAccessRoute($adminUser, $routeName, 'GET')) {
+                return null;
+            }
+
             $routePatterns = $routePatterns === [] ? [$routeName] : $routePatterns;
 
             return [
@@ -178,21 +195,33 @@ class HandleInertiaRequests extends Middleware
             string $icon,
             array $children,
             array $routePatterns
-        ) use ($request): array {
+        ) use ($request): ?array {
+            $visibleChildren = array_values(array_filter($children));
+            if ($visibleChildren === []) {
+                return null;
+            }
+
             return [
                 'label' => trans('admin.layout.sidebar.'.$labelKey),
                 'icon' => $icon,
                 'active' => $request->routeIs(...$routePatterns),
-                'children' => $children,
+                'children' => $visibleChildren,
             ];
         };
 
-        $navigationGroup = static fn (string $labelKey, array $items): array => [
-            'label' => trans('admin.layout.sidebar.'.$labelKey),
-            'items' => $items,
-        ];
+        $navigationGroup = static function (string $labelKey, array $items): ?array {
+            $visibleItems = array_values(array_filter($items));
+            if ($visibleItems === []) {
+                return null;
+            }
 
-        return [
+            return [
+                'label' => trans('admin.layout.sidebar.'.$labelKey),
+                'items' => $visibleItems,
+            ];
+        };
+
+        return array_values(array_filter([
             $navigationGroup('workspace', [
                 $navigationLink('overview', 'admin.dashboard.index', 'dashboard', ['admin.dashboard.*']),
             ]),
@@ -308,7 +337,7 @@ class HandleInertiaRequests extends Middleware
                     $navigationLink('menuConfiguration', 'admin.temple-menus.index', 'menu', ['admin.temple-menus.*']),
                 ], ['admin.setting.*', 'admin.pages.*', 'admin.export-templates.*', 'admin.temple-menus.*']),
             ]),
-        ];
+        ]));
     }
 
     /**

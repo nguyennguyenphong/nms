@@ -37,10 +37,10 @@ class RoleUserRepositoryImpl extends BaseRepository implements RoleUserRepositor
         $model = $this->model->create([
             'user_id' => $entity->getUserId(),
             'role_id' => $entity->getRoleId(),
-            'assigned_at' => $entity->getAssignedAt()?->toDateString(),
+            'assigned_at' => $entity->getAssignedAt()?->toDateTimeString() ?? now(),
             'assigned_by' => $entity->getAssignedBy(),
-            'revoked_at' => $entity->getRevokedAt()?->toDateString(),
-            'revoked_by' => $entity->getRevokedBy(),
+            'revoked_at' => $entity->getIsActive() ? null : ($entity->getRevokedAt()?->toDateTimeString() ?? now()),
+            'revoked_by' => $entity->getIsActive() ? null : $entity->getRevokedBy(),
             'is_active' => $entity->getIsActive(),
             'created_by' => $entity->getCreatedBy(),
             'updated_by' => $entity->getUpdatedBy(),
@@ -65,10 +65,10 @@ class RoleUserRepositoryImpl extends BaseRepository implements RoleUserRepositor
         $model->fill([
             'user_id' => $entity->getUserId(),
             'role_id' => $entity->getRoleId(),
-            'assigned_at' => $entity->getAssignedAt()?->toDateString(),
-            'assigned_by' => $entity->getAssignedBy(),
-            'revoked_at' => $entity->getRevokedAt()?->toDateString(),
-            'revoked_by' => $entity->getRevokedBy(),
+            'assigned_at' => $entity->getAssignedAt()?->toDateTimeString() ?? $model->assigned_at,
+            'assigned_by' => $entity->getAssignedBy() ?? $model->assigned_by,
+            'revoked_at' => $entity->getIsActive() ? null : ($entity->getRevokedAt()?->toDateTimeString() ?? $model->revoked_at ?? now()),
+            'revoked_by' => $entity->getIsActive() ? null : ($entity->getRevokedBy() ?? $model->revoked_by),
             'is_active' => $entity->getIsActive(),
             'updated_by' => $entity->getUpdatedBy(),
         ]);
@@ -79,12 +79,20 @@ class RoleUserRepositoryImpl extends BaseRepository implements RoleUserRepositor
 
     public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('id', $id)->delete();
-        if ($affectedRows === 0) {
+        $model = $this->model->query()->whereKey($id)->first();
+        if ($model === null) {
             throw new NotFoundException('RoleUser with identifier not found');
         }
 
-        return true;
+        $actorId = auth('admin')->id() ?? auth()->id();
+        $model->forceFill([
+            'is_active' => false,
+            'revoked_at' => $model->revoked_at ?? now(),
+            'revoked_by' => $model->revoked_by ?? ($actorId !== null ? (int) $actorId : null),
+            'updated_by' => $actorId !== null ? (int) $actorId : $model->updated_by,
+        ])->save();
+
+        return (bool) $model->delete();
     }
 
     private function mapToEntity(RoleUserModel $model): RoleUserEntity

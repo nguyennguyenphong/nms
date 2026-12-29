@@ -6,19 +6,23 @@ namespace App\Modules\Common\Application\Services\Authorization;
 
 use App\Models\Model as SystemModel;
 use App\Models\Permission;
+use App\Models\PermissionModel;
 use App\Models\PermissionRole;
 use App\Models\Role;
 use App\Models\RoleMenuPermission;
 use App\Models\RoleUser;
 use App\Models\User;
 use App\Models\UserSession;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class AdminAuthorizationService
 {
-    public const MODEL_CACHE_KEY = 'admin:auth:models_registry:v1';
+    public const MODEL_CACHE_KEY = 'admin:auth:models_registry:v2';
+
+    private const LEGACY_MODEL_CACHE_KEY = 'admin:auth:models_registry:v1';
 
     private const MENU_CACHE_KEYS = [
         'admin:menus:all:v2',
@@ -46,12 +50,16 @@ class AdminAuthorizationService
         'temple_menus' => ['read', 'update'],
     ];
 
+    /**
+     * Routes accessible to any authenticated active administrator
+     * (personal self-service account security/settings, auth endpoints, dashboard shell, ping, rich-editor upload).
+     */
     private const EXEMPT_ROUTE_SEGMENTS = [
+        'account' => true,
         'auth' => true,
         'dashboard' => true,
         'ping' => true,
         'rich-editor' => true,
-        'system' => true,
     ];
 
     private const ROUTE_SEGMENT_TO_RESOURCE = [
@@ -91,6 +99,7 @@ class AdminAuthorizationService
         'rules' => 'temple_rules',
         'security-log' => 'security_logs',
         'setting' => 'settings',
+        'system' => 'permissions',
         'taggable' => 'taggables',
         'temple-abbot' => 'temple_abbots',
         'temple-achievements' => 'temple_achievements',
@@ -141,9 +150,22 @@ class AdminAuthorizationService
             && in_array($act, self::CORE_GOVERNANCE_ACTIONS[$res], true);
     }
 
+    public static function isExemptRoute(?string $routeName): bool
+    {
+        if ($routeName === null || ! str_starts_with($routeName, 'admin.')) {
+            return false;
+        }
+
+        $parts = explode('.', $routeName);
+        $segment = $parts[1] ?? '';
+
+        return $segment !== '' && isset(self::EXEMPT_ROUTE_SEGMENTS[$segment]);
+    }
+
     public function clearCaches(): void
     {
         Cache::forget(self::MODEL_CACHE_KEY);
+        Cache::forget(self::LEGACY_MODEL_CACHE_KEY);
         foreach (self::MENU_CACHE_KEYS as $key) {
             Cache::forget($key);
         }
@@ -170,10 +192,63 @@ class AdminAuthorizationService
                 }
             }
         } catch (\Throwable) {
-            $active = true;
+            $active = false;
         }
 
         return $active;
+    }
+
+    /**
+     * Apply `permission_models` + `models` active status constraints onto a Permission query.
+     *
+     * Enterprise rule:
+     * - If `permission_models` exists and a permission has any mapping(s) configured (even inactive or soft-deleted),
+     *   it MUST have at least one active, non-deleted `permission_models` row pointing to an active, non-deleted
+     *   `models` row (and matching `record_id IS NULL` or `record_id = $recordId`).
+     * - Permissions with zero `permission_models` rows remain valid so standalone custom permissions continue working.
+     *
+     * @param  Builder<Permission>  $query
+     */
+    public function constrainActivePermissionModels(Builder $query, ?int $recordId = null): void
+    {
+        if (! Schema::hasTable('permission_models')) {
+            return;
+        }
+
+        $hasModelsTable = Schema::hasTable('models');
+
+        $query->where(static function (Builder $outer) use ($recordId, $hasModelsTable): void {
+            // Case 1: No permission_models row was ever registered for this permission
+            $outer->whereNotExists(static function ($sub): void {
+                $sub->select(DB::raw(1))
+                    ->from('permission_models')
+                    ->whereColumn('permission_models.permission_id', 'permissions.id');
+            })
+            // Case 2: At least one active, non-deleted permission_models mapping (and active model) allows access
+                ->orWhereExists(static function ($sub) use ($recordId, $hasModelsTable): void {
+                    $sub->select(DB::raw(1))
+                        ->from('permission_models')
+                        ->whereColumn('permission_models.permission_id', 'permissions.id')
+                        ->whereNull('permission_models.deleted_at')
+                        ->where('permission_models.is_active', true)
+                        ->where(static function ($recQuery) use ($recordId): void {
+                            $recQuery->whereNull('permission_models.record_id');
+                            if ($recordId !== null && $recordId > 0) {
+                                $recQuery->orWhere('permission_models.record_id', $recordId);
+                            }
+                        });
+
+                    if ($hasModelsTable) {
+                        $sub->whereExists(static function ($modelSub): void {
+                            $modelSub->select(DB::raw(1))
+                                ->from('models')
+                                ->whereColumn('models.id', 'permission_models.model_id')
+                                ->whereNull('models.deleted_at')
+                                ->where('models.is_active', true);
+                        });
+                    }
+                });
+        });
     }
 
     public function resolvePermissionForRoute(?string $routeName, string $httpMethod = 'GET'): ?string
@@ -192,40 +267,112 @@ class AdminAuthorizationService
         return $result;
     }
 
-    public function canAccessRoute(?User $user, ?string $routeName, string $httpMethod = 'GET'): bool
-    {
-        $allowed = $user !== null;
-
-        if ($allowed) {
-            $permission = $this->resolvePermissionForRoute($routeName, $httpMethod);
-            if ($permission !== null && Schema::hasTable('permissions')) {
-                [$resource] = explode('.', $permission, 2);
-                $aliases = self::expandResourceAliases($resource);
-                $hasConfiguredPermissions = Permission::withTrashed()->whereIn('resource', $aliases)->exists();
-                $allowed = ! $hasConfiguredPermissions || $user->canDo($permission);
-            }
+    /**
+     * Strictly authorize route access (Fail-Closed / Default-Deny for all non-superadmin users).
+     */
+    public function canAccessRoute(
+        ?User $user,
+        ?string $routeName,
+        string $httpMethod = 'GET',
+        ?int $recordId = null,
+    ): bool {
+        if ($user === null || ! $user->is_active || $user->deleted_at !== null || $user->isLocked()) {
+            return false;
         }
 
-        return $allowed;
+        if ($routeName === null || $routeName === '') {
+            return $user->hasRole('superadmin');
+        }
+
+        $permission = $this->resolvePermissionForRoute($routeName, $httpMethod);
+        if ($permission === null) {
+            return true;
+        }
+
+        return $user->canDo($permission, $recordId);
     }
 
     public function canAuthenticateAdmin(User $user): bool
     {
-        $eligible = $user->is_active && $user->deleted_at === null && ! $user->isLocked();
-        $allowed = false;
+        $eligible = (bool) $user->is_active && $user->deleted_at === null && ! $user->isLocked();
+        if (! $eligible) {
+            return false;
+        }
 
-        if ($eligible) {
-            $roles = $user->roles()->get(['role.id', 'role.role_name']);
-            if ($roles->isNotEmpty()) {
-                $hasBuiltInAdminRole = $roles->contains(
-                    static fn (Role $r): bool => in_array($r->role_name, ['superadmin', 'admin'], true)
-                );
-                $roleIds = $roles->pluck('id')->map(static fn ($id): int => (int) $id)->all();
-                $allowed = $hasBuiltInAdminRole || $this->rolesHaveAdminGrants($roleIds);
+        $roles = $user->roles()->get(['role.id', 'role.role_name']);
+        if ($roles->isEmpty()) {
+            return false;
+        }
+
+        $isSuperadmin = $roles->contains(
+            static fn (Role $r): bool => $r->role_name === 'superadmin'
+        );
+        if ($isSuperadmin) {
+            return true;
+        }
+
+        $roleIds = $roles->pluck('id')->map(static fn ($id): int => (int) $id)->all();
+
+        return $this->rolesHaveAdminGrants($roleIds);
+    }
+
+    /**
+     * Return all effective active permission strings (e.g. "temple_news.read") for UI capability checks.
+     *
+     * @return list<string>
+     */
+    public function getEffectivePermissionsForUser(?User $user): array
+    {
+        if ($user === null || ! $user->is_active || $user->deleted_at !== null || $user->isLocked()) {
+            return [];
+        }
+
+        if (! Schema::hasTable('permissions') || ! Schema::hasTable('permission_role')) {
+            return [];
+        }
+
+        $roleIds = $user->roles()->pluck('role.id')->map(static fn ($id): int => (int) $id)->all();
+        if ($roleIds === []) {
+            return [];
+        }
+
+        $query = Permission::query()
+            ->where('permissions.is_active', true)
+            ->whereExists(static function ($sub) use ($roleIds): void {
+                $sub->select(DB::raw(1))
+                    ->from('permission_role')
+                    ->whereColumn('permission_role.permission_id', 'permissions.id')
+                    ->whereIn('permission_role.role_id', $roleIds)
+                    ->whereNull('permission_role.deleted_at')
+                    ->where('permission_role.is_active', true);
+            });
+
+        $this->constrainActivePermissionModels($query);
+
+        $rows = $query->get(['permission_name', 'resource', 'action']);
+        $effective = [];
+
+        foreach ($rows as $row) {
+            $resource = trim((string) $row->resource);
+            $action = trim((string) $row->action);
+
+            if ($resource !== '' && ! $this->isResourceActiveInModelRegistry($resource)) {
+                continue;
+            }
+
+            if ($resource !== '' && $action !== '') {
+                foreach (self::expandResourceAliases($resource) as $alias) {
+                    $effective["{$alias}.{$action}"] = true;
+                }
+            }
+
+            $name = trim((string) $row->permission_name);
+            if ($name !== '') {
+                $effective[$name] = true;
             }
         }
 
-        return $allowed;
+        return array_keys($effective);
     }
 
     public function revokeSessionsIfUnauthorized(int ...$userIds): void
@@ -254,12 +401,22 @@ class AdminAuthorizationService
      */
     private function rolesHaveAdminGrants(array $roleIds): bool
     {
-        $hasPermGrant = Schema::hasTable('permission_role')
-            && PermissionRole::query()
-                ->whereIn('role_id', $roleIds)
-                ->where('is_active', true)
-                ->whereHas('permission', static fn ($q) => $q->where('is_active', true))
-                ->exists();
+        $hasPermGrant = false;
+        if (Schema::hasTable('permission_role') && Schema::hasTable('permissions')) {
+            $permQuery = Permission::query()
+                ->where('permissions.is_active', true)
+                ->whereExists(static function ($sub) use ($roleIds): void {
+                    $sub->select(DB::raw(1))
+                        ->from('permission_role')
+                        ->whereColumn('permission_role.permission_id', 'permissions.id')
+                        ->whereIn('permission_role.role_id', $roleIds)
+                        ->whereNull('permission_role.deleted_at')
+                        ->where('permission_role.is_active', true);
+                });
+
+            $this->constrainActivePermissionModels($permQuery);
+            $hasPermGrant = $permQuery->exists();
+        }
 
         $hasMenuGrant = ! $hasPermGrant
             && Schema::hasTable('role_menu_permissions')
@@ -276,14 +433,8 @@ class AdminAuthorizationService
     private function shouldRevokeUserSessions(int $userId): bool
     {
         $user = User::withTrashed()->whereKey($userId)->first();
-        if ($user === null || ! $user->is_active || $user->deleted_at !== null || $user->isLocked()) {
-            return true;
-        }
 
-        $hasRoleHistory = Schema::hasTable('role_user')
-            && RoleUser::withTrashed()->where('user_id', $userId)->exists();
-
-        return $hasRoleHistory && ! $user->roles()->exists();
+        return $user === null || ! $this->canAuthenticateAdmin($user);
     }
 
     private function terminateUserSessions(int $userId): void
@@ -317,14 +468,16 @@ class AdminAuthorizationService
             static function (): array {
                 $rows = SystemModel::withTrashed()
                     ->whereNotNull('table_name')
-                    ->get(['table_name', 'is_active', 'deleted_at']);
+                    ->get(['table_name', 'display_name', 'is_active', 'deleted_at']);
 
                 $map = [];
                 foreach ($rows as $row) {
-                    $name = mb_strtolower(trim((string) $row->table_name));
-                    if ($name !== '') {
-                        $isRowActive = $row->deleted_at === null && (bool) $row->is_active;
-                        $map[$name] = ($map[$name] ?? false) || $isRowActive;
+                    $isRowActive = $row->deleted_at === null && (bool) $row->is_active;
+                    foreach ([(string) $row->table_name, (string) ($row->display_name ?? '')] as $rawKey) {
+                        $name = mb_strtolower(trim($rawKey));
+                        if ($name !== '') {
+                            $map[$name] = ($map[$name] ?? false) || $isRowActive;
+                        }
                     }
                 }
 
@@ -343,7 +496,7 @@ class AdminAuthorizationService
             || str_starts_with($lower, 'revoke')
             || $method === 'DELETE';
 
-        $isUpdate = in_array($lower, ['edit', 'update', 'lock', 'resetpassword', 'publish', 'approve', 'reject'], true)
+        $isUpdate = in_array($lower, ['edit', 'update', 'lock', 'resetpassword', 'publish', 'approve', 'reject', 'sync'], true)
             || in_array($method, ['PUT', 'PATCH'], true)
             || ($method === 'POST' && ! str_starts_with($lower, 'export') && ! str_starts_with($lower, 'search'));
 

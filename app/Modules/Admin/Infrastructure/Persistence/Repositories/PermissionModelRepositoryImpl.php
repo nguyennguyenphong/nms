@@ -77,12 +77,18 @@ class PermissionModelRepositoryImpl extends BaseRepository implements Permission
 
     public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('id', $id)->delete();
-        if ($affectedRows === 0) {
+        $model = $this->model->query()->whereKey($id)->first();
+        if ($model === null) {
             throw new NotFoundException('PermissionModel with identifier not found');
         }
 
-        return true;
+        $actorId = auth('admin')->id() ?? auth()->id();
+        $model->forceFill([
+            'is_active' => false,
+            'updated_by' => $actorId !== null ? (int) $actorId : $model->updated_by,
+        ])->save();
+
+        return (bool) $model->delete();
     }
 
     private function mapToEntity(PermissionModelModel $model): PermissionModelEntity

@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Enforces resource.action RBAC permissions uniformly across all admin routes
- * whenever permissions exist for the target module resource.
+ * (Fail-Closed / Default-Deny for non-superadmin users).
  */
 class EnsureRoutePermission
 {
@@ -25,8 +25,10 @@ class EnsureRoutePermission
     {
         $user = Auth::guard('admin')->user();
         $routeName = $request->route()?->getName();
+        $rawId = $request->route('id');
+        $recordId = is_numeric($rawId) ? (int) $rawId : null;
 
-        if ($user instanceof User && ! $this->authService->canAccessRoute($user, $routeName, $request->method())) {
+        if ($user instanceof User && ! $this->authService->canAccessRoute($user, $routeName, $request->method(), $recordId)) {
             abort(403, __('admin.validation.accessDenied'));
         }
 
