@@ -30,11 +30,6 @@ return [
         'custom' => 'Trang tùy chỉnh',
     ],
 
-    'filters' => [
-        'allStatuses' => 'Tất cả trạng thái',
-        'allTypes' => 'Tất cả phân loại',
-    ],
-
     'validation' => [
         'slugFormat' => 'Đường dẫn chỉ chấp nhận chữ thường, chữ số và dấu gạch ngang (-).',
     ],

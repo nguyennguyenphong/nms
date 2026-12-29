@@ -98,7 +98,7 @@ class TempleNewsViewModel extends BaseViewModel
             'author_id' => $this->authorId,
             'author_name' => $this->authorName ?? $this->createdBy,
             'priority_level' => $this->priorityLevel,
-            'priority_label' => $priorityEnum?->label() ?? 'Bình thường',
+            'priority_label' => $priorityEnum?->label() ?? NewsPriority::NORMAL->label(),
             'priority_badge' => $priorityEnum?->badge() ?? 'primary',
             'view_count' => $this->viewCount,
             'share_count' => $this->shareCount,

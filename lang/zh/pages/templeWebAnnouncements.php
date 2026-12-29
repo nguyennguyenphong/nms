@@ -9,9 +9,6 @@ return [
     'searchPlaceholder' => '输入标题、别名或摘要进行搜索',
     'emptyTitle' => '暂无公告',
     'emptyDescription' => '创建新公告以向网站及移动端用户发送通知。',
-    'filterStatus' => '按状态筛选',
-    'filterAudience' => '按接收对象筛选',
-    'filterType' => '按公告类型筛选',
 
     'basicSectionTitle' => '公告基本信息',
     'basicSectionDescription' => '设置公告标题、类型、摘要及完整正文内容。',
@@ -57,11 +54,8 @@ return [
 
     'dispatchedAt' => '分发时间',
     'recipientsCount' => '已分发 / 已读',
-    'viewCount' => '浏览量',
     'createdBy' => '创建人',
     'updatedBy' => '更新人',
-    'createdAt' => '创建时间',
-    'updatedAt' => '更新时间',
     'dispatchNowButton' => '立即分发',
     'dispatchedSuccess' => '已将公告分发任务加入后台队列处理。',
     'yes' => '是',

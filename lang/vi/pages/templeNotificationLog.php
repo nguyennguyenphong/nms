@@ -11,7 +11,6 @@ return [
     'status' => 'Trạng thái',
     'errorMessage' => 'Thông báo lỗi',
     'provider' => 'Nhà cung cấp',
-    'providerMessageId' => 'Mã thông điệp (Provider ID)',
     'sentAt' => 'Thời gian gửi',
     'deliveredAt' => 'Thời gian nhận',
     'openedAt' => 'Thời gian mở',

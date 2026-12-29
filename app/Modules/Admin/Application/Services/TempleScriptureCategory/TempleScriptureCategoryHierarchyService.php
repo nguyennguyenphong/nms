@@ -74,20 +74,20 @@ class TempleScriptureCategoryHierarchyService
         }
 
         if ($categoryId !== null && $parentId === $categoryId) {
-            throw new BusinessException(trans('pages/templeScriptureCategory.cannotBeOwnParent'));
+            throw new BusinessException(trans('admin.templeScriptureCategory.cannotBeOwnParent'));
         }
 
         ['byId' => $byId, 'childrenMap' => $childrenMap] = $this->buildTreeIndex();
 
         $parentLevel = $this->measureAncestorDepth($parentId, $categoryId, $byId);
         if ($parentLevel >= self::MAX_DEPTH) {
-            throw new BusinessException(trans('pages/templeScriptureCategory.maxDepthParentExceeded'));
+            throw new BusinessException(trans('admin.templeScriptureCategory.maxDepthParentExceeded'));
         }
 
         if ($categoryId !== null) {
             $subtreeHeight = $this->computeSubtreeHeight($categoryId, $childrenMap);
             if (($parentLevel + $subtreeHeight) > self::MAX_DEPTH) {
-                throw new BusinessException(trans('pages/templeScriptureCategory.maxDepthSubtreeExceeded'));
+                throw new BusinessException(trans('admin.templeScriptureCategory.maxDepthSubtreeExceeded'));
             }
         }
     }
@@ -122,7 +122,7 @@ class TempleScriptureCategoryHierarchyService
 
         while ($cursorId !== null) {
             if (isset($visited[$cursorId]) || ($categoryId !== null && $cursorId === $categoryId)) {
-                throw new BusinessException(trans('pages/templeScriptureCategory.circularParent'));
+                throw new BusinessException(trans('admin.templeScriptureCategory.circularParent'));
             }
 
             if (! isset($byId[$cursorId])) {

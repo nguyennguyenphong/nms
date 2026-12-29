@@ -5,14 +5,11 @@ return [
     'title' => '活动名称',
     'titlePlaceholder' => '输入慈善活动名称',
     'slug' => 'Slug',
-    'slugPlaceholder' => '留空以自动生成 Slug',
     'type' => '活动主题',
     'typePlaceholder' => '选择活动主题',
     'fund' => '接收基金',
     'fundPlaceholder' => '选择基金',
     'description' => '描述',
-    'descriptionPlaceholder' => '输入活动简要说明',
-    'content' => '详细内容',
     'address' => '活动地点',
     'addressPlaceholder' => '输入活动地点',
     'startDate' => '开始日期',
@@ -25,9 +22,7 @@ return [
     'tags' => '标签 (Tags)',
     'tagsPlaceholder' => '选择或输入新标签并按 Enter',
     'tagsHelpText' => '从现有标签中选择或输入新标签名称以自动创建并关联。',
-    'thumbnail' => '缩略图',
     'thumbnailHelpText' => '支持 JPEG、PNG、WebP、GIF 格式，最大 5MB。',
-    'banner' => '横幅图',
     'bannerHelpText' => '支持 JPEG、PNG、WebP、GIF 格式，最大 5MB。',
     'createdAt' => '创建时间',
     'createdBy' => '创建人',
@@ -58,7 +53,6 @@ return [
     'sectionSeoTitle' => 'SEO 配置',
     'sectionSeoDescription' => '优化搜索引擎的标题、描述、关键词及规范链接。',
 
-    'deleteConfirmLabel' => '确认删除慈善活动',
 
     'statuses' => [
         'planned' => '计划中',

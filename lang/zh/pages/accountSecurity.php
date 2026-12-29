@@ -15,7 +15,6 @@ return [
     'passwordRuleLowercase' => '小写字母 (a-z)',
     'passwordRuleNumber' => '数字 (0-9)',
     'passwordRuleSymbol' => '特殊字符 (!@#$...)',
-    'twoFactorTitle' => '双因素认证 (2FA)',
     'twoFactorDescription' => '每次登录管理后台时要求输入邮箱 OTP 验证码。',
     'twoFactorEnabled' => '已启用',
     'twoFactorDisabled' => '未启用',
@@ -33,9 +32,7 @@ return [
     'cancel' => '取消',
     'sessionRevoked' => '已成功注销该登录会话。',
     'allSessionsRevoked' => '已成功注销所有设备的登录会话。',
-    'noOtherSessionsToRevoke' => '暂无其他活跃设备会话可注销。',
     'cannotRevokeCurrentSession' => '无法注销当前正在使用的会话。',
     'lastActivity' => '最近活动',
-    'ipAddress' => 'IP 地址',
     'lastLogin' => '最近登录',
 ];

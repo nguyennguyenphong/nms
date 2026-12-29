@@ -43,7 +43,6 @@ return [
     'emptyDescription' => '未找到任何常见问题。',
     'searchLabel' => '按问题、解答、分类、提问人或别名搜索',
     'searchPlaceholder' => '输入问题、解答、提问人或别名进行搜索',
-    'moduleLabel' => '常见问题 (FAQ)',
     'deletePageTitle' => '删除 - 常见问题 (FAQ)',
     'categories' => [
         'general' => '综合与寺院简介',

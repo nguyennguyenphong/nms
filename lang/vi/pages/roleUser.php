@@ -22,8 +22,6 @@ return [
 
     'validation' => [
         'uniqueAssignment' => 'Người dùng này đã được gán vai trò đã chọn.',
-        'inactiveUser' => 'Tài khoản người dùng được chọn đang ngừng hoạt động.',
-        'inactiveRole' => 'Vai trò được chọn đang ngừng hoạt động.',
     ],
 
     'messages' => [

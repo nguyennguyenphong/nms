@@ -40,10 +40,8 @@ return [
     'replySent' => 'Reply posted successfully.',
     'repliesTitle' => 'Replies (:count)',
     'noReplies' => 'No replies yet for this comment.',
-    'parentCommentNotice' => 'Replying to comment by :author: ":content"',
     'searchLabel' => 'Search by content, target type, spam reason, or slug',
     'searchPlaceholder' => 'Enter content, target type, or spam reason to search',
-    'moduleLabel' => 'Comment',
     'deletePageTitle' => 'Delete - Comment',
     'targetTypes' => [
         'temple_news' => 'News & Activities',

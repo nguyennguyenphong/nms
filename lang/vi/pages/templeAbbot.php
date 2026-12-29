@@ -53,13 +53,10 @@ return [
         'former' => 'Tiền nhiệm',
         'published' => 'Công khai',
         'hidden' => 'Đang ẩn',
-        'active' => 'Hoạt động',
-        'inactive' => 'Ngưng kích hoạt',
     ],
     'table' => [
         'index' => 'STT',
         'dharmaName' => 'Pháp danh',
-        'fullName' => 'Thế danh',
         'tenure' => 'Nhiệm kỳ',
         'isCurrent' => 'Vai trò',
         'isPublished' => 'Hiển thị',

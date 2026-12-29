@@ -2,13 +2,9 @@
 
 return [
     'totalNews' => 'Tổng số tin tức',
-    'publishedNews' => 'Tin tức đã xuất bản',
-    'draftNews' => 'Tin tức nháp',
     'totalNewsViews' => 'Tổng lượt xem tin tức',
     'averagePerNews' => 'Trung bình mỗi tin tức',
     'totalComments' => 'Tổng số bình luận',
-    'pendingComments' => 'Bình luận chờ duyệt',
-    'sharedNews' => 'Tin tức đã chia sẻ',
     'totalNewsCategories' => 'Tổng danh mục tin tức',
     'categoriesManaged' => 'Danh mục đang quản lý',
     'totalBuddhists' => 'Tổng số Phật tử',

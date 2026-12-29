@@ -249,7 +249,7 @@ class TempleScriptureService extends BaseService
     {
         $activeIds = array_column($this->getActiveCategoryOptions(), 'id');
         if (! in_array($categoryId, $activeIds, true)) {
-            throw new BusinessException(trans('pages/templeScripture.inactiveCategory'));
+            throw new BusinessException(trans('admin.templeScripture.inactiveCategory'));
         }
     }
 

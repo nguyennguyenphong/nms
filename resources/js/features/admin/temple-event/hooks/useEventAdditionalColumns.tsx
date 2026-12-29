@@ -88,10 +88,7 @@ export default function useEventAdditionalColumns(): DataTableColumn<TempleEvent
                     return '—';
                 }
 
-                const key = `templeEvent.eventTypes.${event.event_type}`;
-                const translated = t(key);
-
-                return translated !== key ? translated : event.event_type;
+                return t(`templeEvent.eventTypes.${event.event_type}`);
             },
         },
         {

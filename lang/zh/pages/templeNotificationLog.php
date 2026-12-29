@@ -11,7 +11,6 @@ return [
     'status' => '状态',
     'errorMessage' => '错误信息',
     'provider' => '服务提供商',
-    'providerMessageId' => '服务商消息 ID',
     'sentAt' => '发送时间',
     'deliveredAt' => '送达时间',
     'openedAt' => '打开时间',

@@ -21,8 +21,4 @@ return [
     'displayOrderPlaceholder' => 'Nhập thứ tự hiển thị (0 - 9998)',
     'isActive' => 'Trạng thái hoạt động',
     'isActiveDescription' => 'Hiển thị công khai nội quy tự viện trên hệ thống',
-    'statuses' => [
-        'active' => 'Đang áp dụng',
-        'inactive' => 'Tạm ẩn',
-    ],
 ];

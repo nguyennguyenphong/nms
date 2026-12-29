@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'index' => 'Index',
     'title' => 'Default Title',
     'titleVi' => 'Title (Vietnamese)',
     'titleEn' => 'Title (English)',
@@ -20,11 +19,6 @@ return [
     'status' => 'Status',
     'active' => 'Active',
     'inactive' => 'Inactive',
-    'createdAt' => 'Created At',
-    'updatedAt' => 'Updated At',
-    'actions' => 'Actions',
-    'viewDetail' => 'View Detail',
-    'delete' => 'Delete',
     'totalMenus' => 'Total Menus',
     'activeCount' => 'Active Menus',
     'inactiveCount' => 'Inactive Menus',

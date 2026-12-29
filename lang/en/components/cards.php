@@ -2,13 +2,9 @@
 
 return [
     'totalNews' => 'Total news',
-    'publishedNews' => 'Published news',
-    'draftNews' => 'Draft news',
     'totalNewsViews' => 'Total news views',
     'averagePerNews' => 'Average per news',
     'totalComments' => 'Total comments',
-    'pendingComments' => 'Pending comments',
-    'sharedNews' => 'Shared news',
     'totalNewsCategories' => 'Total news categories',
     'categoriesManaged' => 'Categories managed',
     'totalBuddhists' => 'Total Buddhists',

@@ -12,18 +12,7 @@ enum SubscriptionFrequency: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeNotificationCampaign.subscriptionFrequencies.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::DAILY => 'Hàng ngày',
-            self::WEEKLY => 'Hàng tuần',
-            self::MONTHLY => 'Hàng tháng',
-        };
+        return (string) trans('admin.templeNotificationCampaign.subscriptionFrequencies.'.$this->value, [], $locale);
     }
 
     /**

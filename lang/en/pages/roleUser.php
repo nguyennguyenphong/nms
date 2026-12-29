@@ -22,8 +22,6 @@ return [
 
     'validation' => [
         'uniqueAssignment' => 'This user already has the selected role assigned.',
-        'inactiveUser' => 'The selected user account is inactive.',
-        'inactiveRole' => 'The selected role is inactive.',
     ],
 
     'messages' => [

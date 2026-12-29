@@ -40,10 +40,8 @@ return [
     'replySent' => '回复已成功发送。',
     'repliesTitle' => '回复列表 (:count)',
     'noReplies' => '该评论暂无回复。',
-    'parentCommentNotice' => '回复 :author 的评论：“:content”',
     'searchLabel' => '按内容、关联类型、垃圾原因或别名搜索',
     'searchPlaceholder' => '输入内容、关联类型或垃圾原因进行搜索',
-    'moduleLabel' => '评论管理',
     'deletePageTitle' => '删除 - 评论',
     'targetTypes' => [
         'temple_news' => '佛事新闻',

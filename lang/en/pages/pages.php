@@ -30,11 +30,6 @@ return [
         'custom' => 'Custom Pages',
     ],
 
-    'filters' => [
-        'allStatuses' => 'All statuses',
-        'allTypes' => 'All types',
-    ],
-
     'validation' => [
         'slugFormat' => 'Slug may only contain lowercase letters, numbers, and hyphens (-).',
     ],

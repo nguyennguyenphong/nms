@@ -14,20 +14,7 @@ enum NotificationCampaignStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeNotificationCampaign.statuses.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::DRAFT => 'Bản nháp',
-            self::SCHEDULED => 'Lên lịch',
-            self::SENDING => 'Đang gửi',
-            self::COMPLETED => 'Hoàn thành',
-            self::CANCELLED => 'Đã hủy',
-        };
+        return (string) trans('admin.templeNotificationCampaign.statuses.'.$this->value, [], $locale);
     }
 
     public function badge(): string

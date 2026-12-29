@@ -21,8 +21,4 @@ return [
     'displayOrderPlaceholder' => 'Enter display order (0 - 9998)',
     'isActive' => 'Active Status',
     'isActiveDescription' => 'Publish the temple rules publicly on the system',
-    'statuses' => [
-        'active' => 'Active',
-        'inactive' => 'Hidden',
-    ],
 ];

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'donorName' => 'Donor Name',
     'donorNamePlaceholder' => 'Enter donor full name',
     'donorPhone' => 'Phone Number',
@@ -18,7 +18,6 @@ return [
     'amountPlaceholder' => 'Enter amount (minimum 1,000)',
     'estimatedValue' => 'Estimated Value',
     'estimatedValuePlaceholder' => 'Enter estimated value (VND) or leave 0',
-    'estimatedValueHint' => 'Leave blank or 0 for in-kind donations without monetary valuation.',
     'inKindItem' => 'In-Kind Item / Contribution Details',
     'inKindItemPlaceholder' => 'e.g., 100 kg rice, 20 cases of water, volunteer service',
     'inKindBadge' => 'In-Kind',
@@ -45,22 +44,13 @@ return [
     'actions' => 'Actions',
     'exportPdf' => 'Export PDF',
     'exportPdfPreviewTitle' => 'Donation Receipt Preview',
-    'exportPdfPreviewDescription' => 'Please review the donation details carefully before confirming the PDF export.',
     'confirmExportPdf' => 'Confirm Export PDF',
-    'receiptNumber' => 'Receipt No.',
-    'editTemplate' => 'PDF Template',
     'anonymousLabel' => 'Anonymous',
 
     'noRecordsFound' => 'No donations found',
     'emptyDescription' => 'There are no donation records yet. Record a new donation to get started.',
     'search' => 'Search Donations',
     'placeholderSearch' => 'Search by donor name, phone, email, or reference',
-    'filterFund' => 'Filter by Fund',
-    'filterStatus' => 'Filter by Status',
-    'filterPaymentMethod' => 'Filter by Payment Method',
-    'allFunds' => 'All Funds',
-    'allStatuses' => 'All Statuses',
-    'allPaymentMethods' => 'All Payment Methods',
     'perPage' => 'Records per page',
     'countLabel' => 'donations',
 

@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'index' => '序号',
     'title' => '默认标题',
     'titleVi' => '标题（越南语）',
     'titleEn' => '标题（英语）',
@@ -20,11 +19,6 @@ return [
     'status' => '状态',
     'active' => '启用',
     'inactive' => '隐藏',
-    'createdAt' => '创建时间',
-    'updatedAt' => '更新时间',
-    'actions' => '操作',
-    'viewDetail' => '查看详情',
-    'delete' => '删除',
     'totalMenus' => '菜单总数',
     'activeCount' => '已启用',
     'inactiveCount' => '已隐藏',

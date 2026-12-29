@@ -40,10 +40,8 @@ return [
     'replySent' => 'Đã gửi trả lời bình luận thành công.',
     'repliesTitle' => 'Danh sách phản hồi (:count)',
     'noReplies' => 'Chưa có phản hồi nào cho bình luận này.',
-    'parentCommentNotice' => 'Đây là phản hồi cho bình luận của :author: ":content"',
     'searchLabel' => 'Tìm kiếm theo nội dung, loại đối tượng, lý do spam hoặc slug',
     'searchPlaceholder' => 'Nhập nội dung, loại đối tượng hoặc lý do spam để tìm kiếm',
-    'moduleLabel' => 'Bình luận',
     'deletePageTitle' => 'Xóa - Bình luận',
     'targetTypes' => [
         'temple_news' => 'Tin tức & Phật sự',

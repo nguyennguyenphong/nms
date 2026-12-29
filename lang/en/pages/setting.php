@@ -47,15 +47,7 @@ return [
     'removeOption' => 'Remove option',
 
     'stats' => [
-        'total' => 'Total Settings',
-        'encrypted' => 'Encrypted',
         'plain' => 'Plain Text',
-        'groups' => 'Setting Groups',
-    ],
-
-    'filters' => [
-        'allGroups' => 'All groups',
-        'allTypes' => 'All types',
     ],
 
     'validation' => [

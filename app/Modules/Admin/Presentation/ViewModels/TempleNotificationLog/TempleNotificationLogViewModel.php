@@ -37,18 +37,7 @@ class TempleNotificationLogViewModel extends BaseViewModel
     ) {
         $this->channelLabel = NotificationChannel::tryFrom($this->channel)?->label() ?? $this->channel;
 
-        $statusKey = 'admin.templeNotificationLog.statuses.'.$this->status;
-        $translatedStatus = __($statusKey);
-        $this->statusLabel = is_string($translatedStatus) && $translatedStatus !== $statusKey
-            ? $translatedStatus
-            : match ($this->status) {
-                'sent' => 'Đã gửi',
-                'delivered' => 'Đã nhận',
-                'opened' => 'Đã mở',
-                'clicked' => 'Đã nhấp',
-                'failed' => 'Thất bại',
-                default => 'Chờ gửi',
-            };
+        $this->statusLabel = (string) trans('admin.templeNotificationLog.statuses.'.$this->status);
     }
 
     public static function fromEntity(TempleNotificationLogEntity $entity): self

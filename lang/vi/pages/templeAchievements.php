@@ -8,7 +8,6 @@ return [
     'slugPlaceholder' => 'Để trống để tự động tạo từ tên thành tựu',
     'slugHelpText' => 'Chỉ gồm chữ thường, chữ số và dấu gạch ngang (-). Tự động tạo nếu để trống.',
     'image' => 'Hình ảnh minh họa',
-    'imagePlaceholder' => 'Chọn hoặc kéo thả hình ảnh để tải lên',
     'imageHelpText' => 'Tải lên tối đa 1 ảnh (JPEG, PNG, WEBP, GIF; tối đa 5MB).',
     'icon' => 'Biểu tượng (Icon)',
     'iconPlaceholder' => 'Chọn biểu tượng hiển thị',

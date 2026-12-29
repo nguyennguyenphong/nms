@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'title' => 'Dharma Voice Title',
     'category' => 'Category',
     'monastic' => 'Speaker',
@@ -27,17 +27,9 @@ return [
     'activeCount' => 'Published',
     'hiddenCount' => 'Unpublished',
     'deletedCount' => 'Deleted',
-    'allCategories' => 'All categories',
-    'allTypes' => 'All types',
-    'allStatuses' => 'All statuses',
     'mediaTypes' => [
         'video' => 'Video (YouTube)',
         'audio' => 'Audio (MP3)',
         'text' => 'Text (Teaching)',
-    ],
-    'statuses' => [
-        'draft' => 'Draft',
-        'published' => 'Published',
-        'archived' => 'Archived',
     ],
 ];

@@ -15,21 +15,7 @@ enum NotificationTargetType: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeNotificationCampaign.targetTypes.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::NONE => 'Không gửi',
-            self::ALL_SUBSCRIBERS => 'Tất cả người đăng ký nhận tin',
-            self::ALL_BUDDHISTS => 'Tất cả Phật tử',
-            self::ALL_EVENT_SUBSCRIBERS => 'Người đăng ký sự kiện',
-            self::ALL_ADMINS => 'Tất cả quản trị viên',
-            self::SEGMENT => 'Phân đoạn tùy chỉnh',
-        };
+        return (string) trans('admin.templeNotificationCampaign.targetTypes.'.$this->value, [], $locale);
     }
 
     /**

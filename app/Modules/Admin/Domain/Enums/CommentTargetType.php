@@ -16,22 +16,7 @@ enum CommentTargetType: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.comments.targetTypes.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::TempleNews => 'Tin tức & Phật sự',
-            self::TempleEvent => 'Sự kiện chùa',
-            self::Retreat => 'Khóa tu & Nghi lễ',
-            self::DharmaVoice => 'Pháp âm',
-            self::TempleScripture => 'Kinh điển',
-            self::TempleGallery => 'Thư viện hình ảnh',
-            self::CharityActivity => 'Hoạt động từ thiện',
-        };
+        return (string) trans('admin.comments.targetTypes.'.$this->value, [], $locale);
     }
 
     /**

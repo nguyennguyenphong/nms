@@ -43,7 +43,6 @@ return [
     'emptyDescription' => 'Không tìm thấy câu hỏi thường gặp nào.',
     'searchLabel' => 'Tìm kiếm theo câu hỏi, giải đáp, danh mục, người hỏi hoặc slug',
     'searchPlaceholder' => 'Nhập câu hỏi, giải đáp, người hỏi hoặc slug để tìm kiếm',
-    'moduleLabel' => 'Câu hỏi thường gặp (FAQ)',
     'deletePageTitle' => 'Xóa - Câu hỏi thường gặp (FAQ)',
     'categories' => [
         'general' => 'Chung & Giới thiệu tự viện',

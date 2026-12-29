@@ -54,7 +54,6 @@ return [
     'slugFormat' => 'Slug may only contain lowercase letters (a-z), numbers (0-9), and hyphens (-).',
     'unsafeHtmlDirective' => 'Template content must not contain executable PHP directives (@php, @inject, <?php, <?=).',
     'invalidModelType' => 'Selected model class is invalid or does not exist in App\\Models.',
-    'invalidVariablesJson' => 'Variables must be a valid JSON array.',
     'invalidJson' => 'Invalid JSON format.',
     'preview' => 'Preview',
     'previewTitle' => 'Template Live Preview',

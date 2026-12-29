@@ -45,7 +45,6 @@ return [
     'registrationOpen' => '开放报名中',
     'registrationClosed' => '已关闭',
     'remainingSlots' => '剩余名额',
-    'unlimitedSlots' => '不限名额',
 
     'publicTitle' => '义工 / 护持报名',
     'publicSubtitle' => '请选择正在开放报名的义工团队并填写信息加入寺院服务。',

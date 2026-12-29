@@ -27,17 +27,9 @@ return [
     'activeCount' => '已发布',
     'hiddenCount' => '未发布',
     'deletedCount' => '已删除',
-    'allCategories' => '全部分类',
-    'allTypes' => '全部类型',
-    'allStatuses' => '全部状态',
     'mediaTypes' => [
         'video' => '视频 (YouTube)',
         'audio' => '音频 (MP3)',
         'text' => '文本 (法义)',
-    ],
-    'statuses' => [
-        'draft' => '草稿',
-        'published' => '已发布',
-        'archived' => '已归档',
     ],
 ];

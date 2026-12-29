@@ -9,9 +9,6 @@ return [
     'searchPlaceholder' => 'Nhập tiêu đề, slug hoặc tóm tắt để tìm kiếm',
     'emptyTitle' => 'Chưa có thông báo nào',
     'emptyDescription' => 'Hãy tạo thông báo mới để gửi tới người dùng trên website và ứng dụng di động.',
-    'filterStatus' => 'Lọc theo trạng thái',
-    'filterAudience' => 'Lọc theo đối tượng nhận',
-    'filterType' => 'Lọc theo loại thông báo',
 
     'basicSectionTitle' => 'Thông tin thông báo',
     'basicSectionDescription' => 'Thiết lập tiêu đề, loại thông báo, tóm tắt và nội dung chi tiết hiển thị cho người dùng.',
@@ -57,11 +54,8 @@ return [
 
     'dispatchedAt' => 'Thời điểm phân phối',
     'recipientsCount' => 'Lượt phân phối / Đã đọc',
-    'viewCount' => 'Lượt xem',
     'createdBy' => 'Người tạo',
     'updatedBy' => 'Người cập nhật',
-    'createdAt' => 'Ngày tạo',
-    'updatedAt' => 'Cập nhật lúc',
     'dispatchNowButton' => 'Phân phối ngay',
     'dispatchedSuccess' => 'Đã đưa yêu cầu phân phối thông báo vào hàng đợi xử lý nền.',
     'yes' => 'Có',

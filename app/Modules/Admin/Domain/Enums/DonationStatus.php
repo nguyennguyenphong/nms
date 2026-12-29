@@ -12,14 +12,7 @@ enum DonationStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.donation.statusOptions.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return $this->defaultLabel();
+        return (string) trans('admin.donation.statusOptions.'.$this->value, [], $locale);
     }
 
     public function badge(): string
@@ -32,16 +25,6 @@ enum DonationStatus: string
         };
     }
 
-    private function defaultLabel(): string
-    {
-        return match ($this) {
-            self::PENDING => 'Chờ đối soát',
-            self::CONFIRMED => 'Đã xác nhận',
-            self::FAILED => 'Thất bại',
-            self::REFUNDED => 'Đã hoàn lại',
-            self::CANCELLED => 'Đã hủy',
-        };
-    }
 
     /**
      * @return array{value: string, label: string}

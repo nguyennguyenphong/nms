@@ -12,14 +12,7 @@ enum RetreatStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.stats.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return $this->defaultLabel();
+        return (string) trans('admin.stats.'.$this->value, [], $locale);
     }
 
     public function badge(): string
@@ -33,16 +26,6 @@ enum RetreatStatus: string
         };
     }
 
-    private function defaultLabel(): string
-    {
-        return match ($this) {
-            self::DRAFT => 'Lưu nháp',
-            self::PUBLISHED => 'Công khai',
-            self::ONGOING => 'Đang diễn ra',
-            self::COMPLETED => 'Hoàn thành',
-            self::CANCELLED => 'Đã hủy',
-        };
-    }
 
     /**
      * @return array{value: string, label: string}

@@ -5,14 +5,11 @@ return [
     'title' => 'Tên hoạt động',
     'titlePlaceholder' => 'Nhập tên hoạt động thiện nguyện',
     'slug' => 'Đường dẫn tĩnh (Slug)',
-    'slugPlaceholder' => 'Để trống để tự động tạo slug',
     'type' => 'Chủ đề hoạt động',
     'typePlaceholder' => 'Chọn chủ đề hoạt động',
     'fund' => 'Quỹ tiếp nhận',
     'fundPlaceholder' => 'Chọn quỹ tiếp nhận',
     'description' => 'Mô tả',
-    'descriptionPlaceholder' => 'Nhập mô tả tóm tắt hoạt động',
-    'content' => 'Nội dung chi tiết',
     'address' => 'Địa điểm thực hiện',
     'addressPlaceholder' => 'Nhập địa điểm tổ chức hoặc phát quà',
     'startDate' => 'Ngày bắt đầu',
@@ -25,9 +22,7 @@ return [
     'tags' => 'Thẻ gắn (Tags)',
     'tagsPlaceholder' => 'Chọn hoặc nhập thẻ mới rồi nhấn Enter',
     'tagsHelpText' => 'Chọn từ danh sách thẻ có sẵn hoặc gõ tên thẻ mới để tự động tạo và gắn cho hoạt động.',
-    'thumbnail' => 'Ảnh đại diện',
     'thumbnailHelpText' => 'Định dạng JPEG, PNG, WebP, GIF. Tối đa 5MB.',
-    'banner' => 'Ảnh bìa',
     'bannerHelpText' => 'Định dạng JPEG, PNG, WebP, GIF. Tối đa 5MB.',
     'createdAt' => 'Ngày tạo',
     'createdBy' => 'Người tạo',
@@ -58,7 +53,6 @@ return [
     'sectionSeoTitle' => 'Cấu hình SEO',
     'sectionSeoDescription' => 'Tối ưu hóa tiêu đề, mô tả, từ khóa và đường dẫn chuẩn hóa cho công cụ tìm kiếm.',
 
-    'deleteConfirmLabel' => 'Xác nhận xóa hoạt động thiện nguyện',
 
     'statuses' => [
         'planned' => 'Dự kiến',

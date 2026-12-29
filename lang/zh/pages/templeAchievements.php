@@ -8,7 +8,6 @@ return [
     'slugPlaceholder' => '留空将根据成就名称自动生成',
     'slugHelpText' => '仅允许小写字母、数字和连字符 (-)。留空时自动生成。',
     'image' => '成就图片',
-    'imagePlaceholder' => '选择或拖拽图片上传',
     'imageHelpText' => '最多上传 1 张图片（支持 JPEG、PNG、WEBP、GIF，最大 5MB）。',
     'icon' => '图标 (Icon)',
     'iconPlaceholder' => '选择显示图标',

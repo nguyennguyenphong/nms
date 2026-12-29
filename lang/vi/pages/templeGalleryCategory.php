@@ -10,8 +10,6 @@ return [
     'depthLevel' => 'Cấp độ',
     'levelBadge' => 'Cấp :level',
     'active' => 'Trạng thái kích hoạt',
-    'statusActive' => 'Hiển thị',
-    'statusHidden' => 'Ẩn',
     'createdAt' => 'Ngày tạo',
     'createdBy' => 'Người tạo',
     'updatedAt' => 'Ngày cập nhật',

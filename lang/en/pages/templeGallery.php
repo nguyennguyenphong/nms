@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'title' => 'Gallery Title',
     'category' => 'Category',
     'slug' => 'Slug',

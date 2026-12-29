@@ -11,14 +11,7 @@ enum DisplayStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = "admin.stats.{$this->value}";
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return $this === self::ACTIVE ? 'Đang hoạt động' : 'Ngừng hoạt động';
+        return (string) trans("admin.stats.{$this->value}", [], $locale);
     }
 
     public function isActive(): bool

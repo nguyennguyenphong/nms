@@ -103,10 +103,7 @@ export function useDonationAdditionalColumns(
             toggleable: true,
             render: (record) => {
                 const key = `donation.paymentMethodOptions.${record.payment_method}` as const;
-                const translated = t(key as Parameters<typeof t>[0]);
-                return translated !== key
-                    ? translated
-                    : record.payment_method_label || record.payment_method;
+                return t(key as Parameters<typeof t>[0]);
             },
         },
         {

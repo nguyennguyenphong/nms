@@ -45,7 +45,6 @@ return [
     'registrationOpen' => 'Đang mở đăng ký',
     'registrationClosed' => 'Đang đóng',
     'remainingSlots' => 'Chỉ tiêu còn lại',
-    'unlimitedSlots' => 'Không giới hạn',
 
     'publicTitle' => 'Đăng ký Tình nguyện viên / Công quả',
     'publicSubtitle' => 'Chọn đội tình nguyện đang mở đăng ký và điền thông tin để tham gia phụng sự tự viện.',

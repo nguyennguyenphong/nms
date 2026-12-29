@@ -12,18 +12,7 @@ enum PublicationStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeNews.newsStatuses.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::DRAFT => 'Bản nháp',
-            self::PUBLISHED => 'Đã phát hành',
-            self::ARCHIVED => 'Lưu trữ',
-        };
+        return (string) trans('admin.templeNews.newsStatuses.'.$this->value, [], $locale);
     }
 
     public function badge(): string

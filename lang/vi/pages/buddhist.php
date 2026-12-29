@@ -61,13 +61,9 @@ return [
 
     'stats' => [
         'total' => 'Tổng hồ sơ Phật tử',
-        'totalDescription' => 'Tất cả hồ sơ Phật tử đang quản lý',
         'active' => 'Đang sinh hoạt',
-        'activeDescription' => 'Phật tử đang hoạt động và sinh hoạt tại tự viện',
         'hidden' => 'Tạm ẩn',
-        'hiddenDescription' => 'Hồ sơ Phật tử đang tạm ngưng hoặc ẩn',
         'deleted' => 'Đã xóa',
-        'deletedDescription' => 'Hồ sơ Phật tử đã chuyển vào thùng rác',
     ],
 
     'table' => [

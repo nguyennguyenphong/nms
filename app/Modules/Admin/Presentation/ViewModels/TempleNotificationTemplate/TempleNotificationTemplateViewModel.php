@@ -42,21 +42,10 @@ class TempleNotificationTemplateViewModel extends BaseViewModel
         public readonly ?string $updatedName,
         public readonly ?string $slug = null,
     ) {
-        $this->channelLabel = NotificationChannel::tryFrom($this->channel)?->label() ?? match ($this->channel) {
-            'email' => 'Email',
-            'sms' => 'SMS',
-            'push' => 'Push Notification',
-            'in_app' => 'Trong ứng dụng',
-            'website' => 'Website',
-            default => 'Tất cả kênh',
-        };
-        $activeKey = 'admin.templeNotificationTemplate.statusActive';
-        $inactiveKey = 'admin.templeNotificationTemplate.statusInactive';
-        $activeTranslated = __($activeKey);
-        $inactiveTranslated = __($inactiveKey);
+        $this->channelLabel = NotificationChannel::tryFrom($this->channel)?->label() ?? NotificationChannel::ALL->label();
         $this->statusLabel = $this->isActive
-            ? (is_string($activeTranslated) && $activeTranslated !== $activeKey ? $activeTranslated : 'Đang hoạt động')
-            : (is_string($inactiveTranslated) && $inactiveTranslated !== $inactiveKey ? $inactiveTranslated : 'Tạm ngưng');
+            ? (string) trans('admin.templeNotificationTemplate.statusActive')
+            : (string) trans('admin.templeNotificationTemplate.statusInactive');
         $this->statusBadge = $this->isActive ? 'success' : 'secondary';
         $this->createdAtFormatted = self::formatNullableDatetime($this->createdAt) ?? '';
         $this->updatedAtFormatted = self::formatNullableDatetime($this->updatedAt) ?? '';

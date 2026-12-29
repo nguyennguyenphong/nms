@@ -18,30 +18,9 @@ enum FaqCategory: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.faqs.categories.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return $this->defaultLabel();
+        return (string) trans('admin.faqs.categories.'.$this->value, [], $locale);
     }
 
-    private function defaultLabel(): string
-    {
-        return match ($this) {
-            self::General => 'Chung & Giới thiệu tự viện',
-            self::Visiting => 'Tham quan & Chiêm bái',
-            self::Retreat => 'Khóa tu & Nghi lễ',
-            self::Refuge => 'Quy y Tam Bảo',
-            self::Dharma => 'Phật pháp & Kinh điển',
-            self::Volunteer => 'Tình nguyện & Phụng sự',
-            self::Donation => 'Công đức & Cúng dường',
-            self::Memorial => 'Cầu an, Cầu siêu & Bài vị',
-            self::Other => 'Khác',
-        };
-    }
 
     /**
      * @return array{value: string, label: string}

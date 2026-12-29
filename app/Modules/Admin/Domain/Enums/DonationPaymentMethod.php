@@ -20,29 +20,9 @@ enum DonationPaymentMethod: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.donation.paymentMethodOptions.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return $this->defaultLabel();
+        return (string) trans('admin.donation.paymentMethodOptions.'.$this->value, [], $locale);
     }
 
-    private function defaultLabel(): string
-    {
-        return match ($this) {
-            self::CASH => 'Tiền mặt',
-            self::BANK_TRANSFER => 'Chuyển khoản',
-            self::MOMO => 'Ví MoMo',
-            self::VNPAY => 'VNPay',
-            self::ZALOPAY => 'ZaloPay',
-            self::CARD => 'Thẻ thanh toán',
-            self::IN_KIND => 'Hiện vật / Phẩm vật',
-            self::OTHER => 'Khác',
-        };
-    }
 
     /**
      * @return array{value: string, label: string}

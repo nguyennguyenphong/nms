@@ -93,8 +93,7 @@ export default function useCharityActivityAdditionalColumns(): DataTableColumn<C
                 }
 
                 const key = `charityActivity.types.${activity.type}` as const;
-                const translated = t(key as Parameters<typeof t>[0]);
-                return translated !== key ? translated : activity.type_label || activity.type;
+                return t(key as Parameters<typeof t>[0]);
             },
         },
         {

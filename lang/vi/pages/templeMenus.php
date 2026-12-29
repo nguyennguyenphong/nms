@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'index' => 'STT',
     'title' => 'Tiêu đề mặc định',
     'titleVi' => 'Tiêu đề (Tiếng Việt)',
     'titleEn' => 'Tiêu đề (English)',
@@ -20,11 +19,6 @@ return [
     'status' => 'Trạng thái',
     'active' => 'Hoạt động',
     'inactive' => 'Tạm ẩn',
-    'createdAt' => 'Tạo lúc',
-    'updatedAt' => 'Cập nhật lúc',
-    'actions' => 'Thao tác',
-    'viewDetail' => 'Xem chi tiết',
-    'delete' => 'Xóa',
     'totalMenus' => 'Tổng số menu',
     'activeCount' => 'Đang hoạt động',
     'inactiveCount' => 'Tạm ẩn',

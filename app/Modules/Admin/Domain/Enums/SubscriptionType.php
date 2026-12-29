@@ -16,22 +16,7 @@ enum SubscriptionType: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeNotificationCampaign.subscriptionTypes.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::ALL => 'Tất cả nội dung',
-            self::NOTIFICATIONS => 'Thông báo',
-            self::EVENTS => 'Sự kiện & Khóa tu',
-            self::NEWS => 'Tin tức & Bài viết',
-            self::DHARMA => 'Pháp âm & Kinh sách',
-            self::CHARITY => 'Hoạt động từ thiện',
-            self::WEEKLY => 'Bản tin hàng tuần',
-        };
+        return (string) trans('admin.templeNotificationCampaign.subscriptionTypes.'.$this->value, [], $locale);
     }
 
     /**

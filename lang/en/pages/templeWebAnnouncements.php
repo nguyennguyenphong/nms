@@ -9,9 +9,6 @@ return [
     'searchPlaceholder' => 'Enter title, slug, or summary to search',
     'emptyTitle' => 'No announcements found',
     'emptyDescription' => 'Create a new announcement to notify users across the website and mobile app.',
-    'filterStatus' => 'Filter by status',
-    'filterAudience' => 'Filter by audience',
-    'filterType' => 'Filter by type',
 
     'basicSectionTitle' => 'Announcement Details',
     'basicSectionDescription' => 'Configure title, announcement type, summary, and full message content.',
@@ -57,11 +54,8 @@ return [
 
     'dispatchedAt' => 'Dispatched At',
     'recipientsCount' => 'Delivered / Read',
-    'viewCount' => 'Views',
     'createdBy' => 'Created By',
     'updatedBy' => 'Updated By',
-    'createdAt' => 'Created At',
-    'updatedAt' => 'Updated At',
     'dispatchNowButton' => 'Dispatch Now',
     'dispatchedSuccess' => 'Announcement dispatch has been queued for background processing.',
     'yes' => 'Yes',

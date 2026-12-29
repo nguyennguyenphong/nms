@@ -43,7 +43,6 @@ return [
     'emptyDescription' => 'No frequently asked questions found.',
     'searchLabel' => 'Search by question, answer, category, asker, or slug',
     'searchPlaceholder' => 'Enter question, answer, asker, or slug to search',
-    'moduleLabel' => 'FAQ',
     'deletePageTitle' => 'Delete - FAQ',
     'categories' => [
         'general' => 'General & Temple Info',

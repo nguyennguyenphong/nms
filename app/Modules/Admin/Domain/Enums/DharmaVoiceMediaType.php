@@ -12,18 +12,7 @@ enum DharmaVoiceMediaType: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.dharmaVoice.mediaTypes.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::VIDEO => 'Video (YouTube)',
-            self::AUDIO => 'Audio (MP3)',
-            self::TEXT => 'Văn bản (Giáo lý)',
-        };
+        return (string) trans('admin.dharmaVoice.mediaTypes.'.$this->value, [], $locale);
     }
 
     /**

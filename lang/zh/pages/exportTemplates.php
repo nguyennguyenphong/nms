@@ -54,7 +54,6 @@ return [
     'slugFormat' => '标识符仅允许包含小写字母 (a-z)、数字 (0-9) 和连字符 (-)。',
     'unsafeHtmlDirective' => '模板内容禁止包含可执行 PHP 指令（@php、@inject、<?php、<?=）。',
     'invalidModelType' => '所选模型类无效或不存在于 App\\Models 中。',
-    'invalidVariablesJson' => '变量列表必须为有效的 JSON 数组。',
     'invalidJson' => 'JSON 格式无效。',
     'preview' => '预览',
     'previewTitle' => '模板实时预览',

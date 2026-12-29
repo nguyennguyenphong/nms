@@ -15,7 +15,6 @@ return [
     'passwordRuleLowercase' => 'Lowercase letter (a-z)',
     'passwordRuleNumber' => 'Number (0-9)',
     'passwordRuleSymbol' => 'Special character (!@#$...)',
-    'twoFactorTitle' => 'Two-Factor Authentication (2FA)',
     'twoFactorDescription' => 'Require an email OTP verification code on every admin sign-in.',
     'twoFactorEnabled' => 'Enabled',
     'twoFactorDisabled' => 'Disabled',
@@ -33,9 +32,7 @@ return [
     'cancel' => 'Cancel',
     'sessionRevoked' => 'Session revoked successfully.',
     'allSessionsRevoked' => 'All devices have been logged out successfully.',
-    'noOtherSessionsToRevoke' => 'No other active sessions to log out.',
     'cannotRevokeCurrentSession' => 'Cannot revoke your current active session.',
     'lastActivity' => 'Last activity',
-    'ipAddress' => 'IP address',
     'lastLogin' => 'Last sign-in',
 ];

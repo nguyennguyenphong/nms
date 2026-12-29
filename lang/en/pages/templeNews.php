@@ -1,20 +1,16 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'newsTitle' => 'News Title',
     'newsCategory' => 'News Category',
     'slug' => 'Slug',
     'summary' => 'Summary',
-    'videoUrl' => 'Video URL',
     'author' => 'Author',
     'priorityLevel' => 'Priority',
     'status' => 'Status',
     'publishedAt' => 'Published At',
     'viewCount' => 'Views',
-    'shareCount' => 'Shares',
-    'commentCount' => 'Comments',
-    'likeCount' => 'Likes',
     'isPublic' => 'Public',
     'isFeatured' => 'Featured',
     'isBreaking' => 'Breaking',

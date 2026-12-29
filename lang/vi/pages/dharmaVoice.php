@@ -27,17 +27,9 @@ return [
     'activeCount' => 'Đã phát hành',
     'hiddenCount' => 'Chưa phát hành',
     'deletedCount' => 'Đã xóa',
-    'allCategories' => 'Tất cả danh mục',
-    'allTypes' => 'Tất cả định dạng',
-    'allStatuses' => 'Tất cả trạng thái',
     'mediaTypes' => [
         'video' => 'Video (YouTube)',
         'audio' => 'Audio (MP3)',
         'text' => 'Văn bản (Giáo lý)',
-    ],
-    'statuses' => [
-        'draft' => 'Bản nháp',
-        'published' => 'Đã phát hành',
-        'archived' => 'Lưu trữ',
     ],
 ];

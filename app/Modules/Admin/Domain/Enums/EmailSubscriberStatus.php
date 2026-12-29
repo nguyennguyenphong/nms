@@ -13,19 +13,7 @@ enum EmailSubscriberStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.emailSubscriber.statuses.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::ACTIVE => 'Đang hoạt động',
-            self::VERIFIED => 'Đã xác thực',
-            self::UNSUBSCRIBED => 'Đã hủy đăng ký',
-            self::PENDING => 'Chờ xác nhận',
-        };
+        return (string) trans('admin.emailSubscriber.statuses.'.$this->value, [], $locale);
     }
 
     /**

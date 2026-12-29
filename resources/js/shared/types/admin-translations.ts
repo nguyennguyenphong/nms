@@ -30,13 +30,9 @@ export interface AdminTranslations {
     };
     cards: {
         totalNews: string;
-        publishedNews: string;
-        draftNews: string;
         totalNewsViews: string;
         averagePerNews: string;
         totalComments: string;
-        pendingComments: string;
-        sharedNews: string;
         totalNewsCategories: string;
         categoriesManaged: string;
         totalBuddhists: string;
@@ -281,7 +277,6 @@ export interface AdminTranslations {
         labels: {
             email: string;
             password: string;
-            search: string;
             rememberMe: string;
             forgotPassword: string;
             otp: string;
@@ -306,7 +301,6 @@ export interface AdminTranslations {
             duration: string;
             templeScriptureCategoryName: string;
             parentCategory: string;
-            icon: string;
             donationFundName: string;
             goalAmount: string;
             raisedAmount: string;
@@ -361,18 +355,11 @@ export interface AdminTranslations {
             metaDescription: string;
             metaKeywords: string;
             canonicalUrl: string;
-            readOnly: string;
-            disabled: string;
-            richTextEditor: string;
-            words: string;
-            characters: string;
             videoUrl: string;
             newsStatus: string;
             priorityLevel: string;
             publishedAt: string;
             sortOrder: string;
-            thumbnailNews: string;
-            bannerNews: string;
             templeGalleryCategoryName: string;
             parentGalleryCategory: string;
             coverImage: string;
@@ -402,13 +389,11 @@ export interface AdminTranslations {
             duration: string;
             templeScriptureCategoryName: string;
             parentCategory: string;
-            icon: string;
             donationFundName: string;
             raisedAmount: string;
             displayOrder: string;
             slug: string;
             description: string;
-            active: string;
             goalAmount: string;
             eventStatus: string;
             maxParticipants: string;
@@ -446,8 +431,6 @@ export interface AdminTranslations {
         };
         helptexts: {
             active: string;
-            goalAmount: string;
-            endDate: string;
             slug: string;
             thumbnailEvent: string;
             bannerEvent: string;
@@ -641,58 +624,6 @@ export interface AdminTranslations {
             enterFullscreen: string;
             edit: string;
             delete: string;
-            undo: string;
-            redo: string;
-            clearFormatting: string;
-            showInvisibleCharacters: string;
-            lineHeight: string;
-            bold: string;
-            italic: string;
-            underline: string;
-            strike: string;
-            superscript: string;
-            subscript: string;
-            highlight: string;
-            color: string;
-            backgroundColor: string;
-            alignLeft: string;
-            alignCenter: string;
-            alignRight: string;
-            alignJustified: string;
-            bulletList: string;
-            orderedList: string;
-            taskList: string;
-            blockquote: string;
-            codeBlock: string;
-            details: string;
-            horizontalRule: string;
-            link: string;
-            image: string;
-            imageAlt: string;
-            imageCaption: string;
-            imageAlignLeft: string;
-            imageAlignCenter: string;
-            imageAlignRight: string;
-            imageAlignFull: string;
-            imageDelete: string;
-            audio: string;
-            videoEmbedding: string;
-            pdf: string;
-            attachment: string;
-            table: string;
-            columnInsertRight: string;
-            columnInsertLeft: string;
-            columnRemove: string;
-            rowInsertBelow: string;
-            rowInsertAbove: string;
-            rowRemove: string;
-            mergeOrSplit: string;
-            toggleHeaderRow: string;
-            deleteTable: string;
-            math: string;
-            mention: string;
-            specialCharacter: string;
-            emoji: string;
         };
         modal: {
             titleLogout: string;
@@ -714,8 +645,6 @@ export interface AdminTranslations {
         faqsShowDescription: string;
         commentsTitle: string;
         commentsDescription: string;
-        commentsCreateTitle: string;
-        commentsCreateDescription: string;
         commentsShowDescription: string;
         accountSecurityTitle: string;
         accountSecurityDescription: string;
@@ -781,7 +710,6 @@ export interface AdminTranslations {
         donationFundDescription: string;
         donationFundCreateTitle: string;
         donationFundCreateDescription: string;
-        donationFundDetailDescription: string;
         donationFundDeleteTitle: string;
         donationFundDeleteDescription: string;
         donationTitle: string;
@@ -930,7 +858,6 @@ export interface AdminTranslations {
         templeMenusDetailTitle: string;
         templeMenusDetailDescription: string;
         templeMenusDeleteTitle: string;
-        templeMenusDeleteDescription: string;
         roleMenuPermissionsTitle: string;
         roleMenuPermissionsDescription: string;
         roleMenuPermissionsCreateTitle: string;
@@ -938,7 +865,6 @@ export interface AdminTranslations {
         roleMenuPermissionsDetailTitle: string;
         roleMenuPermissionsDetailDescription: string;
         roleMenuPermissionsDeleteTitle: string;
-        roleMenuPermissionsDeleteDescription: string;
         pagesDescription: string;
         pagesCreateTitle: string;
         pagesCreateDescription: string;
@@ -953,7 +879,6 @@ export interface AdminTranslations {
         templeTagsDetailTitle: string;
         templeTagsDetailDescription: string;
         templeTagsDeleteTitle: string;
-        templeTagsDeleteDescription: string;
         templeAchievementsTitle: string;
         templeAchievementsDescription: string;
         templeAchievementsCreateTitle: string;
@@ -961,7 +886,6 @@ export interface AdminTranslations {
         templeAchievementsDetailTitle: string;
         templeAchievementsDetailDescription: string;
         templeAchievementsDeleteTitle: string;
-        templeAchievementsDeleteDescription: string;
         exportTemplatesTitle: string;
         exportTemplatesDescription: string;
         exportTemplatesCreateTitle: string;
@@ -969,7 +893,6 @@ export interface AdminTranslations {
         exportTemplatesDetailTitle: string;
         exportTemplatesDetailDescription: string;
         exportTemplatesDeleteTitle: string;
-        exportTemplatesDeleteDescription: string;
         templeRefugeRegistrationsTitle: string;
         templeRefugeRegistrationsDescription: string;
         templeRefugeRegistrationsCreateTitle: string;
@@ -977,7 +900,6 @@ export interface AdminTranslations {
         templeRefugeRegistrationsDetailTitle: string;
         templeRefugeRegistrationsDetailDescription: string;
         templeRefugeRegistrationsDeleteTitle: string;
-        templeRefugeRegistrationsDeleteDescription: string;
         templeRefugePeriodsTitle: string;
         templeRefugePeriodsDescription: string;
         templeRefugePeriodsCreateTitle: string;
@@ -985,7 +907,6 @@ export interface AdminTranslations {
         templeRefugePeriodsDetailTitle: string;
         templeRefugePeriodsDetailDescription: string;
         templeRefugePeriodsDeleteTitle: string;
-        templeRefugePeriodsDeleteDescription: string;
         userSessionsTitle: string;
         userSessionsDescription: string;
         userSessionsDetailTitle: string;
@@ -997,7 +918,6 @@ export interface AdminTranslations {
         templeWebAnnouncementsDetailTitle: string;
         templeWebAnnouncementsDetailDescription: string;
         templeWebAnnouncementsDeleteTitle: string;
-        templeWebAnnouncementsDeleteDescription: string;
         volunteerTeamsTitle: string;
         volunteerTeamsDescription: string;
         volunteerTeamsCreateTitle: string;
@@ -1005,7 +925,6 @@ export interface AdminTranslations {
         volunteerTeamsDetailTitle: string;
         volunteerTeamsDetailDescription: string;
         volunteerTeamsDeleteTitle: string;
-        volunteerTeamsDeleteDescription: string;
         volunteerTeamMembersTitle: string;
         volunteerTeamMembersDescription: string;
         volunteerTeamMembersCreateTitle: string;
@@ -1013,7 +932,6 @@ export interface AdminTranslations {
         volunteerTeamMembersDetailTitle: string;
         volunteerTeamMembersDetailDescription: string;
         volunteerTeamMembersDeleteTitle: string;
-        volunteerTeamMembersDeleteDescription: string;
         volunteerAssignmentsTitle: string;
         volunteerAssignmentsDescription: string;
         volunteerAssignmentsCreateTitle: string;
@@ -1021,7 +939,6 @@ export interface AdminTranslations {
         volunteerAssignmentsDetailTitle: string;
         volunteerAssignmentsDetailDescription: string;
         volunteerAssignmentsDeleteTitle: string;
-        volunteerAssignmentsDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             pages: string;
@@ -1057,7 +974,6 @@ export interface AdminTranslations {
             faqs: string;
             createFaq: string;
             comments: string;
-            createComment: string;
             accountSecurity: string;
             accountSettings: string;
             createTempleHero: string;
@@ -1177,7 +1093,6 @@ export interface AdminTranslations {
         otpIncorrect: string;
         otpInvalid: string;
         verifyOtpBeforeResetPassword: string;
-        rateLimited: string;
         duplicateFile: string;
         maxFilesReached: string;
         maxTotalSizeExceeded: string;
@@ -1185,8 +1100,6 @@ export interface AdminTranslations {
         lengthTooShort: string;
         lengthTooLong: string;
         characters: string;
-        richTextEditorNotReadyTitle: string;
-        richTextEditorNotReady: string;
         required: string;
         string: string;
         array: string;
@@ -1266,9 +1179,6 @@ export interface AdminTranslations {
         last1Year: string;
         perMonth: string;
         perDay: string;
-        upcomingScheduleTitle: string;
-        upcomingScheduleDescription: string;
-        upcomingScheduleEmpty: string;
         top10NewsTitle: string;
         top10NewsDescription: string;
         top10NewsEmpty: string;
@@ -1320,25 +1230,18 @@ export interface AdminTranslations {
         retreatName: string;
         retreatCategory: string;
         slug: string;
-        description: string;
-        content: string;
         startTime: string;
         endTime: string;
         maxParticipants: string;
-        currentParticipants: string;
         feeAmount: string;
         free: string;
         unlimited: string;
         status: string;
-        thumbnail: string;
-        banner: string;
-        avatar: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
         updatedBy: string;
         actions: string;
-        noRecordsFound: string;
         emptyTitle: string;
         emptyDescription: string;
         search: string;
@@ -1350,25 +1253,6 @@ export interface AdminTranslations {
         ongoingCount: string;
         hiddenCount: string;
         deletedCount: string;
-        title: string;
-        pageDescription: string;
-        createTitle: string;
-        createDescription: string;
-        deleteTitle: string;
-        deleteDescription: string;
-        infoSection: string;
-        infoSectionDescription: string;
-        scheduleSection: string;
-        scheduleSectionDescription: string;
-        mediaSection: string;
-        mediaSectionDescription: string;
-        retreatNamePlaceholder: string;
-        retreatCategoryPlaceholder: string;
-        slugPlaceholder: string;
-        descriptionPlaceholder: string;
-        maxParticipantsPlaceholder: string;
-        feeAmountPlaceholder: string;
-        statusPlaceholder: string;
     };
     retreatCategory: {
         index: string;
@@ -1376,8 +1260,6 @@ export interface AdminTranslations {
         slug: string;
         displayOrder: string;
         active: string;
-        statusActive: string;
-        statusHidden: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1393,19 +1275,8 @@ export interface AdminTranslations {
         activeCount: string;
         hiddenCount: string;
         deletedCount: string;
-        title: string;
-        description: string;
-        createTitle: string;
-        createDescription: string;
-        formTitle: string;
-        formDescription: string;
-        deleteTitle: string;
-        deleteDescription: string;
         deleteEmpty: string;
         deleteRetreats: string;
-        namePlaceholder: string;
-        slugPlaceholder: string;
-        displayOrderPlaceholder: string;
     };
     templeEvent: {
         index: string;
@@ -1505,8 +1376,6 @@ export interface AdminTranslations {
         slug: string;
         displayOrder: string;
         active: string;
-        statusActive: string;
-        statusHidden: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1531,8 +1400,6 @@ export interface AdminTranslations {
         slug: string;
         displayOrder: string;
         active: string;
-        statusActive: string;
-        statusHidden: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1557,8 +1424,6 @@ export interface AdminTranslations {
         slug: string;
         displayOrder: string;
         active: string;
-        statusActive: string;
-        statusHidden: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1587,8 +1452,6 @@ export interface AdminTranslations {
         depthLevel: string;
         levelBadge: string;
         active: string;
-        statusActive: string;
-        statusHidden: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1616,14 +1479,12 @@ export interface AdminTranslations {
         slugPlaceholder: string;
         category: string;
         categoryPlaceholder: string;
-        allCategories: string;
         template: string;
         templatePlaceholder: string;
         channel: string;
         description: string;
         targetType: string;
         targetTypePlaceholder: string;
-        segmentFilter: string;
         subscriptionType: string;
         subscriptionTypePlaceholder: string;
         frequency: string;
@@ -1639,14 +1500,12 @@ export interface AdminTranslations {
         recurrencePatternHelper: string;
         status: string;
         statusPlaceholder: string;
-        allStatuses: string;
         recipientCount: string;
         sentCount: string;
         deliveredCount: string;
         failedCount: string;
         openedCount: string;
         clickedCount: string;
-        sentAt: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1720,7 +1579,6 @@ export interface AdminTranslations {
         slugPlaceholder: string;
         channel: string;
         channelPlaceholder: string;
-        allChannels: string;
         description: string;
         descriptionPlaceholder: string;
         subject: string;
@@ -1739,7 +1597,6 @@ export interface AdminTranslations {
         active: string;
         statusActive: string;
         statusInactive: string;
-        allStatuses: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1776,7 +1633,6 @@ export interface AdminTranslations {
         status: string;
         errorMessage: string;
         provider: string;
-        providerMessageId: string;
         sentAt: string;
         deliveredAt: string;
         openedAt: string;
@@ -1820,8 +1676,6 @@ export interface AdminTranslations {
         category: string;
         categoryPlaceholder: string;
         slug: string;
-        slugPlaceholder: string;
-        slugHint: string;
         author: string;
         authorPlaceholder: string;
         translator: string;
@@ -1867,7 +1721,6 @@ export interface AdminTranslations {
         pdfFileHint: string;
         viewCurrentPdf: string;
         pdfPageCount: string;
-        pdfPageCountPlaceholder: string;
         epubFile: string;
         epubFileHint: string;
         viewCurrentEpub: string;
@@ -1907,18 +1760,10 @@ export interface AdminTranslations {
         activeCount: string;
         hiddenCount: string;
         deletedCount: string;
-        allCategories: string;
-        allTypes: string;
-        allStatuses: string;
         mediaTypes: {
             video: string;
             audio: string;
             text: string;
-        };
-        statuses: {
-            draft: string;
-            published: string;
-            archived: string;
         };
     };
     templeScriptureCategory: {
@@ -1928,8 +1773,6 @@ export interface AdminTranslations {
         slug: string;
         displayOrder: string;
         active: string;
-        statusActive: string;
-        statusHidden: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1957,33 +1800,15 @@ export interface AdminTranslations {
         maxDepthSubtreeExceeded: string;
     };
     donationFund: {
-        pageTitle: string;
-        pageDescription: string;
-        breadcrumb: string;
-        createTitle: string;
-        createDescription: string;
-        createBreadcrumb: string;
-        detailDescription: string;
-        deleteTitle: string;
-        deleteDescription: string;
         deleteDonationsTitle: string;
         deleteDonationsEmpty: string;
         index: string;
         fundName: string;
-        fundNamePlaceholder: string;
         slug: string;
-        description: string;
-        descriptionPlaceholder: string;
         goalAmount: string;
-        goalAmountPlaceholder: string;
-        goalAmountHint: string;
         raisedAmount: string;
-        raisedAmountPlaceholder: string;
         startDate: string;
-        startDatePlaceholder: string;
         endDate: string;
-        endDatePlaceholder: string;
-        endDateHint: string;
         displayOrder: string;
         status: string;
         statusActive: string;
@@ -2005,14 +1830,6 @@ export interface AdminTranslations {
         activeCount: string;
         hiddenCount: string;
         deletedCount: string;
-        formInfoTitle: string;
-        formInfoDescription: string;
-        formScheduleTitle: string;
-        formScheduleDescription: string;
-        formSettingsTitle: string;
-        formSettingsDescription: string;
-        isActive: string;
-        isActiveHint: string;
     };
     donation: {
         index: string;
@@ -2032,7 +1849,6 @@ export interface AdminTranslations {
         amountPlaceholder: string;
         estimatedValue: string;
         estimatedValuePlaceholder: string;
-        estimatedValueHint: string;
         inKindItem: string;
         inKindItemPlaceholder: string;
         inKindBadge: string;
@@ -2059,21 +1875,12 @@ export interface AdminTranslations {
         actions: string;
         exportPdf: string;
         exportPdfPreviewTitle: string;
-        exportPdfPreviewDescription: string;
         confirmExportPdf: string;
-        receiptNumber: string;
-        editTemplate: string;
         anonymousLabel: string;
         noRecordsFound: string;
         emptyDescription: string;
         search: string;
         placeholderSearch: string;
-        filterFund: string;
-        filterStatus: string;
-        filterPaymentMethod: string;
-        allFunds: string;
-        allStatuses: string;
-        allPaymentMethods: string;
         perPage: string;
         countLabel: string;
         totalDonations: string;
@@ -2110,14 +1917,11 @@ export interface AdminTranslations {
         title: string;
         titlePlaceholder: string;
         slug: string;
-        slugPlaceholder: string;
         type: string;
         typePlaceholder: string;
         fund: string;
         fundPlaceholder: string;
         description: string;
-        descriptionPlaceholder: string;
-        content: string;
         address: string;
         addressPlaceholder: string;
         startDate: string;
@@ -2130,9 +1934,7 @@ export interface AdminTranslations {
         tags: string;
         tagsPlaceholder: string;
         tagsHelpText: string;
-        thumbnail: string;
         thumbnailHelpText: string;
-        banner: string;
         bannerHelpText: string;
         createdAt: string;
         createdBy: string;
@@ -2159,7 +1961,6 @@ export interface AdminTranslations {
         sectionConfigurationDescription: string;
         sectionSeoTitle: string;
         sectionSeoDescription: string;
-        deleteConfirmLabel: string;
         statuses: {
             planned: string;
             ongoing: string;
@@ -2200,15 +2001,11 @@ export interface AdminTranslations {
         newsCategory: string;
         slug: string;
         summary: string;
-        videoUrl: string;
         author: string;
         priorityLevel: string;
         status: string;
         publishedAt: string;
         viewCount: string;
-        shareCount: string;
-        commentCount: string;
-        likeCount: string;
         isPublic: string;
         isFeatured: string;
         isBreaking: string;
@@ -2293,8 +2090,6 @@ export interface AdminTranslations {
         depthLevel: string;
         levelBadge: string;
         active: string;
-        statusActive: string;
-        statusHidden: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -2388,10 +2183,6 @@ export interface AdminTranslations {
         displayOrderPlaceholder: string;
         isActive: string;
         isActiveDescription: string;
-        statuses: {
-            active: string;
-            inactive: string;
-        };
     };
     buddhist: {
         userId: string;
@@ -2450,13 +2241,9 @@ export interface AdminTranslations {
         };
         stats: {
             total: string;
-            totalDescription: string;
             active: string;
-            activeDescription: string;
             hidden: string;
-            hiddenDescription: string;
             deleted: string;
-            deletedDescription: string;
         };
         table: {
             index: string;
@@ -2611,7 +2398,6 @@ export interface AdminTranslations {
         table: {
             index: string;
             dharmaName: string;
-            fullName: string;
             gender: string;
             rankTitle: string;
             roleAtTemple: string;
@@ -2682,13 +2468,10 @@ export interface AdminTranslations {
             former: string;
             published: string;
             hidden: string;
-            active: string;
-            inactive: string;
         };
         table: {
             index: string;
             dharmaName: string;
-            fullName: string;
             tenure: string;
             isCurrent: string;
             isPublished: string;
@@ -2909,8 +2692,6 @@ export interface AdminTranslations {
         };
         validation: {
             uniqueAssignment: string;
-            inactiveUser: string;
-            inactiveRole: string;
         };
         messages: {
             cannotRevokeLastSuperadmin: string;
@@ -3001,18 +2782,15 @@ export interface AdminTranslations {
             actor: string;
             role: string;
             module: string;
-            subsystem: string;
             action: string;
             severity: string;
             status: string;
             tableName: string;
-            modelType: string;
             modelName: string;
             recordId: string;
             targetSummary: string;
             description: string;
             ipAddress: string;
-            ipCountry: string;
             clientType: string;
             method: string;
             url: string;
@@ -3021,8 +2799,6 @@ export interface AdminTranslations {
             requestId: string;
             traceId: string;
             spanId: string;
-            sessionId: string;
-            deviceId: string;
             userAgent: string;
             isSecurityEvent: string;
             changedFields: string;
@@ -3033,7 +2809,6 @@ export interface AdminTranslations {
             metadata: string;
             errorMessage: string;
             stackTrace: string;
-            reason: string;
             yes: string;
             no: string;
             systemActor: string;
@@ -3087,7 +2862,6 @@ export interface AdminTranslations {
             targetAccount: string;
             role: string;
             module: string;
-            subsystem: string;
             eventType: string;
             action: string;
             severity: string;
@@ -3097,7 +2871,6 @@ export interface AdminTranslations {
             targetSummary: string;
             description: string;
             ipAddress: string;
-            ipCountry: string;
             location: string;
             clientType: string;
             method: string;
@@ -3106,9 +2879,6 @@ export interface AdminTranslations {
             durationMs: string;
             requestId: string;
             traceId: string;
-            spanId: string;
-            sessionId: string;
-            deviceId: string;
             userAgent: string;
             changedFields: string;
             oldData: string;
@@ -3118,7 +2888,6 @@ export interface AdminTranslations {
             metadata: string;
             errorMessage: string;
             stackTrace: string;
-            reason: string;
             systemActor: string;
         };
         table: {
@@ -3187,14 +2956,7 @@ export interface AdminTranslations {
         addOption: string;
         removeOption: string;
         stats: {
-            total: string;
-            encrypted: string;
             plain: string;
-            groups: string;
-        };
-        filters: {
-            allGroups: string;
-            allTypes: string;
         };
         validation: {
             keyFormat: string;
@@ -3257,10 +3019,6 @@ export interface AdminTranslations {
             system: string;
             custom: string;
         };
-        filters: {
-            allStatuses: string;
-            allTypes: string;
-        };
         validation: {
             slugFormat: string;
         };
@@ -3284,7 +3042,6 @@ export interface AdminTranslations {
         };
     };
     templeMenus: {
-        index: string;
         title: string;
         titleVi: string;
         titleEn: string;
@@ -3303,11 +3060,6 @@ export interface AdminTranslations {
         status: string;
         active: string;
         inactive: string;
-        createdAt: string;
-        updatedAt: string;
-        actions: string;
-        viewDetail: string;
-        delete: string;
         totalMenus: string;
         activeCount: string;
         inactiveCount: string;
@@ -3342,9 +3094,6 @@ export interface AdminTranslations {
         usageCount: string;
         createdBy: string;
         updatedBy: string;
-        createdAt: string;
-        updatedAt: string;
-        actions: string;
         totalTags: string;
         inUseCount: string;
         unusedCount: string;
@@ -3367,7 +3116,6 @@ export interface AdminTranslations {
         slugPlaceholder: string;
         slugHelpText: string;
         image: string;
-        imagePlaceholder: string;
         imageHelpText: string;
         icon: string;
         iconPlaceholder: string;
@@ -3453,7 +3201,6 @@ export interface AdminTranslations {
         slugFormat: string;
         unsafeHtmlDirective: string;
         invalidModelType: string;
-        invalidVariablesJson: string;
         invalidJson: string;
         preview: string;
         previewTitle: string;
@@ -3535,24 +3282,12 @@ export interface AdminTranslations {
         periodNotConfigured: string;
         periodOpenAction: string;
         periodCloseAction: string;
-        periodConfigureAction: string;
-        periodModalTitle: string;
-        periodTitle: string;
-        periodTitlePlaceholder: string;
-        periodMaxParticipants: string;
-        periodMaxParticipantsPlaceholder: string;
         periodLocation: string;
-        periodLocationPlaceholder: string;
-        periodDescription: string;
-        periodDescriptionPlaceholder: string;
-        periodIsOpen: string;
-        periodIsOpenHelpText: string;
         periodSaved: string;
         periodOpened: string;
         periodClosed: string;
         periodEndAfterStart: string;
         periodFull: string;
-        publicUrlLabel: string;
         openPublicPage: string;
         publicTitle: string;
         publicSubtitle: string;
@@ -3583,7 +3318,6 @@ export interface AdminTranslations {
         slugHelpText: string;
         ceremonyDate: string;
         ceremonyDatePlaceholder: string;
-        ceremonyDateHelpText: string;
         registrationStartAt: string;
         registrationStartAtPlaceholder: string;
         registrationEndAt: string;
@@ -3591,8 +3325,6 @@ export interface AdminTranslations {
         maxParticipants: string;
         maxParticipantsPlaceholder: string;
         registeredCount: string;
-        remainingSlots: string;
-        unlimited: string;
         refugeMaster: string;
         refugeMasterPlaceholder: string;
         location: string;
@@ -3684,9 +3416,6 @@ export interface AdminTranslations {
         searchPlaceholder: string;
         emptyTitle: string;
         emptyDescription: string;
-        filterStatus: string;
-        filterAudience: string;
-        filterType: string;
         basicSectionTitle: string;
         basicSectionDescription: string;
         targetingSectionTitle: string;
@@ -3729,11 +3458,8 @@ export interface AdminTranslations {
         payloadHelpText: string;
         dispatchedAt: string;
         recipientsCount: string;
-        viewCount: string;
         createdBy: string;
         updatedBy: string;
-        createdAt: string;
-        updatedAt: string;
         dispatchNowButton: string;
         dispatchedSuccess: string;
         yes: string;
@@ -3812,13 +3538,6 @@ export interface AdminTranslations {
         statusActive: string;
         statusInactive: string;
         isActive: string;
-        updatedAt: string;
-        actions: string;
-        viewDetail: string;
-        deleteRecord: string;
-        sectionGeneral: string;
-        sectionStyle: string;
-        sectionItems: string;
         backgroundImage: string;
         backgroundImagePlaceholder: string;
         backgroundColor: string;
@@ -3854,9 +3573,6 @@ export interface AdminTranslations {
         emptyDescription: string;
         searchLabel: string;
         searchPlaceholder: string;
-        perPage: string;
-        countLabel: string;
-        moduleLabel: string;
         deletePageTitle: string;
         heroModes: {
             image_text: string;
@@ -3922,7 +3638,6 @@ export interface AdminTranslations {
         emptyDescription: string;
         searchLabel: string;
         searchPlaceholder: string;
-        moduleLabel: string;
         deletePageTitle: string;
         categories: {
             general: string;
@@ -3976,10 +3691,8 @@ export interface AdminTranslations {
         replySent: string;
         repliesTitle: string;
         noReplies: string;
-        parentCommentNotice: string;
         searchLabel: string;
         searchPlaceholder: string;
-        moduleLabel: string;
         deletePageTitle: string;
         targetTypes: {
             temple_news: string;
@@ -4006,7 +3719,6 @@ export interface AdminTranslations {
         passwordRuleLowercase: string;
         passwordRuleNumber: string;
         passwordRuleSymbol: string;
-        twoFactorTitle: string;
         twoFactorDescription: string;
         twoFactorEnabled: string;
         twoFactorDisabled: string;
@@ -4024,10 +3736,8 @@ export interface AdminTranslations {
         cancel: string;
         sessionRevoked: string;
         allSessionsRevoked: string;
-        noOtherSessionsToRevoke: string;
         cannotRevokeCurrentSession: string;
         lastActivity: string;
-        ipAddress: string;
         lastLogin: string;
     };
     accountSettings: {
@@ -4089,7 +3799,6 @@ export interface AdminTranslations {
         registrationOpen: string;
         registrationClosed: string;
         remainingSlots: string;
-        unlimitedSlots: string;
         publicTitle: string;
         publicSubtitle: string;
         publicClosedTitle: string;

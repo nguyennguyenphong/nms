@@ -13,14 +13,7 @@ enum EventStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeEvent.eventStatuses.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return $this->defaultLabel();
+        return (string) trans('admin.templeEvent.eventStatuses.'.$this->value, [], $locale);
     }
 
     public function badge(): string
@@ -34,17 +27,6 @@ enum EventStatus: string
         };
     }
 
-    private function defaultLabel(): string
-    {
-        return match ($this) {
-            self::DRAFT => 'Bản nháp',
-            self::PENDING => 'Chờ duyệt',
-            self::SCHEDULED => 'Đã lên lịch',
-            self::PUBLISHED => 'Đã xuất bản',
-            self::REJECTED => 'Bị từ chối',
-            self::ARCHIVED => 'Đã lưu trữ',
-        };
-    }
 
     /**
      * @return array{

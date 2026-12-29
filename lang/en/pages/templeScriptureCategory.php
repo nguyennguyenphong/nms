@@ -1,14 +1,12 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'scriptureCategoryName' => 'Scripture Category Name',
     'parentCategory' => 'Parent Category',
     'slug' => 'Slug',
     'displayOrder' => 'Display Order',
     'active' => 'Active',
-    'statusActive' => 'Active',
-    'statusHidden' => 'Hidden',
     'createdAt' => 'Created At',
     'createdBy' => 'Created By',
     'updatedAt' => 'Updated At',

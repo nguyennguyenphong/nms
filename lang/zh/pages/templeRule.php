@@ -21,8 +21,4 @@ return [
     'displayOrderPlaceholder' => '请输入显示顺序（0 - 9998）',
     'isActive' => '启用状态',
     'isActiveDescription' => '在系统中公开显示寺院规约',
-    'statuses' => [
-        'active' => '启用中',
-        'inactive' => '已隐藏',
-    ],
 ];

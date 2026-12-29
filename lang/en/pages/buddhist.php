@@ -61,13 +61,9 @@ return [
 
     'stats' => [
         'total' => 'Total Buddhists',
-        'totalDescription' => 'All Buddhist profiles managed in the system',
         'active' => 'Active Members',
-        'activeDescription' => 'Buddhists actively participating at the temple',
         'hidden' => 'Hidden',
-        'hiddenDescription' => 'Buddhist profiles currently hidden or inactive',
         'deleted' => 'Deleted',
-        'deletedDescription' => 'Buddhist profiles moved to trash',
     ],
 
     'table' => [

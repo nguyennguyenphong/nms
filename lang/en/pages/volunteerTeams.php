@@ -45,7 +45,6 @@ return [
     'registrationOpen' => 'Open',
     'registrationClosed' => 'Closed',
     'remainingSlots' => 'Remaining Slots',
-    'unlimitedSlots' => 'Unlimited',
 
     'publicTitle' => 'Volunteer Registration',
     'publicSubtitle' => 'Select an open volunteer team and submit your information to join temple service.',

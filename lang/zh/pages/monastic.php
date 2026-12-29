@@ -59,7 +59,6 @@ return [
     'table' => [
         'index' => '序号',
         'dharmaName' => '法名',
-        'fullName' => '俗名',
         'gender' => '僧/尼',
         'rankTitle' => '僧阶',
         'roleAtTemple' => '职务',

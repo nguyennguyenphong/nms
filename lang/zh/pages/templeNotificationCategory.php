@@ -10,8 +10,6 @@ return [
     'depthLevel' => '层级',
     'levelBadge' => '第 :level 级',
     'active' => '启用状态',
-    'statusActive' => '显示',
-    'statusHidden' => '隐藏',
     'createdAt' => '创建时间',
     'createdBy' => '创建人',
     'updatedAt' => '更新时间',

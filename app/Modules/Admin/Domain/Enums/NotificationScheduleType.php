@@ -12,18 +12,7 @@ enum NotificationScheduleType: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeNotificationCampaign.scheduleTypes.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::IMMEDIATE => 'Gửi ngay',
-            self::SCHEDULED => 'Đặt lịch',
-            self::RECURRING => 'Định kỳ hàng tháng',
-        };
+        return (string) trans('admin.templeNotificationCampaign.scheduleTypes.'.$this->value, [], $locale);
     }
 
     /**

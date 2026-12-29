@@ -59,7 +59,6 @@ return [
     'table' => [
         'index' => 'STT',
         'dharmaName' => 'Pháp danh',
-        'fullName' => 'Thế danh',
         'gender' => 'Tăng / Ni',
         'rankTitle' => 'Giáo phẩm',
         'roleAtTemple' => 'Chức vụ',

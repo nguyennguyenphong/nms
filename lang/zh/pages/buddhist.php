@@ -61,13 +61,9 @@ return [
 
     'stats' => [
         'total' => '居士档案总数',
-        'totalDescription' => '系统中管理的所有居士档案',
         'active' => '活跃居士',
-        'activeDescription' => '当前在寺院积极参与共修的居士',
         'hidden' => '已隐藏',
-        'hiddenDescription' => '当前暂停或隐藏的居士档案',
         'deleted' => '已删除',
-        'deletedDescription' => '已移至回收站的居士档案',
     ],
 
     'table' => [

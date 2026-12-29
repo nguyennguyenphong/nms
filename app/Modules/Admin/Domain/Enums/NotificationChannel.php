@@ -15,21 +15,7 @@ enum NotificationChannel: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeNotificationCampaign.channels.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::WEBSITE => 'Website',
-            self::EMAIL => 'Email',
-            self::SMS => 'SMS',
-            self::PUSH => 'Push Notification',
-            self::IN_APP => 'Trong ứng dụng',
-            self::ALL => 'Tất cả kênh',
-        };
+        return (string) trans('admin.templeNotificationCampaign.channels.'.$this->value, [], $locale);
     }
 
     /**

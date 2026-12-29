@@ -53,13 +53,10 @@ return [
         'former' => '历任',
         'published' => '公开',
         'hidden' => '隐藏',
-        'active' => '启用',
-        'inactive' => '停用',
     ],
     'table' => [
         'index' => '序号',
         'dharmaName' => '法名',
-        'fullName' => '俗名',
         'tenure' => '任期',
         'isCurrent' => '职务状态',
         'isPublished' => '显示状态',

@@ -57,9 +57,8 @@ return [
         'deceased' => 'Deceased',
     ],
     'table' => [
-        'index' => 'Index',
+        'index' => 'No.',
         'dharmaName' => 'Dharma Name',
-        'fullName' => 'Secular Name',
         'gender' => 'Monk / Nun',
         'rankTitle' => 'Rank / Title',
         'roleAtTemple' => 'Role',

@@ -15,7 +15,6 @@ return [
     'passwordRuleLowercase' => 'Chữ in thường (a-z)',
     'passwordRuleNumber' => 'Chữ số (0-9)',
     'passwordRuleSymbol' => 'Ký tự đặc biệt (!@#$...)',
-    'twoFactorTitle' => 'Xác thực hai bước (2FA)',
     'twoFactorDescription' => 'Yêu cầu mã OTP qua email mỗi khi đăng nhập vào trang quản trị.',
     'twoFactorEnabled' => 'Đang bật',
     'twoFactorDisabled' => 'Đang tắt',
@@ -33,9 +32,7 @@ return [
     'cancel' => 'Hủy',
     'sessionRevoked' => 'Đã thu hồi phiên đăng nhập thành công.',
     'allSessionsRevoked' => 'Đã đăng xuất tất cả các thiết bị thành công.',
-    'noOtherSessionsToRevoke' => 'Không có phiên đăng nhập nào khác để đăng xuất.',
     'cannotRevokeCurrentSession' => 'Không thể thu hồi phiên đăng nhập hiện tại.',
     'lastActivity' => 'Hoạt động gần nhất',
-    'ipAddress' => 'Địa chỉ IP',
     'lastLogin' => 'Đăng nhập gần nhất',
 ];

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'eventName' => 'Event Name',
     'eventCategory' => 'Event Category',
     'tags' => 'Tags',

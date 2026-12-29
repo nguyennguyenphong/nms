@@ -47,15 +47,7 @@ return [
     'removeOption' => 'Xóa tùy chọn',
 
     'stats' => [
-        'total' => 'Tổng cấu hình',
-        'encrypted' => 'Đã mã hóa',
         'plain' => 'Công khai (Không mã hóa)',
-        'groups' => 'Số nhóm cấu hình',
-    ],
-
-    'filters' => [
-        'allGroups' => 'Tất cả nhóm',
-        'allTypes' => 'Tất cả kiểu dữ liệu',
     ],
 
     'validation' => [

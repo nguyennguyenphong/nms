@@ -8,7 +8,6 @@ return [
     'slugPlaceholder' => 'Leave blank to auto-generate from name',
     'slugHelpText' => 'Lowercase letters, numbers, and hyphens (-) only. Auto-generated when left blank.',
     'image' => 'Achievement Image',
-    'imagePlaceholder' => 'Select or drag and drop an image to upload',
     'imageHelpText' => 'Upload up to 1 image (JPEG, PNG, WEBP, GIF; max 5MB).',
     'icon' => 'Icon',
     'iconPlaceholder' => 'Select display icon',

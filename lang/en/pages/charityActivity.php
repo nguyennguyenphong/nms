@@ -5,14 +5,11 @@ return [
     'title' => 'Activity Title',
     'titlePlaceholder' => 'Enter charity activity title',
     'slug' => 'Slug',
-    'slugPlaceholder' => 'Leave blank to auto-generate slug',
     'type' => 'Activity Topic',
     'typePlaceholder' => 'Select activity topic',
     'fund' => 'Donation Fund',
     'fundPlaceholder' => 'Select donation fund',
     'description' => 'Description',
-    'descriptionPlaceholder' => 'Enter brief summary',
-    'content' => 'Detailed Content',
     'address' => 'Location',
     'addressPlaceholder' => 'Enter activity location',
     'startDate' => 'Start Date',
@@ -25,9 +22,7 @@ return [
     'tags' => 'Tags',
     'tagsPlaceholder' => 'Select or type a new tag and press Enter',
     'tagsHelpText' => 'Choose from existing tags or type a new tag name to automatically create and attach it.',
-    'thumbnail' => 'Thumbnail',
     'thumbnailHelpText' => 'JPEG, PNG, WebP, GIF formats. Max 5MB.',
-    'banner' => 'Banner',
     'bannerHelpText' => 'JPEG, PNG, WebP, GIF formats. Max 5MB.',
     'createdAt' => 'Created At',
     'createdBy' => 'Created By',
@@ -58,7 +53,6 @@ return [
     'sectionSeoTitle' => 'SEO Configuration',
     'sectionSeoDescription' => 'Optimize meta title, description, keywords and canonical URL for search engines.',
 
-    'deleteConfirmLabel' => 'Confirm delete charity activity',
 
     'statuses' => [
         'planned' => 'Planned',

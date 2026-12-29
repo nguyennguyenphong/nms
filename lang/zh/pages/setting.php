@@ -47,15 +47,7 @@ return [
     'removeOption' => '删除选项',
 
     'stats' => [
-        'total' => '配置总数',
-        'encrypted' => '已加密',
         'plain' => '普通配置',
-        'groups' => '配置分组数',
-    ],
-
-    'filters' => [
-        'allGroups' => '全部分组',
-        'allTypes' => '全部类型',
     ],
 
     'validation' => [

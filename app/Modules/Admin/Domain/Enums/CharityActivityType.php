@@ -32,46 +32,9 @@ enum CharityActivityType: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.charityActivity.types.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return $this->defaultLabel();
+        return (string) trans('admin.charityActivity.types.'.$this->value, [], $locale);
     }
 
-    private function defaultLabel(): string
-    {
-        return match ($this) {
-            self::DIFFICULT_CIRCUMSTANCES => 'Hoàn cảnh khó khăn',
-            self::DISASTER_RELIEF => 'Cứu trợ thiên tai',
-            self::SOCIAL_WELFARE => 'An sinh xã hội',
-            self::EDUCATION => 'Giáo dục',
-            self::HEALTHCARE => 'Y tế & Sức khỏe',
-            self::ELDERLY_SUPPORT => 'Hỗ trợ người cao tuổi',
-            self::CHILDREN_SUPPORT => 'Hỗ trợ trẻ em',
-            self::DISABILITY_SUPPORT => 'Hỗ trợ người khuyết tật',
-            self::HOMELESS_SUPPORT => 'Hỗ trợ người vô gia cư',
-            self::SPECIAL_CIRCUMSTANCES => 'Hoàn cảnh đặc biệt',
-            self::CHARITY_GIFTS => 'Trao quà từ thiện',
-            self::SCHOLARSHIPS => 'Học bổng khuyến học',
-            self::CHARITY_MEALS => 'Cơm từ thiện / Bếp ăn 0đ',
-            self::BLOOD_DONATION => 'Hiến máu nhân đạo',
-            self::HOUSING_SUPPORT => 'Xây dựng nhà tình thương',
-            self::COMMUNITY_CONSTRUCTION => 'Xây dựng công trình dân sinh',
-            self::ENVIRONMENT => 'Bảo vệ môi trường',
-            self::TREE_PLANTING => 'Trồng cây gây rừng',
-            self::REMOTE_AREA_SUPPORT => 'Hỗ trợ vùng sâu vùng xa',
-            self::ETHNIC_COMMUNITY_SUPPORT => 'Hỗ trợ đồng bào dân tộc',
-            self::EMERGENCY_RELIEF => 'Cứu trợ khẩn cấp',
-            self::COMMUNITY_SERVICE => 'Phụng sự cộng đồng',
-            self::VOLUNTEER => 'Tình nguyện viên',
-            self::HUMANITARIAN => 'Nhân đạo',
-            self::OTHER => 'Khác',
-        };
-    }
 
     /**
      * @return array{value: string, label: string}

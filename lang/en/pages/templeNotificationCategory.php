@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'templeNotificationCategoryName' => 'Notification Category Name',
     'parentCategory' => 'Parent Category',
     'rootCategory' => '— (Root)',
@@ -10,8 +10,6 @@ return [
     'depthLevel' => 'Depth',
     'levelBadge' => 'Level :level',
     'active' => 'Active',
-    'statusActive' => 'Active',
-    'statusHidden' => 'Hidden',
     'createdAt' => 'Created At',
     'createdBy' => 'Created By',
     'updatedAt' => 'Updated At',

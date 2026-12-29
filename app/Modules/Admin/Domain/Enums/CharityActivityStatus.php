@@ -11,14 +11,7 @@ enum CharityActivityStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.charityActivity.statuses.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return $this->defaultLabel();
+        return (string) trans('admin.charityActivity.statuses.'.$this->value, [], $locale);
     }
 
     public function badge(): string
@@ -31,15 +24,6 @@ enum CharityActivityStatus: string
         };
     }
 
-    private function defaultLabel(): string
-    {
-        return match ($this) {
-            self::PLANNED => 'Dự kiến',
-            self::ONGOING => 'Đang diễn ra',
-            self::COMPLETED => 'Đã hoàn thành',
-            self::CANCELLED => 'Đã hủy',
-        };
-    }
 
     /**
      * @return array{value: string, label: string}

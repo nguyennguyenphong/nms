@@ -22,8 +22,6 @@ return [
 
     'validation' => [
         'uniqueAssignment' => '该用户已分配此角色。',
-        'inactiveUser' => '所选用户账号已停用。',
-        'inactiveRole' => '所选角色已停用。',
     ],
 
     'messages' => [

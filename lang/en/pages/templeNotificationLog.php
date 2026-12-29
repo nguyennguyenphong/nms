@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'campaign' => 'Notification Campaign',
     'recipientEmail' => 'Recipient Email',
     'recipientPhone' => 'Recipient Phone',
@@ -11,7 +11,6 @@ return [
     'status' => 'Status',
     'errorMessage' => 'Error Message',
     'provider' => 'Provider',
-    'providerMessageId' => 'Provider Message ID',
     'sentAt' => 'Sent At',
     'deliveredAt' => 'Delivered At',
     'openedAt' => 'Opened At',

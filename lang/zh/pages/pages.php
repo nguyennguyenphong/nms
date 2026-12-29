@@ -30,11 +30,6 @@ return [
         'custom' => '自定义页面',
     ],
 
-    'filters' => [
-        'allStatuses' => '全部状态',
-        'allTypes' => '全部分类',
-    ],
-
     'validation' => [
         'slugFormat' => '路径标识仅支持小写字母、数字和连字符 (-)。',
     ],

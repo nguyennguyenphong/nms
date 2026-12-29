@@ -7,8 +7,6 @@ return [
     'slug' => 'Đường dẫn tĩnh (Slug)',
     'displayOrder' => 'Thứ tự hiển thị',
     'active' => 'Trạng thái kích hoạt',
-    'statusActive' => 'Hiển thị',
-    'statusHidden' => 'Ẩn',
     'createdAt' => 'Ngày tạo',
     'createdBy' => 'Người tạo',
     'updatedAt' => 'Ngày cập nhật',

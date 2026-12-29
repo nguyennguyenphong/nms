@@ -12,18 +12,7 @@ enum NewsPriority: int
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.templeNews.priorities.'.$this->value;
-        $translated = __($key, [], $locale);
-
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
-        }
-
-        return match ($this) {
-            self::LOW => 'Thấp',
-            self::NORMAL => 'Bình thường',
-            self::HIGH => 'Nổi bật / Khẩn',
-        };
+        return (string) trans('admin.templeNews.priorities.'.$this->value, [], $locale);
     }
 
     public function badge(): string

@@ -2,13 +2,9 @@
 
 return [
     'totalNews' => '新闻总数',
-    'publishedNews' => '已发布新闻',
-    'draftNews' => '草稿新闻',
     'totalNewsViews' => '新闻总浏览量',
     'averagePerNews' => '每篇平均浏览量',
     'totalComments' => '评论总数',
-    'pendingComments' => '待审核评论',
-    'sharedNews' => '已分享新闻',
     'totalNewsCategories' => '新闻分类总数',
     'categoriesManaged' => '已管理的分类',
     'totalBuddhists' => '信众居士总数',

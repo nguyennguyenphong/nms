@@ -54,7 +54,6 @@ return [
     'slugFormat' => 'Mã định danh chỉ được chứa chữ thường (a-z), chữ số (0-9) và dấu gạch ngang (-).',
     'unsafeHtmlDirective' => 'Nội dung mẫu không được chứa mã thực thi PHP (@php, @inject, <?php, <?=).',
     'invalidModelType' => 'Model liên kết không hợp lệ hoặc không tồn tại trong App\\Models.',
-    'invalidVariablesJson' => 'Danh sách biến phải là chuỗi JSON mảng hợp lệ.',
     'invalidJson' => 'Chuỗi JSON không hợp lệ.',
     'preview' => 'Xem trước',
     'previewTitle' => 'Xem trước giao diện mẫu',

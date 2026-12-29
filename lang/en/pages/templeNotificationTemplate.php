@@ -1,14 +1,13 @@
 <?php
 
 return [
-    'index' => 'Index',
+    'index' => 'No.',
     'name' => 'Template Name',
     'namePlaceholder' => 'Enter notification template name',
     'slug' => 'Slug',
     'slugPlaceholder' => 'auto-generated-from-name',
     'channel' => 'Delivery Channel',
     'channelPlaceholder' => 'Select delivery channel',
-    'allChannels' => 'All channels',
     'description' => 'Description',
     'descriptionPlaceholder' => 'Enter template purpose description',
     'subject' => 'Email Subject',
@@ -27,7 +26,6 @@ return [
     'active' => 'Active Status',
     'statusActive' => 'Active',
     'statusInactive' => 'Inactive',
-    'allStatuses' => 'All statuses',
     'createdAt' => 'Created At',
     'createdBy' => 'Created By',
     'updatedAt' => 'Updated At',
