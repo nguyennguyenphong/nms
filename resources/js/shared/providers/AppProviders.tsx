@@ -8,8 +8,10 @@ import {
 import { Notifications } from '@mantine/notifications';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import GlobalErrorListener from '@/shared/errors/GlobalErrorListener';
 import AppDateLocaleProvider from '@/shared/providers/AppDateLocaleProvider';
 import InertiaLoadingProvider from '@/shared/providers/InertiaLoadingProvider';
+import { clearUserScopedStorage } from '@/shared/storage/safeStorage';
 import AppErrorBoundary from '@/shared/ui/feedback/AppErrorBoundary';
 
 export interface PublicSystemSettings {
@@ -109,12 +111,26 @@ export default function AppProviders({
             return;
         }
 
+        let previousUserId: string | number | null | undefined;
         const removeListener = router.on('success', (event) => {
             const componentName = event.detail.page.component;
             setIsAdminPage(
                 typeof componentName === 'string' &&
                     componentName.startsWith('admin/'),
             );
+
+            const adminProps = event.detail.page.props.admin as
+                | { user?: { id?: number | string } | null }
+                | undefined;
+            const currentUserId = adminProps?.user?.id ?? null;
+            if (
+                previousUserId !== undefined &&
+                previousUserId !== null &&
+                previousUserId !== currentUserId
+            ) {
+                clearUserScopedStorage(String(previousUserId));
+            }
+            previousUserId = currentUserId;
 
             const nextSettings = event.detail.page.props.systemSettings as
                 | PublicSystemSettings
@@ -224,6 +240,7 @@ export default function AppProviders({
             <AppDateLocaleProvider locale={locale}>
                 <InertiaLoadingProvider>
                     <Notifications position="top-right" />
+                    <GlobalErrorListener />
                     <AppErrorBoundary>{children}</AppErrorBoundary>
                 </InertiaLoadingProvider>
             </AppDateLocaleProvider>

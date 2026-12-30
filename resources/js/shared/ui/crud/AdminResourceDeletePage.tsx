@@ -1,33 +1,47 @@
 import { useForm } from '@inertiajs/react';
-import AppStack from '@/shared/ui/layout/AppStack';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import AppActions from '@/shared/ui/actions/AppActions';
 import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import { Icon } from '@/shared/ui/icons/Icon';
+import AppStack from '@/shared/ui/layout/AppStack';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
 
-interface AdminResourceDeletePageProps {
+export interface AdminResourceDeletePageProps {
+    headTitle?: string;
     pageTitle: string;
+    pageDescription?: string;
     moduleLabel: string;
     itemLabel: string;
     itemDescription?: string | null;
+    alertTitle?: string;
+    alertMessage?: ReactNode;
+    confirmTitle?: string;
+    confirmMessage?: string;
+    details?: ReactNode;
     urls: {
         index: string;
-        show: string;
+        show?: string | null;
         delete: string;
     };
 }
 
 export default function AdminResourceDeletePage({
+    headTitle,
     pageTitle,
+    pageDescription,
     moduleLabel,
     itemLabel,
     itemDescription,
+    alertTitle,
+    alertMessage,
+    confirmTitle,
+    confirmMessage,
+    details,
     urls,
 }: AdminResourceDeletePageProps) {
     const { t } = useTranslation();
@@ -35,34 +49,56 @@ export default function AdminResourceDeletePage({
     const form = useForm({});
 
     function handleDelete() {
+        if (form.processing) {
+            return;
+        }
         form.delete(urls.delete);
     }
 
+    const resolvedAlertMessage =
+        alertMessage ??
+        t('overlay.modal.deleteMessage', {
+            name: itemLabel,
+        });
+
+    const resolvedConfirmMessage =
+        confirmMessage ??
+        t('overlay.modal.deleteMessage', {
+            name: itemLabel,
+        });
+
     return (
-        <AdminLayout title={pageTitle}>
+        <AdminLayout title={headTitle ?? pageTitle}>
             <AppStack>
                 <PageHeader
                     title={pageTitle}
-                    description={itemLabel}
+                    description={pageDescription ?? itemLabel}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
                         { label: moduleLabel, href: urls.index },
-                        { label: itemLabel, href: urls.show },
+                        ...(urls.show
+                            ? [{ label: itemLabel, href: urls.show }]
+                            : [{ label: itemLabel }]),
                         { label: t('actions.delete') },
                     ]}
                 />
 
                 <SectionCard
-                    title={itemLabel}
-                    description={itemDescription || undefined}
+                    title={details ? undefined : itemLabel}
+                    description={
+                        details ? undefined : itemDescription || undefined
+                    }
                 >
-                    <FeedbackAlert
-                        color="red"
-                        icon={<Icon name="alertTriangle" size={18} />}
-                        title={pageTitle}
-                    >
-                        {itemLabel}
-                    </FeedbackAlert>
+                    <AppStack gap="sm">
+                        <FeedbackAlert
+                            color="red"
+                            icon={<Icon name="alertTriangle" size={18} />}
+                            title={alertTitle ?? pageTitle}
+                        >
+                            {resolvedAlertMessage}
+                        </FeedbackAlert>
+                        {details}
+                    </AppStack>
                 </SectionCard>
 
                 <AppActions
@@ -83,8 +119,8 @@ export default function AdminResourceDeletePage({
                 opened={confirmOpened}
                 onClose={() => setConfirmOpened(false)}
                 onConfirm={handleDelete}
-                title={pageTitle}
-                message={itemLabel}
+                title={confirmTitle ?? t('overlay.modal.deleteTitle')}
+                message={resolvedConfirmMessage}
                 confirmLabel={t('actions.delete')}
                 cancelLabel={t('actions.cancel')}
                 loading={form.processing}

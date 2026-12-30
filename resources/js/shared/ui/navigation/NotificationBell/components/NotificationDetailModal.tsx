@@ -3,6 +3,7 @@ import { Modal } from '@mantine/core';
 
 import { useTranslation } from '@/shared/i18n';
 import { AppBadge, AppButton, AppGroup, AppStack } from '@/shared/ui';
+import SafeHtml from '@/shared/ui/data-display/SafeHtml';
 import type { InboxNotificationItem } from '@/shared/ui/navigation/NotificationBell/types';
 import { isSafeActionUrl } from '@/shared/ui/navigation/NotificationBell/utils/xsrf';
 import AppText from '@/shared/ui/typography/AppText';
@@ -40,9 +41,9 @@ export default function NotificationDetailModal({
                     </AppGroup>
 
                     {item.content ? (
-                        <div
+                        <SafeHtml
                             className="prose prose-sm max-w-none dark:prose-invert"
-                            dangerouslySetInnerHTML={{ __html: item.content }}
+                            html={item.content}
                         />
                     ) : (
                         <AppText size="sm">{item.summary ?? ''}</AppText>

@@ -30,12 +30,12 @@ function LazySectionComponent({
     );
 
     if (!isClient) {
-        return <Skeleton height={height} radius={radius} />;
+        return <Skeleton height={height} radius={radius} animate />;
     }
 
     return (
         <AppErrorBoundary>
-            <Suspense fallback={<Skeleton height={height} radius={radius} />}>
+            <Suspense fallback={<Skeleton height={height} radius={radius} animate />}>
                 {children}
             </Suspense>
         </AppErrorBoundary>
