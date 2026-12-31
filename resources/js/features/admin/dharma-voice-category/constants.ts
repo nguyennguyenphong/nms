@@ -9,16 +9,21 @@ export const DEFAULT_SORT_DIR: DharmaVoiceCategorySortDirection = 'desc';
 export const DEFAULT_PER_PAGE = 10;
 export const PER_PAGE_OPTIONS = [10, 25, 50, 100] as const;
 
-export const SORT_ACCESSOR_TO_QUERY: Record<DharmaVoiceCategoryColumnAccessor, DharmaVoiceCategorySortBy> = {
+export const SORT_ACCESSOR_TO_QUERY: Record<string, string> = {
     dharma_category_name: 'dharmaCategoryName',
+    dharmaCategoryName: 'dharmaCategoryName',
     slug: 'slug',
     display_order: 'displayOrder',
+    displayOrder: 'displayOrder',
     is_active: 'isActive',
+    isActive: 'isActive',
     created_at: 'createdAt',
+    createdAt: 'createdAt',
     updated_at: 'updatedAt',
+    updatedAt: 'updatedAt',
 };
 
-export const QUERY_TO_SORT_ACCESSOR: Record<string, DharmaVoiceCategoryColumnAccessor> = {
+export const QUERY_TO_SORT_ACCESSOR: Record<string, string> = {
     dharmaCategoryName: 'dharma_category_name',
     dharma_category_name: 'dharma_category_name',
     slug: 'slug',
@@ -32,11 +37,16 @@ export const QUERY_TO_SORT_ACCESSOR: Record<string, DharmaVoiceCategoryColumnAcc
     updated_at: 'updated_at',
 };
 
-export function isColumnAccessor(value: string): value is DharmaVoiceCategoryColumnAccessor {
-    return Object.prototype.hasOwnProperty.call(SORT_ACCESSOR_TO_QUERY, value);
+export function isColumnAccessor(
+    value: string,
+): value is DharmaVoiceCategoryColumnAccessor {
+    return Object.hasOwn(SORT_ACCESSOR_TO_QUERY, value);
 }
 
-export function buildCategoryActionUrls(indexUrl: string, id: number): {
+export function buildCategoryActionUrls(
+    indexUrl: string,
+    id: number,
+): {
     detailUrl: string;
     deleteConfirmationUrl: string;
 } {

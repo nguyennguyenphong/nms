@@ -6,27 +6,11 @@ import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import AppText from '@/shared/ui/typography/AppText';
 
-interface UseUserColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function useUserColumns({
-    page,
-    perPage,
-}: UseUserColumnsOptions): DataTableColumn<UserItem>[] {
+export function useUserColumns(): DataTableColumn<UserItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('user.table.index'),
-                width: 68,
-                textAlign: 'center',
-                toggleable: false,
-                render: (_row, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'username',
                 title: t('user.table.username'),
@@ -82,6 +66,6 @@ export function useUserColumns({
                 },
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

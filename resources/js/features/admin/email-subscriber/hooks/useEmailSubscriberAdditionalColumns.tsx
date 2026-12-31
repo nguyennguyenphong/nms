@@ -1,13 +1,9 @@
-import { router } from '@inertiajs/react';
 import { Badge, Group } from '@mantine/core';
 import { useMemo } from 'react';
 
 import type { EmailSubscriberItem } from '@/features/admin/email-subscriber/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
 const STATUS_COLORS: Record<string, string> = {
     active: 'green',
@@ -48,17 +44,27 @@ export function useEmailSubscriberAdditionalColumns(): DataTableColumn<EmailSubs
                     }
 
                     const labelMap: Record<string, string> = {
-                        all: t('templeNotificationCampaign.subscriptionTypes.all'),
+                        all: t(
+                            'templeNotificationCampaign.subscriptionTypes.all',
+                        ),
                         notifications: t(
                             'templeNotificationCampaign.subscriptionTypes.notifications',
                         ),
-                        events: t('templeNotificationCampaign.subscriptionTypes.events'),
-                        news: t('templeNotificationCampaign.subscriptionTypes.news'),
-                        dharma: t('templeNotificationCampaign.subscriptionTypes.dharma'),
+                        events: t(
+                            'templeNotificationCampaign.subscriptionTypes.events',
+                        ),
+                        news: t(
+                            'templeNotificationCampaign.subscriptionTypes.news',
+                        ),
+                        dharma: t(
+                            'templeNotificationCampaign.subscriptionTypes.dharma',
+                        ),
                         charity: t(
                             'templeNotificationCampaign.subscriptionTypes.charity',
                         ),
-                        weekly: t('templeNotificationCampaign.subscriptionTypes.weekly'),
+                        weekly: t(
+                            'templeNotificationCampaign.subscriptionTypes.weekly',
+                        ),
                     };
 
                     return (
@@ -86,13 +92,19 @@ export function useEmailSubscriberAdditionalColumns(): DataTableColumn<EmailSubs
                 width: 140,
                 render: (row) => {
                     if (row.frequency === 'daily') {
-                        return t('templeNotificationCampaign.subscriptionFrequencies.daily');
+                        return t(
+                            'templeNotificationCampaign.subscriptionFrequencies.daily',
+                        );
                     }
                     if (row.frequency === 'weekly') {
-                        return t('templeNotificationCampaign.subscriptionFrequencies.weekly');
+                        return t(
+                            'templeNotificationCampaign.subscriptionFrequencies.weekly',
+                        );
                     }
                     if (row.frequency === 'monthly') {
-                        return t('templeNotificationCampaign.subscriptionFrequencies.monthly');
+                        return t(
+                            'templeNotificationCampaign.subscriptionFrequencies.monthly',
+                        );
                     }
                     return row.frequency || '—';
                 },
@@ -109,7 +121,9 @@ export function useEmailSubscriberAdditionalColumns(): DataTableColumn<EmailSubs
                         active: t('emailSubscriber.statuses.active'),
                         verified: t('emailSubscriber.statuses.verified'),
                         pending: t('emailSubscriber.statuses.pending'),
-                        unsubscribed: t('emailSubscriber.statuses.unsubscribed'),
+                        unsubscribed: t(
+                            'emailSubscriber.statuses.unsubscribed',
+                        ),
                     };
 
                     return (
@@ -193,37 +207,6 @@ export function useEmailSubscriberAdditionalColumns(): DataTableColumn<EmailSubs
                 defaultToggle: false,
                 width: 140,
                 render: (row) => row.updated_name || '—',
-            },
-            {
-                accessor: 'actions',
-                title: t('emailSubscriber.table.actions'),
-                width: 100,
-                textAlign: 'right',
-                toggleable: false,
-                render: (row) => (
-                    <Group gap="xs" justify="flex-end" wrap="nowrap">
-                        <AppTooltip label={t('actions.edit')} position="top" withArrow>
-                            <AppActionIcon
-                                variant="light"
-                                color="blue"
-                                onClick={() => router.visit(row.detail_url)}
-                                aria-label={t('actions.edit')}
-                            >
-                                <Icon name="eye" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                        <AppTooltip label={t('actions.delete')} position="top" withArrow>
-                            <AppActionIcon
-                                variant="light"
-                                color="red"
-                                onClick={() => router.visit(row.delete_confirmation_url)}
-                                aria-label={t('actions.delete')}
-                            >
-                                <Icon name="trash" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    </Group>
-                ),
             },
         ],
         [t],

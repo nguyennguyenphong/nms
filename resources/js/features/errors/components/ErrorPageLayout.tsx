@@ -10,7 +10,9 @@ import { type ReactNode, useState } from 'react';
 
 import BuddhistErrorArtwork from '@/features/errors/components/BuddhistErrorArtwork';
 import { useTranslation } from '@/shared/i18n';
+import { sanitizeUrl } from '@/shared/security/safeUrl';
 import AppButton from '@/shared/ui/actions/AppButton';
+import SkipToContent from '@/shared/ui/navigation/SkipToContent';
 
 export interface BaseErrorPageProps {
     status: 401 | 403 | 404 | 405 | 429 | 500;
@@ -47,11 +49,17 @@ export default function ErrorPageLayout({
     primaryAction,
 }: ErrorPageLayoutProps) {
     const { t } = useTranslation();
-    const [navigatingKey, setNavigatingKey] = useState<'back' | 'primary' | 'secondary' | null>(null);
+    const [navigatingKey, setNavigatingKey] = useState<
+        'back' | 'primary' | 'secondary' | null
+    >(null);
+
+    const safeHomeUrl = sanitizeUrl(homeUrl, '/');
+    const safeDashboardUrl = sanitizeUrl(dashboardUrl, '/');
+    const safeLoginUrl = sanitizeUrl(loginUrl, '/');
 
     const canUseDashboard = isAdmin || isAuthenticated;
-    const fallbackUrl = canUseDashboard ? dashboardUrl : homeUrl;
-    const primaryHref = status === 401 ? loginUrl : fallbackUrl;
+    const fallbackUrl = canUseDashboard ? safeDashboardUrl : safeHomeUrl;
+    const primaryHref = status === 401 ? safeLoginUrl : fallbackUrl;
     const primaryLabel =
         status === 401
             ? t('errors.actions.login')
@@ -78,20 +86,26 @@ export default function ErrorPageLayout({
     };
 
     const handleNavigate = (url: string, key: 'primary' | 'secondary') => {
+        const target = sanitizeUrl(url, '/');
         setNavigatingKey(key);
         if (status === 401 || !isAdmin) {
-            window.location.assign(url);
+            window.location.assign(target);
             return;
         }
 
-        router.visit(url);
+        router.visit(target);
     };
 
     return (
         <>
             <Head title={headTitle} />
+            <SkipToContent targetId="error-main-content" />
 
-            <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAF6EE] px-4 py-12 sm:px-8 dark:bg-[#14110E]">
+            <main
+                id="error-main-content"
+                tabIndex={-1}
+                className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAF6EE] px-4 py-12 focus:outline-none sm:px-8 dark:bg-[#14110E]"
+            >
                 <div
                     className="animate-halo-breathe pointer-events-none absolute top-1/2 left-1/2 h-[38rem] w-[38rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C69C53]/12 blur-3xl dark:bg-[#C69C53]/8"
                     aria-hidden="true"
@@ -117,11 +131,16 @@ export default function ErrorPageLayout({
                                     <BuddhistErrorArtwork status={status} />
 
                                     <span className="mt-1 inline-flex items-center rounded-full border border-[#C69C53]/45 bg-[#F6EBD8]/80 px-4 py-1 text-xs font-semibold tracking-widest whitespace-nowrap text-[#7C5229] uppercase dark:border-[#C69C53]/30 dark:bg-[#2A2218] dark:text-[#DFB978]">
-                                        {t('errors.labels.errorCode', { code: status })}
+                                        {t('errors.labels.errorCode', {
+                                            code: status,
+                                        })}
                                     </span>
                                 </div>
 
-                                <div className="flex w-48 items-center justify-center gap-3 text-[#C69C53]/70" aria-hidden="true">
+                                <div
+                                    className="flex w-48 items-center justify-center gap-3 text-[#C69C53]/70"
+                                    aria-hidden="true"
+                                >
                                     <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C69C53]/60" />
                                     <span className="text-xs">☸</span>
                                     <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C69C53]/60" />
@@ -147,9 +166,19 @@ export default function ErrorPageLayout({
                                         <Stack gap="xs" align="center">
                                             {meta}
                                             {requestId && (
-                                                <Group gap="xs" justify="center" wrap="nowrap">
-                                                    <Text size="xs" className="whitespace-nowrap text-[#7C6752] dark:text-[#B5A590]">
-                                                        {t('errors.labels.requestId')}:
+                                                <Group
+                                                    gap="xs"
+                                                    justify="center"
+                                                    wrap="nowrap"
+                                                >
+                                                    <Text
+                                                        size="xs"
+                                                        className="whitespace-nowrap text-[#7C6752] dark:text-[#B5A590]"
+                                                    >
+                                                        {t(
+                                                            'errors.labels.requestId',
+                                                        )}
+                                                        :
                                                     </Text>
                                                     <code className="rounded bg-[#EFE2CB] px-2 py-0.5 font-mono text-xs whitespace-nowrap text-[#5C3D1E] dark:bg-[#32291F] dark:text-[#E2BE78]">
                                                         {requestId}
@@ -160,10 +189,17 @@ export default function ErrorPageLayout({
                                     </div>
                                 )}
 
-                                <Group justify="center" gap="md" wrap="wrap" mt="xs">
+                                <Group
+                                    justify="center"
+                                    gap="md"
+                                    wrap="wrap"
+                                    mt="xs"
+                                >
                                     <AppButton
                                         variant="default"
-                                        leftSection={<IconArrowLeft size={17} />}
+                                        leftSection={
+                                            <IconArrowLeft size={17} />
+                                        }
                                         loading={navigatingKey === 'back'}
                                         onClick={handleGoBack}
                                         className="border-[#D8C39E] bg-[#FAF4E8] whitespace-nowrap text-[#5A3D22] hover:bg-[#F2E5CF] dark:border-[#4A3B2B] dark:bg-[#262019] dark:text-[#E8D8BE]"
@@ -175,8 +211,15 @@ export default function ErrorPageLayout({
                                         <AppButton
                                             color="yellow"
                                             leftSection={primaryIcon}
-                                            loading={navigatingKey === 'primary'}
-                                            onClick={() => handleNavigate(primaryHref, 'primary')}
+                                            loading={
+                                                navigatingKey === 'primary'
+                                            }
+                                            onClick={() =>
+                                                handleNavigate(
+                                                    primaryHref,
+                                                    'primary',
+                                                )
+                                            }
                                             className="bg-[#8B5E34] whitespace-nowrap text-white hover:bg-[#744C28] dark:bg-[#B0834F] dark:text-[#14110E] dark:hover:bg-[#C69C53]"
                                         >
                                             {primaryLabel}
@@ -187,8 +230,15 @@ export default function ErrorPageLayout({
                                         <AppButton
                                             variant="light"
                                             leftSection={<IconHome size={17} />}
-                                            loading={navigatingKey === 'secondary'}
-                                            onClick={() => handleNavigate(homeUrl, 'secondary')}
+                                            loading={
+                                                navigatingKey === 'secondary'
+                                            }
+                                            onClick={() =>
+                                                handleNavigate(
+                                                    safeHomeUrl,
+                                                    'secondary',
+                                                )
+                                            }
                                             className="whitespace-nowrap text-[#7C5229] hover:bg-[#F4E9D6] dark:text-[#DFB978]"
                                         >
                                             {t('errors.actions.goHome')}
@@ -204,7 +254,11 @@ export default function ErrorPageLayout({
     );
 }
 
-function CornerOrnament({ position }: { position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' }) {
+function CornerOrnament({
+    position,
+}: {
+    position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+}) {
     const positionClasses = {
         'top-left': 'top-2.5 left-2.5',
         'top-right': 'top-2.5 right-2.5 rotate-90',
@@ -219,8 +273,18 @@ function CornerOrnament({ position }: { position: 'top-left' | 'top-right' | 'bo
             fill="none"
             aria-hidden="true"
         >
-            <path d="M2 14 V2 H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M6 10 V6 H10" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+            <path
+                d="M2 14 V2 H14"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+            />
+            <path
+                d="M6 10 V6 H10"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeLinecap="round"
+            />
         </svg>
     );
 }

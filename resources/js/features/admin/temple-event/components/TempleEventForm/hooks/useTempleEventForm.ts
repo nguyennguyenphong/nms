@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react';
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
+import { useEffect, useRef, type SyntheticEvent } from 'react';
 
-import type { TempleEventFormData, TempleEventFormProps } from '@/features/admin/temple-event/components/TempleEventForm/types';
+import type {
+    TempleEventFormData,
+    TempleEventFormProps,
+} from '@/features/admin/temple-event/components/TempleEventForm/types';
 import { getTempleEventFormData } from '@/features/admin/temple-event/components/TempleEventForm/utils/getTempleEventFormData';
+import { templeEventSchema } from '@/features/admin/temple-event/schemas/templeEventSchema';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleEventFormOptions {
     item: TempleEventFormProps['item'];
@@ -16,9 +19,10 @@ export default function useTempleEventForm({
     defaultContact,
     actionUrl,
 }: UseTempleEventFormOptions) {
-    const form = useForm<TempleEventFormData>(
-        getTempleEventFormData(item, defaultContact),
-    );
+    const form = useValidatedInertiaForm<TempleEventFormData>({
+        initialValues: getTempleEventFormData(item, defaultContact),
+        schema: templeEventSchema,
+    });
 
     const { setData, setDefaults } = form;
     const itemRef = useRef(item);
@@ -42,14 +46,15 @@ export default function useTempleEventForm({
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (form.processing || !form.validate()) {
+            return;
+        }
 
         if (item) {
             form.transform((data) => ({
                 ...data,
                 _method: 'put',
             }));
-            form.post(actionUrl, { preserveScroll: true, forceFormData: true });
-            return;
         }
 
         form.post(actionUrl, { preserveScroll: true, forceFormData: true });

@@ -9,6 +9,7 @@ import {
     Stack,
     Text,
 } from '@mantine/core';
+import { useState } from 'react';
 
 import type {
     SettingFormChange,
@@ -49,7 +50,31 @@ export default function SettingInformationSection({
         (opt) => opt.value.trim() !== '',
     );
 
+    const [optionRowState, setOptionRowState] = useState<{
+        nextId: number;
+        keys: string[];
+    }>(() => ({
+        nextId: value.options.length,
+        keys: value.options.map((_, idx) => `setting-opt-${idx}`),
+    }));
+
+    if (optionRowState.keys.length < value.options.length) {
+        const diff = value.options.length - optionRowState.keys.length;
+        const addedKeys = Array.from(
+            { length: diff },
+            (_, offset) => `setting-opt-${optionRowState.nextId + offset}`,
+        );
+        setOptionRowState({
+            nextId: optionRowState.nextId + diff,
+            keys: [...optionRowState.keys, ...addedKeys],
+        });
+    }
+
     const handleAddOption = () => {
+        setOptionRowState((prev) => ({
+            nextId: prev.nextId + 1,
+            keys: [...prev.keys, `setting-opt-${prev.nextId}`],
+        }));
         onChange('options', [...value.options, { value: '', label: '' }]);
     };
 
@@ -67,6 +92,10 @@ export default function SettingInformationSection({
     const handleRemoveOption = (index: number) => {
         const removed = value.options[index];
         const nextOptions = value.options.filter((_, idx) => idx !== index);
+        setOptionRowState((prev) => ({
+            ...prev,
+            keys: prev.keys.filter((_, idx) => idx !== index),
+        }));
         onChange('options', nextOptions);
         if (removed && value.value === removed.value) {
             onChange('value', '');
@@ -292,7 +321,13 @@ export default function SettingInformationSection({
                                 ) : null}
 
                                 {value.options.map((option, index) => (
-                                    <Grid key={index} align="flex-end">
+                                    <Grid
+                                        key={
+                                            optionRowState.keys[index] ??
+                                            `setting-opt-fallback-${option.value}`
+                                        }
+                                        align="flex-end"
+                                    >
                                         <Grid.Col span={{ base: 12, sm: 5 }}>
                                             <TextField
                                                 required

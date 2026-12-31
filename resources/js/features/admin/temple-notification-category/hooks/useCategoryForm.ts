@@ -1,4 +1,5 @@
 import { useCategoryForm as useSharedCategoryForm } from '@/features/admin/shared/category/useCategoryForm';
+import { templeNotificationCategorySchema } from '@/features/admin/temple-notification-category/schemas/templeNotificationCategorySchema';
 import type {
     CategoryFormData,
     NotificationCategory,
@@ -13,5 +14,6 @@ export default function useCategoryForm(item?: NotificationCategory) {
         item,
         getCategoryFormData,
         serializeCategoryFormData,
+        templeNotificationCategorySchema,
     );
 }

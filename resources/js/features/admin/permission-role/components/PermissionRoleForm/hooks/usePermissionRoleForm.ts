@@ -1,9 +1,8 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
-
 import type { PermissionRoleFormData } from '@/features/admin/permission-role/components/PermissionRoleForm/types';
 import { getPermissionRoleFormData } from '@/features/admin/permission-role/components/PermissionRoleForm/utils/getPermissionRoleFormData';
+import { permissionRoleFormSchema } from '@/features/admin/permission-role/schemas/permissionRoleSchema';
 import type { PermissionRoleItem } from '@/features/admin/permission-role/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UsePermissionRoleFormOptions {
     item?: PermissionRoleItem | null;
@@ -15,16 +14,15 @@ export function usePermissionRoleForm({
     actionUrl,
 }: UsePermissionRoleFormOptions) {
     const isUpdate = Boolean(item);
-    const form = useForm<PermissionRoleFormData>(getPermissionRoleFormData(item));
+    const form = useValidatedInertiaForm<PermissionRoleFormData>({
+        initialValues: getPermissionRoleFormData(item),
+        schema: permissionRoleFormSchema,
+    });
 
-    const submit = (event: SyntheticEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (isUpdate) {
-            form.put(actionUrl, { preserveScroll: true });
-        } else {
-            form.post(actionUrl, { preserveScroll: true });
-        }
-    };
+    const submit = form.submitWithValidation({
+        actionUrl,
+        method: isUpdate ? 'put' : 'post',
+    });
 
     return { form, submit, isUpdate };
 }

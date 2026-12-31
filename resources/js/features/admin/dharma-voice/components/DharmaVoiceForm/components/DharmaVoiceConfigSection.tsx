@@ -1,8 +1,8 @@
 import { Grid } from '@mantine/core';
-import type { InertiaFormProps } from '@inertiajs/react';
 
 import type { DharmaVoiceFormData } from '@/features/admin/dharma-voice/components/DharmaVoiceForm/types';
 import type { SelectOption } from '@/features/admin/dharma-voice/types';
+import type { ValidatedInertiaFormReturn } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
 import NumberField from '@/shared/ui/forms/NumberField';
 import SelectField from '@/shared/ui/forms/SelectField';
@@ -10,7 +10,7 @@ import SwitchField from '@/shared/ui/forms/SwitchField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface DharmaVoiceConfigSectionProps {
-    form: InertiaFormProps<DharmaVoiceFormData>;
+    form: ValidatedInertiaFormReturn<DharmaVoiceFormData>;
     statuses: SelectOption[];
 }
 
@@ -37,12 +37,9 @@ export default function DharmaVoiceConfigSection({
                         data={statuses}
                         value={form.data.status}
                         error={form.errors.status}
-                        onChange={(value) => {
-                            form.setData('status', value ?? 'published');
-                            if (form.errors.status) {
-                                form.clearErrors('status');
-                            }
-                        }}
+                        onChange={(value) =>
+                            form.setField('status', value ?? 'published')
+                        }
                     />
                 </Grid.Col>
                 {showDuration && (
@@ -53,12 +50,12 @@ export default function DharmaVoiceConfigSection({
                             min={0}
                             value={form.data.duration}
                             error={form.errors.duration}
-                            onChange={(value) => {
-                                form.setData('duration', value === '' ? '' : String(value));
-                                if (form.errors.duration) {
-                                    form.clearErrors('duration');
-                                }
-                            }}
+                            onChange={(value) =>
+                                form.setField(
+                                    'duration',
+                                    value === '' ? '' : String(value),
+                                )
+                            }
                         />
                     </Grid.Col>
                 )}
@@ -66,9 +63,12 @@ export default function DharmaVoiceConfigSection({
                     <SwitchField
                         label={t('input.labels.isFeatured')}
                         checked={form.data.is_featured}
-                        onChange={(event) => {
-                            form.setData('is_featured', event.currentTarget.checked);
-                        }}
+                        onChange={(event) =>
+                            form.setField(
+                                'is_featured',
+                                event.currentTarget.checked,
+                            )
+                        }
                     />
                 </Grid.Col>
             </Grid>

@@ -1,9 +1,10 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
+import { useMemo } from 'react';
 
 import {
-    PER_PAGE_OPTIONS,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_DIR,
     QUERY_TO_SORT_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/donation-fund/constants';
 import {
     useFundAdditionalColumns,
@@ -16,19 +17,29 @@ import type {
     PaginatedData,
 } from '@/features/admin/donation-fund/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
+import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
+
+type FundTableRecord = DonationFund & {
+    urls: {
+        show: string | null;
+        deleteConfirmation: string | null;
+    };
+};
 
 interface FundTableProps {
     funds: PaginatedData<DonationFund>;
     filters: DonationFundFilters;
-    locale: string;
     search: string;
     fetching: boolean;
     hasActiveFilters: boolean;
     onSearchChange: (value: string) => void;
-    onSearch: () => void;
-    onClearFilters: () => void;
-    onSortChange: (sortBy: string, direction: DonationFundSortDirection) => void;
+    onSearchSubmit: () => void;
+    onResetFilters: () => void;
+    onSortChange: (
+        sortBy: string,
+        direction: DonationFundSortDirection,
+    ) => void;
     onPageChange: (page: number) => void;
     onRecordsPerPageChange: (recordsPerPage: number) => void;
 }
@@ -36,71 +47,62 @@ interface FundTableProps {
 export default function FundTable({
     funds,
     filters,
-    locale,
     search,
     fetching,
     hasActiveFilters,
     onSearchChange,
-    onSearch,
-    onClearFilters,
+    onSearchSubmit,
+    onResetFilters,
     onSortChange,
     onPageChange,
     onRecordsPerPageChange,
 }: FundTableProps) {
-    const columns = useFundColumns();
-    const additionalColumns = useFundAdditionalColumns(locale);
-    const { numberFormat } = useSystemFormat();
+    const columns = useFundColumns() as DataTableColumn<FundTableRecord>[];
+    const additionalColumns =
+        useFundAdditionalColumns() as DataTableColumn<FundTableRecord>[];
     const { t } = useTranslation();
 
-    const sortStatus: DataTableSortStatus<DonationFund> = {
-        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
-        direction: filters.sortDir,
-    };
+    const items = useMemo(
+        () => ({
+            ...funds,
+            data: funds.data.map((fund) => ({
+                ...fund,
+                urls: {
+                    show: fund.detail_url,
+                    deleteConfirmation: fund.delete_confirmation_url,
+                },
+            })),
+        }),
+        [funds],
+    );
 
     return (
-        <DataTable
-            columns={columns}
-            records={funds.data}
-            idAccessor="id"
+        <AdminResourceTable<FundTableRecord>
             storeColumnsKey="admin-donation-fund-columns-v1"
+            items={items}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_SORT_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            defaultSortBy={DEFAULT_SORT_BY}
+            defaultSortDir={DEFAULT_SORT_DIR}
             minWidth={720}
-            fetching={fetching}
             emptyTitle={t('donationFund.noRecordsFound')}
             emptyDescription={t('donationFund.emptyDescription')}
-            search={{
-                value: search,
-                label: t('donationFund.search'),
-                placeholder: t('donationFund.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            recordsPerPageLabel={t('donationFund.perPage')}
+            countLabel={t('donationFund.countLabel')}
+            searchLabel={t('donationFund.search')}
+            searchPlaceholder={t('donationFund.placeholderSearch')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const sortBy = status.sortKey ?? status.columnAccessor;
-                if (typeof sortBy === 'string') {
-                    onSortChange(sortBy, status.direction);
-                }
-            }}
-            pagination={{
-                page: funds.current_page,
-                onPageChange,
-                totalRecords: funds.total,
-                recordsPerPage: funds.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                recordsPerPageLabel: t('donationFund.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('donationFund.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearchSubmit}
+            onResetFilters={onResetFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

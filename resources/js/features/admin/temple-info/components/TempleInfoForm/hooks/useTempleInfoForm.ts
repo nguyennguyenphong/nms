@@ -1,4 +1,3 @@
-import { useForm } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
@@ -10,6 +9,8 @@ import {
     getTempleInfoFormData,
     serializeTempleInfoFormData,
 } from '@/features/admin/temple-info/components/TempleInfoForm/utils/getTempleInfoFormData';
+import { templeInfoSchema } from '@/features/admin/temple-info/schemas/templeInfoSchema';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleInfoFormOptions {
     item: TempleInfoFormProps['item'];
@@ -20,7 +21,10 @@ export default function useTempleInfoForm({
     item,
     actionUrl,
 }: UseTempleInfoFormOptions) {
-    const form = useForm<TempleInfoFormData>(getTempleInfoFormData(item));
+    const form = useValidatedInertiaForm<TempleInfoFormData>({
+        initialValues: getTempleInfoFormData(item),
+        schema: templeInfoSchema,
+    });
     const { setData, setDefaults, transform } = form;
     const itemRef = useRef(item);
 
@@ -51,6 +55,9 @@ export default function useTempleInfoForm({
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (form.processing || !form.validate()) {
+            return;
+        }
         form.post(actionUrl, { preserveScroll: true, forceFormData: true });
     }
 

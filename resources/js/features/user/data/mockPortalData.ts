@@ -1,9 +1,9 @@
-import type { TempleRefugePeriodItem } from '@/features/admin/temple-refuge-registrations/types';
-import type { VolunteerTeamItem } from '@/features/admin/volunteer-teams/types';
 import type {
     ClientAbbotItem,
     ClientAchievementItem,
     ClientAnnouncementItem,
+    ClientBuddhismPostItem,
+    ClientBuddhistGroupItem,
     ClientBuddhistProfile,
     ClientCharityActivityItem,
     ClientCommentItem,
@@ -14,14 +14,18 @@ import type {
     ClientGalleryItem,
     ClientHeroItem,
     ClientMonasticItem,
+    ClientMyRetreatRecord,
     ClientNewsItem,
+    ClientRefugePeriodItem,
     ClientRetreatItem,
     ClientScriptureItem,
+    ClientSelectOption,
     ClientTempleEventItem,
     ClientTempleInfo,
     ClientTempleRuleItem,
     ClientUserSessionRecord,
     ClientVolunteerAssignmentRecord,
+    ClientVolunteerTeamItem,
 } from '@/features/user/types';
 
 export const MOCK_TEMPLE_INFO: ClientTempleInfo = {
@@ -833,7 +837,7 @@ export const MOCK_FAQS: ClientFaqItem[] = [
     },
 ];
 
-export const MOCK_OPEN_REFUGE_PERIOD: TempleRefugePeriodItem = {
+export const MOCK_OPEN_REFUGE_PERIOD: ClientRefugePeriodItem = {
     id: 1,
     title: 'Lễ Quy y Tam Bảo Khóa Mùa Xuân 2026',
     slug: 'le-quy-y-tam-bao-khoa-mua-xuan-2026',
@@ -852,7 +856,7 @@ export const MOCK_OPEN_REFUGE_PERIOD: TempleRefugePeriodItem = {
     is_active: true,
 };
 
-export const MOCK_OPEN_VOLUNTEER_TEAMS: VolunteerTeamItem[] = [
+export const MOCK_OPEN_VOLUNTEER_TEAMS: ClientVolunteerTeamItem[] = [
     {
         id: 1,
         team_name: 'Ban Hộ tự & Tiếp đón Đạo tràng',
@@ -936,7 +940,7 @@ export const MOCK_BUDDHIST_PROFILE: ClientBuddhistProfile = {
     member_status: true,
 };
 
-export const MOCK_MY_RETREATS = [
+export const MOCK_MY_RETREATS: ClientMyRetreatRecord[] = [
     {
         id: 1,
         code: 'KT-2026-031',
@@ -1001,12 +1005,12 @@ export const MOCK_USER_SESSIONS: ClientUserSessionRecord[] = [
     },
 ];
 
-export const MOCK_GENDER_OPTIONS = [
+export const MOCK_GENDER_OPTIONS: ClientSelectOption[] = [
     { value: 'male', label: 'Nam' },
     { value: 'female', label: 'Nữ' },
 ];
 
-export const MOCK_BUDDHISM_POSTS = [
+export const MOCK_BUDDHISM_POSTS: ClientBuddhismPostItem[] = [
     {
         id: 1,
         category_name: 'Giáo lý Căn bản',
@@ -1039,7 +1043,7 @@ export const MOCK_BUDDHISM_POSTS = [
     },
 ];
 
-export const MOCK_BUDDHIST_GROUPS = [
+export const MOCK_BUDDHIST_GROUPS: ClientBuddhistGroupItem[] = [
     {
         id: 1,
         name: 'Đạo tràng Pháp Hoa Thanh Tịnh',

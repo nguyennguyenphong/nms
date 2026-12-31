@@ -44,19 +44,19 @@ export default function BuddhistForm({
                     genders={genders}
                     buddhistId={item?.id}
                     searchUsersUrl={searchUsersUrl}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <BuddhistRefugeSection
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <BuddhistContactSkillsSection
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

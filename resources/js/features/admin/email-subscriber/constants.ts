@@ -8,7 +8,7 @@ export const DEFAULT_SORT_BY: EmailSubscriberSortBy = 'updatedAt';
 export const DEFAULT_SORT_DIR: EmailSubscriberSortDirection = 'desc';
 export const PER_PAGE_OPTIONS = [10, 25, 50, 100] as const;
 
-export const SORT_ACCESSOR_TO_QUERY: Record<string, EmailSubscriberSortBy> = {
+export const SORT_ACCESSOR_TO_QUERY: Record<string, string> = {
     email: 'email',
     name: 'name',
     phone: 'phone',
@@ -30,17 +30,24 @@ export const SORT_ACCESSOR_TO_QUERY: Record<string, EmailSubscriberSortBy> = {
     updatedAt: 'updatedAt',
 };
 
-export const QUERY_TO_COLUMN_ACCESSOR: Record<EmailSubscriberSortBy, string> = {
+export const QUERY_TO_COLUMN_ACCESSOR: Record<string, string> = {
     email: 'email',
     name: 'name',
     phone: 'phone',
     subscriptionType: 'subscription_type',
+    subscription_type: 'subscription_type',
     frequency: 'frequency',
     status: 'status',
     subscribedAt: 'subscribed_at',
+    subscribed_at: 'subscribed_at',
     verifiedAt: 'verified_at',
+    verified_at: 'verified_at',
     lastSentAt: 'last_sent_at',
+    last_sent_at: 'last_sent_at',
     unsubscribedAt: 'unsubscribed_at',
+    unsubscribed_at: 'unsubscribed_at',
     createdAt: 'created_at',
+    created_at: 'created_at',
     updatedAt: 'updated_at',
+    updated_at: 'updated_at',
 };

@@ -1,5 +1,5 @@
 import { Badge, Grid, Stack } from '@mantine/core';
-import type { SyntheticEvent } from 'react';
+import { useMemo } from 'react';
 
 import { useCategoryForm } from '@/features/admin/temple-notification-category/hooks';
 import type { CategoryFormProps } from '@/features/admin/temple-notification-category/types';
@@ -22,28 +22,71 @@ export default function CategoryForm({
     const { t } = useTranslation();
     const form = useCategoryForm(item);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        if (item) {
-            form.put(actionUrl, { preserveScroll: true });
-            return;
-        }
-        form.post(actionUrl, { preserveScroll: true });
-    }
+    const parentOptions = useMemo(
+        () =>
+            parentCategories
+                .toSorted((a, b) => {
+                    const aRootId = a.parent_id ?? a.id;
+                    const bRootId = b.parent_id ?? b.id;
+                    if (aRootId !== bRootId) {
+                        return aRootId - bRootId;
+                    }
+                    return a.depth_level - b.depth_level || a.id - b.id;
+                })
+                .map((cat) => {
+                    const levelLabel = t(
+                        'templeNotificationCategory.levelBadge',
+                        { level: cat.depth_level },
+                    );
+                    const label =
+                        cat.depth_level > 1 && cat.parent_name
+                            ? `[${levelLabel}] ${cat.parent_name} › ${cat.notification_category_name}`
+                            : `[${levelLabel}] ${cat.notification_category_name}`;
+
+                    return {
+                        value: String(cat.id),
+                        label,
+                        description: cat.parent_name
+                            ? `${t('templeNotificationCategory.parentCategory')}: ${cat.parent_name}`
+                            : undefined,
+                        rightSection: (
+                            <Badge
+                                size="xs"
+                                variant="light"
+                                color={cat.depth_level === 1 ? 'blue' : 'teal'}
+                            >
+                                {levelLabel}
+                            </Badge>
+                        ),
+                    };
+                }),
+        [parentCategories, t],
+    );
+
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method: item ? 'put' : 'post',
+    });
 
     return (
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={handleSubmit} noValidate>
             <Stack gap="md">
                 <SectionCard
                     title={t('cards.templeNotificationCategoryFormTitle')}
-                    description={t('cards.templeNotificationCategoryFormDescription')}
+                    description={t(
+                        'cards.templeNotificationCategoryFormDescription',
+                    )}
                     padding="md"
                 >
                     <Grid>
                         <Grid.Col span={{ base: 12, md: 8 }}>
                             <TextField
-                                label={t('input.labels.templeNotificationCategoryName')}
-                                placeholder={t('input.placeholders.templeNotificationCategoryName')}
+                                label={t(
+                                    'input.labels.templeNotificationCategoryName',
+                                )}
+                                placeholder={t(
+                                    'input.placeholders.templeNotificationCategoryName',
+                                )}
                                 required
                                 autoFocus
                                 minLength={5}
@@ -51,13 +94,10 @@ export default function CategoryForm({
                                 value={form.data.notification_category_name}
                                 error={form.errors.notification_category_name}
                                 onChange={(event) => {
-                                    form.setData(
+                                    form.setField(
                                         'notification_category_name',
                                         event.currentTarget.value,
                                     );
-                                    if (form.errors.notification_category_name) {
-                                        form.clearErrors('notification_category_name');
-                                    }
                                 }}
                             />
                         </Grid.Col>
@@ -70,65 +110,26 @@ export default function CategoryForm({
                                 value={form.data.display_order}
                                 error={form.errors.display_order}
                                 onChange={(value) => {
-                                    form.setData(
+                                    form.setField(
                                         'display_order',
                                         value === '' ? '' : String(value),
                                     );
-                                    if (form.errors.display_order) {
-                                        form.clearErrors('display_order');
-                                    }
                                 }}
                             />
                         </Grid.Col>
                         <Grid.Col span={12}>
                             <AppCombobox
-                                label={t('input.labels.parentNotificationCategory')}
-                                placeholder={t('input.placeholders.parentNotificationCategory')}
-                                data={[...parentCategories]
-                                    .sort((a, b) => {
-                                        const aRootId = a.parent_id ?? a.id;
-                                        const bRootId = b.parent_id ?? b.id;
-                                        if (aRootId !== bRootId) {
-                                            return aRootId - bRootId;
-                                        }
-                                        return a.depth_level - b.depth_level || a.id - b.id;
-                                    })
-                                    .map((cat) => {
-                                        const levelLabel = t(
-                                            'templeNotificationCategory.levelBadge',
-                                            { level: cat.depth_level },
-                                        );
-                                        const label =
-                                            cat.depth_level > 1 && cat.parent_name
-                                                ? `[${levelLabel}] ${cat.parent_name} › ${cat.notification_category_name}`
-                                                : `[${levelLabel}] ${cat.notification_category_name}`;
-
-                                        return {
-                                            value: String(cat.id),
-                                            label,
-                                            description: cat.parent_name
-                                                ? `${t('templeNotificationCategory.parentCategory')}: ${cat.parent_name}`
-                                                : undefined,
-                                            rightSection: (
-                                                <Badge
-                                                    size="xs"
-                                                    variant="light"
-                                                    color={
-                                                        cat.depth_level === 1 ? 'blue' : 'teal'
-                                                    }
-                                                >
-                                                    {levelLabel}
-                                                </Badge>
-                                            ),
-                                        };
-                                    })}
+                                label={t(
+                                    'input.labels.parentNotificationCategory',
+                                )}
+                                placeholder={t(
+                                    'input.placeholders.parentNotificationCategory',
+                                )}
+                                data={parentOptions}
                                 value={form.data.parent_id || null}
                                 error={form.errors.parent_id}
                                 onChange={(nextValue) => {
-                                    form.setData('parent_id', nextValue ?? '');
-                                    if (form.errors.parent_id) {
-                                        form.clearErrors('parent_id');
-                                    }
+                                    form.setField('parent_id', nextValue ?? '');
                                 }}
                                 searchable
                                 clearable
@@ -143,10 +144,7 @@ export default function CategoryForm({
                                 error={form.errors.slug}
                                 description={t('input.helptexts.slug')}
                                 onChange={(event) => {
-                                    form.setData('slug', event.currentTarget.value);
-                                    if (form.errors.slug) {
-                                        form.clearErrors('slug');
-                                    }
+                                    form.setField('slug', event.currentTarget.value);
                                 }}
                             />
                         </Grid.Col>
@@ -158,10 +156,10 @@ export default function CategoryForm({
                                 error={form.errors.description}
                                 maxLength={2000}
                                 onChange={(event) => {
-                                    form.setData('description', event.currentTarget.value);
-                                    if (form.errors.description) {
-                                        form.clearErrors('description');
-                                    }
+                                    form.setField(
+                                        'description',
+                                        event.currentTarget.value,
+                                    );
                                 }}
                             />
                         </Grid.Col>
@@ -172,7 +170,10 @@ export default function CategoryForm({
                                 checked={form.data.is_active}
                                 error={form.errors.is_active}
                                 onChange={(event) => {
-                                    form.setData('is_active', event.currentTarget.checked);
+                                    form.setField(
+                                        'is_active',
+                                        event.currentTarget.checked,
+                                    );
                                 }}
                             />
                         </Grid.Col>

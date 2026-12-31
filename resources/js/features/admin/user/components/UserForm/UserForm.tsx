@@ -52,7 +52,7 @@ export default function UserForm({
                     value={form.data}
                     errors={form.errors}
                     isUpdate={Boolean(item)}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <UserSecuritySection
@@ -60,7 +60,7 @@ export default function UserForm({
                     value={form.data}
                     errors={form.errors}
                     lockUrl={lockUrl}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

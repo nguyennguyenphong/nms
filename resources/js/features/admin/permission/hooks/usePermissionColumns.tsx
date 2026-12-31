@@ -6,26 +6,11 @@ import type { PermissionItem } from '@/features/admin/permission/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 
-interface UsePermissionColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function usePermissionColumns({
-    page,
-    perPage,
-}: UsePermissionColumnsOptions): DataTableColumn<PermissionItem>[] {
+export function usePermissionColumns(): DataTableColumn<PermissionItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('permission.table.index'),
-                width: 68,
-                textAlign: 'center',
-                render: (_record, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'permission_name',
                 title: t('permission.table.permissionName'),
@@ -103,6 +88,6 @@ export function usePermissionColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

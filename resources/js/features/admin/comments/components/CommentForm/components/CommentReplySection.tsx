@@ -1,12 +1,13 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { Badge, Group, Paper, Stack, Text } from '@mantine/core';
-import type { SyntheticEvent } from 'react';
 
+import { commentReplySchema } from '@/features/admin/comments/schemas/commentsSchema';
 import type { CommentItem } from '@/features/admin/comments/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
+import { SectionCard, TextareaField } from '@/shared/ui';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
-import { SectionCard, TextareaField } from '@/shared/ui';
 
 interface CommentReplySectionProps {
     item: CommentItem;
@@ -18,19 +19,23 @@ export default function CommentReplySection({
     replyUrl,
 }: CommentReplySectionProps) {
     const { t } = useTranslation();
-    const form = useForm({
-        reply_content: '',
+    const form = useValidatedInertiaForm({
+        initialValues: {
+            reply_content: '',
+        },
+        schema: commentReplySchema,
     });
 
     const replies = item.replies ?? [];
 
-    function submitReply(event: SyntheticEvent) {
-        event.preventDefault();
-        form.post(replyUrl, {
+    const submitReply = form.submitWithValidation({
+        actionUrl: replyUrl,
+        method: 'post',
+        visitOptions: {
             preserveScroll: true,
             onSuccess: () => form.reset('reply_content'),
-        });
-    }
+        },
+    });
 
     return (
         <SectionCard
@@ -39,7 +44,9 @@ export default function CommentReplySection({
         >
             <Stack gap="md">
                 <Text size="sm" fw={600}>
-                    {t('comments.repliesTitle', { count: String(replies.length) })}
+                    {t('comments.repliesTitle', {
+                        count: String(replies.length),
+                    })}
                 </Text>
 
                 {replies.length === 0 ? (
@@ -104,7 +111,7 @@ export default function CommentReplySection({
                             value={form.data.reply_content}
                             error={form.errors.reply_content}
                             onChange={(e) =>
-                                form.setData(
+                                form.setField(
                                     'reply_content',
                                     e.currentTarget.value,
                                 )

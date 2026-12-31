@@ -1,6 +1,6 @@
-import { useForm } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 
+import { donationFundSchema } from '@/features/admin/donation-fund/schemas/donationFundSchema';
 import type {
     DonationFund,
     FundFormData,
@@ -9,16 +9,26 @@ import {
     getFundFormData,
     serializeFundFormData,
 } from '@/features/admin/donation-fund/utils/fundFormData';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 export function useFundForm(item?: DonationFund) {
     const isUpdate = Boolean(item);
-    const form = useForm<FundFormData>(getFundFormData(item));
-    const { setData, setDefaults } = form;
+    const form = useValidatedInertiaForm<FundFormData>({
+        initialValues: getFundFormData(item),
+        schema: donationFundSchema,
+    });
+    const { setData, setDefaults, transform, submitWithValidation } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
         itemRef.current = item;
     }, [item]);
+
+    useEffect(() => {
+        transform(
+            (data) => serializeFundFormData(data) as unknown as FundFormData,
+        );
+    }, [transform]);
 
     useEffect(() => {
         if (!itemRef.current) {
@@ -28,22 +38,18 @@ export function useFundForm(item?: DonationFund) {
         const latestData = getFundFormData(itemRef.current);
         setData(latestData);
         setDefaults(latestData);
-    }, [item, setData, setDefaults]);
+    }, [item?.id, item?.updated_at, setData, setDefaults]);
 
-    form.transform((data) => serializeFundFormData(data) as unknown as FundFormData);
-
-    const submitForm = (actionUrl: string) => {
-        if (isUpdate) {
-            form.put(actionUrl, { preserveScroll: true });
-            return;
-        }
-
-        form.post(actionUrl, { preserveScroll: true });
-    };
+    const createSubmitHandler = (actionUrl: string) =>
+        submitWithValidation({
+            actionUrl,
+            method: isUpdate ? 'put' : 'post',
+            visitOptions: { preserveScroll: true },
+        });
 
     return {
         form,
-        submitForm,
+        createSubmitHandler,
         isUpdate,
     };
 }

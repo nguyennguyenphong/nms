@@ -51,9 +51,9 @@ export default function RecentActivityCard({
             <ScrollArea h={350} type="auto" offsetScrollbars className="p-3">
                 {items.length > 0 ? (
                     <Stack gap="sm">
-                        {items.slice(0, 15).map((item, index) => (
+                        {items.slice(0, 15).map((item) => (
                             <Group
-                                key={`${item.type}-${item.timeAgo}-${index}`}
+                                key={`${item.type}-${item.title}-${item.userName}-${item.timeAgo}-${item.href ?? ''}`}
                                 align="flex-start"
                                 wrap="nowrap"
                                 gap="sm"

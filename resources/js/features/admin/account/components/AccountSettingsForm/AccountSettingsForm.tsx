@@ -1,4 +1,3 @@
-import type { InertiaFormProps } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { memo } from 'react';
 
@@ -11,6 +10,7 @@ import type {
     AccountSettingsFormData,
     AccountSettingsUrls,
 } from '@/features/admin/account/types';
+import type { ValidatedInertiaFormReturn } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
 import { AppGrid, AppStack } from '@/shared/ui';
 import AppActions from '@/shared/ui/actions/AppActions';
@@ -18,7 +18,7 @@ import AppActions from '@/shared/ui/actions/AppActions';
 interface AccountSettingsFormProps {
     account: AccountSettingsData;
     urls: AccountSettingsUrls;
-    form: InertiaFormProps<AccountSettingsFormData>;
+    form: ValidatedInertiaFormReturn<AccountSettingsFormData>;
     onSubmit: (event: SyntheticEvent) => void;
 }
 

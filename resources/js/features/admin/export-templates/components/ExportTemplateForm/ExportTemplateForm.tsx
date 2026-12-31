@@ -21,7 +21,7 @@ export default function ExportTemplateForm({
     method = 'post',
 }: ExportTemplateFormProps) {
     const { t } = useTranslation();
-    const { data, setData, errors, processing, handleSubmit } =
+    const { data, setField, errors, processing, handleSubmit } =
         useExportTemplateForm({
             item,
             actionUrl,
@@ -37,7 +37,7 @@ export default function ExportTemplateForm({
                         errors={errors}
                         typeOptions={typeOptions}
                         modelOptions={modelOptions}
-                        onChange={setData}
+                        onChange={setField}
                     />
                 </LazySection>
 
@@ -45,7 +45,7 @@ export default function ExportTemplateForm({
                     <TemplateCodeSection
                         data={data}
                         errors={errors}
-                        onChange={setData}
+                        onChange={setField}
                     />
                 </LazySection>
 
@@ -55,7 +55,7 @@ export default function ExportTemplateForm({
                         errors={errors}
                         orientationOptions={orientationOptions}
                         paperSizeOptions={paperSizeOptions}
-                        onChange={setData}
+                        onChange={setField}
                     />
                 </LazySection>
 

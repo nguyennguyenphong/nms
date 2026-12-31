@@ -37,26 +37,26 @@ export default function CharityActivityForm({
                     funds={funds}
                     activityTypes={activityTypes}
                     availableTags={availableTags}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <ActivityScheduleSection
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <ActivityConfigurationSection
                     value={form.data}
                     errors={form.errors}
                     activityStatuses={activityStatuses}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <ActivityMediaSection
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <ActivitySeoSection
@@ -72,25 +72,15 @@ export default function CharityActivityForm({
                             ...current,
                             ...value,
                         }));
+                        form.clearClientErrors(
+                            'meta_title',
+                            'meta_slug',
+                            'meta_description',
+                            'meta_keywords',
+                            'canonical_url',
+                        );
                     }}
-                    errors={{
-                        ...form.errors,
-                        meta_title:
-                            form.errors.meta_title ??
-                            (form.errors as Record<string, string>)['content_setting.meta_title'],
-                        meta_slug:
-                            form.errors.meta_slug ??
-                            (form.errors as Record<string, string>)['content_setting.meta_slug'],
-                        meta_description:
-                            form.errors.meta_description ??
-                            (form.errors as Record<string, string>)['content_setting.meta_description'],
-                        meta_keywords:
-                            form.errors.meta_keywords ??
-                            (form.errors as Record<string, string>)['content_setting.meta_keywords'],
-                        canonical_url:
-                            form.errors.canonical_url ??
-                            (form.errors as Record<string, string>)['content_setting.canonical_url'],
-                    }}
+                    errors={form.errors}
                 />
 
                 <AppActions

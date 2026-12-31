@@ -1,30 +1,41 @@
-import { useForm } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { useCallback, useEffect } from 'react';
 
 import { getAccountSettingsFormData } from '@/features/admin/account/components/AccountSettingsForm/utils/getAccountSettingsFormData';
+import { accountSettingsFormSchema } from '@/features/admin/account/schemas/accountSchema';
 import type {
     AccountSettingsData,
     AccountSettingsFormData,
     AccountSettingsUrls,
 } from '@/features/admin/account/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 export function useAccountSettings(
     account: AccountSettingsData,
     urls: AccountSettingsUrls,
 ) {
-    const form = useForm<AccountSettingsFormData>(
-        getAccountSettingsFormData(account),
-    );
+    const form = useValidatedInertiaForm<AccountSettingsFormData>({
+        initialValues: getAccountSettingsFormData(account),
+        schema: accountSettingsFormSchema,
+    });
 
     useEffect(() => {
         form.setData(getAccountSettingsFormData(account));
+        form.clearClientErrors();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [account.username, account.email, account.phone, account.user_avatar]);
 
     const handleSubmit = useCallback(
         (event: SyntheticEvent) => {
             event.preventDefault();
+
+            if (form.processing) {
+                return;
+            }
+
+            if (!form.validate()) {
+                return;
+            }
 
             form.transform((data) => ({
                 _method: data._method,
@@ -41,7 +52,7 @@ export function useAccountSettings(
                 forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => {
-                    form.setData('remove_avatar', false);
+                    form.setField('remove_avatar', false);
                 },
             });
         },

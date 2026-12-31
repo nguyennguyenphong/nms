@@ -1,4 +1,3 @@
-import type { InertiaFormProps } from '@inertiajs/react';
 import { memo } from 'react';
 
 import {
@@ -9,6 +8,7 @@ import type {
     AccountSettingsData,
     AccountSettingsFormData,
 } from '@/features/admin/account/types';
+import type { ValidatedInertiaFormReturn } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppGroup,
@@ -22,7 +22,7 @@ import { Icon } from '@/shared/ui/icons/Icon';
 
 interface AccountAvatarSectionProps {
     account: AccountSettingsData;
-    form: InertiaFormProps<AccountSettingsFormData>;
+    form: ValidatedInertiaFormReturn<AccountSettingsFormData>;
 }
 
 function AccountAvatarSectionComponent({
@@ -45,14 +45,14 @@ function AccountAvatarSectionComponent({
                     maxSize={ACCOUNT_AVATAR_MAX_SIZE_BYTES}
                     previewHeight={ACCOUNT_AVATAR_PREVIEW_HEIGHT}
                     onChange={(file) => {
-                        form.setData('user_avatar', file);
+                        form.setField('user_avatar', file);
                         if (file) {
-                            form.setData('remove_avatar', false);
+                            form.setField('remove_avatar', false);
                         }
                     }}
                     onRemoveExisting={() => {
-                        form.setData('user_avatar', null);
-                        form.setData('remove_avatar', true);
+                        form.setField('user_avatar', null);
+                        form.setField('remove_avatar', true);
                     }}
                 />
 

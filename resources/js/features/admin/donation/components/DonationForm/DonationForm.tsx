@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
-import { useState, type SyntheticEvent } from 'react';
+import { useState } from 'react';
 
 import DonationExportPdfModal from '@/features/admin/donation/components/DonationExportPdfModal/DonationExportPdfModal';
 import {
@@ -33,12 +33,8 @@ export default function DonationForm({
     const [exportModalOpen, setExportModalOpen] = useState(false);
     const activeFund = funds.find((fund) => fund.is_active);
     const defaultFundId = activeFund ? String(activeFund.id) : '';
-    const { form, submitForm } = useDonationForm(item, defaultFundId);
-
-    function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        submitForm(actionUrl);
-    }
+    const { form, createSubmitHandler } = useDonationForm(item, defaultFundId);
+    const handleSubmit = createSubmitHandler(actionUrl);
 
     return (
         <form onSubmit={handleSubmit} noValidate>
@@ -47,7 +43,7 @@ export default function DonationForm({
                     data={form.data}
                     errors={form.errors}
                     buddhists={buddhists}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <DonationTransactionSection
@@ -55,7 +51,7 @@ export default function DonationForm({
                     errors={form.errors}
                     funds={funds}
                     paymentMethods={paymentMethods}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <DonationAssociationSection
@@ -64,24 +60,31 @@ export default function DonationForm({
                     events={events}
                     charityActivities={charityActivities}
                     statuses={statuses}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions
                     back={{ href: indexUrl, label: t('actions.backToList') }}
-                    save={{ loading: form.processing, label: t('actions.save') }}
+                    save={{
+                        loading: form.processing,
+                        label: t('actions.save'),
+                    }}
                     delete={
                         item && deleteUrl
-                            ? { show: true, href: deleteUrl, label: t('actions.delete') }
+                            ? {
+                                  show: true,
+                                  href: deleteUrl,
+                                  label: t('actions.delete'),
+                              }
                             : false
                     }
                     exportPdf={
                         item && exportPdfUrl
-                            ?   {
-                                    show: true,
-                                    onClick: () => setExportModalOpen(true),
-                                    label: t('donation.exportPdf'),
-                                }
+                            ? {
+                                  show: true,
+                                  onClick: () => setExportModalOpen(true),
+                                  label: t('donation.exportPdf'),
+                              }
                             : false
                     }
                     scrollTopLabel={t('actions.scrollToTop')}

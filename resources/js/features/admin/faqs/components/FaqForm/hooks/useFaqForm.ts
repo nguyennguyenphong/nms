@@ -1,9 +1,10 @@
-import { useForm } from '@inertiajs/react';
-import { useEffect, useRef, type SyntheticEvent } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { FaqFormValues } from '@/features/admin/faqs/components/FaqForm/types';
 import { getFaqFormData } from '@/features/admin/faqs/components/FaqForm/utils/getFaqFormData';
+import { faqsSchema } from '@/features/admin/faqs/schemas/faqsSchema';
 import type { FaqItem } from '@/features/admin/faqs/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseFaqFormOptions {
     item?: FaqItem;
@@ -16,8 +17,11 @@ export function useFaqForm({
     actionUrl,
     method = 'post',
 }: UseFaqFormOptions) {
-    const form = useForm<FaqFormValues>(getFaqFormData(item));
-    const { setData, setDefaults } = form;
+    const form = useValidatedInertiaForm<FaqFormValues>({
+        initialValues: getFaqFormData(item),
+        schema: faqsSchema,
+    });
+    const { setData, setDefaults, submitWithValidation } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
@@ -35,15 +39,11 @@ export function useFaqForm({
         setDefaults(latestData);
     }, [item?.id, item?.updated_at, setData, setDefaults]);
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            form.put(actionUrl, { preserveScroll: true });
-            return;
-        }
-
-        form.post(actionUrl, { preserveScroll: true });
-    };
+    const handleSubmit = submitWithValidation({
+        actionUrl,
+        method,
+        visitOptions: { preserveScroll: true },
+    });
 
     return {
         ...form,

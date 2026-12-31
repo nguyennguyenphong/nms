@@ -1,6 +1,4 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import type {
     UserFormData,
@@ -10,6 +8,8 @@ import {
     getUserFormData,
     serializeUserFormData,
 } from '@/features/admin/user/components/UserForm/utils/getUserFormData';
+import { createUserFormSchema } from '@/features/admin/user/schemas/userSchema';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseUserFormOptions {
     item: UserFormProps['item'];
@@ -17,8 +17,16 @@ interface UseUserFormOptions {
 }
 
 export default function useUserForm({ item, actionUrl }: UseUserFormOptions) {
-    const form = useForm<UserFormData>(getUserFormData(item));
-    const { setData, setDefaults, transform } = form;
+    const isUpdate = Boolean(item);
+    const schema = useMemo(
+        () => createUserFormSchema(isUpdate),
+        [isUpdate],
+    );
+    const form = useValidatedInertiaForm<UserFormData>({
+        initialValues: getUserFormData(item),
+        schema,
+    });
+    const { setData, setDefaults, transform, clearClientErrors } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
@@ -44,15 +52,16 @@ export default function useUserForm({ item, actionUrl }: UseUserFormOptions) {
         const latestData = getUserFormData(currentItem);
         setData(latestData);
         setDefaults(latestData);
-    }, [item?.updated_at, setData, setDefaults]);
+        clearClientErrors();
+    }, [clearClientErrors, item?.updated_at, setData, setDefaults]);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        form.post(actionUrl, {
-            preserveScroll: true,
+    const submit = form.submitWithValidation({
+        actionUrl,
+        method: 'post',
+        visitOptions: {
             forceFormData: true,
-        });
-    }
+        },
+    });
 
     return { form, submit };
 }

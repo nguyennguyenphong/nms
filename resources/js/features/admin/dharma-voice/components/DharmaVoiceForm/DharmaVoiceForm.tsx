@@ -1,5 +1,4 @@
 import { Stack } from '@mantine/core';
-import type { SyntheticEvent } from 'react';
 
 import {
     DharmaVoiceConfigSection,
@@ -24,27 +23,14 @@ export default function DharmaVoiceForm({
     const { t } = useTranslation();
     const form = useDharmaVoiceForm(item);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        if (item) {
-            form.transform((data) => ({
-                ...data,
-                _method: 'put',
-            }));
-            form.post(actionUrl, {
-                forceFormData: true,
-                preserveScroll: true,
-            });
-            return;
-        }
-
-        form.transform((data) => data);
-        form.post(actionUrl, {
+    const submit = form.submitWithValidation({
+        actionUrl,
+        method: 'post',
+        visitOptions: {
             forceFormData: true,
             preserveScroll: true,
-        });
-    }
+        },
+    });
 
     return (
         <form onSubmit={submit} noValidate>

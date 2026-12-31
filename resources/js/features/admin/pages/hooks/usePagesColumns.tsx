@@ -5,26 +5,11 @@ import type { PageItem } from '@/features/admin/pages/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 
-interface UsePageColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function usePagesColumns({
-    page,
-    perPage,
-}: UsePageColumnsOptions): DataTableColumn<PageItem>[] {
+export function usePagesColumns(): DataTableColumn<PageItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('pages.table.index'),
-                width: 68,
-                textAlign: 'center',
-                render: (_record, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'title',
                 title: t('pages.table.title'),
@@ -93,6 +78,6 @@ export function usePagesColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

@@ -1,13 +1,10 @@
-import { Link, router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { Anchor, Badge, Group } from '@mantine/core';
 
 import type { CharityActivity } from '@/features/admin/charity-activity/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
 export default function useCharityActivityAdditionalColumns(): DataTableColumn<CharityActivity>[] {
     const { t } = useTranslation();
@@ -245,38 +242,6 @@ export default function useCharityActivityAdditionalColumns(): DataTableColumn<C
             toggleable: true,
             defaultToggle: false,
             render: (activity) => activity.updated_name || '—',
-        },
-        {
-            accessor: 'actions',
-            title: t('charityActivity.actions'),
-            textAlign: 'right',
-            toggleable: false,
-            render: (activity) => (
-                <Group justify="flex-end" gap="xs" wrap="nowrap">
-                    <AppTooltip label={t('overlay.tooltip.edit')} position="top" withArrow>
-                        <AppActionIcon
-                            variant="light"
-                            title={t('actions.edit')}
-                            onClick={() => router.visit(activity.detail_url)}
-                            aria-label={`${t('actions.edit')}: ${activity.title}`}
-                        >
-                            <Icon name="pencil" size={17} />
-                        </AppActionIcon>
-                    </AppTooltip>
-
-                    <AppTooltip label={t('overlay.tooltip.delete')} position="top" withArrow>
-                        <AppActionIcon
-                            variant="light"
-                            color="red"
-                            title={t('actions.delete')}
-                            onClick={() => router.visit(activity.delete_confirmation_url)}
-                            aria-label={`${t('actions.delete')}: ${activity.title}`}
-                        >
-                            <Icon name="trash" size={17} />
-                        </AppActionIcon>
-                    </AppTooltip>
-                </Group>
-            ),
         },
     ];
 }

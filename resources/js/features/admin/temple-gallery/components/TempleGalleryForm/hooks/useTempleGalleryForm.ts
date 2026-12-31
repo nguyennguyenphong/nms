@@ -1,14 +1,18 @@
-import { useForm } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
+import { useEffect } from 'react';
 
+import { templeGallerySchema } from '@/features/admin/temple-gallery/schemas/templeGallerySchema';
 import type {
     TempleGallery,
     TempleGalleryFormData,
 } from '@/features/admin/temple-gallery/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 function getInitialValues(item?: TempleGallery): TempleGalleryFormData {
     return {
-        gallery_category_id: item?.gallery_category_id ? String(item.gallery_category_id) : '',
+        gallery_category_id: item?.gallery_category_id
+            ? String(item.gallery_category_id)
+            : '',
         title: item?.title ?? '',
         slug: item?.slug ?? '',
         description: item?.description ?? '',
@@ -37,41 +41,60 @@ export default function useTempleGalleryForm({
     item?: TempleGallery;
     actionUrl: string;
 }) {
-    const form = useForm<TempleGalleryFormData>(getInitialValues(item));
-
-    form.transform((data) => {
-        const trimmedTitle = data.title.trim();
-        const trimmedSlug = data.slug.trim();
-        const trimmedDescription = data.description.trim();
-        const trimmedLocation = data.location.trim();
-        const trimmedPhotographer = data.photographer.trim();
-        const parsedOrder = data.display_order.trim() !== '' ? Number(data.display_order) : null;
-
-        return {
-            ...(item ? { _method: 'put', version: data.version ?? item.version } : {}),
-            gallery_category_id: data.gallery_category_id ? Number(data.gallery_category_id) : '',
-            title: trimmedTitle,
-            slug: trimmedSlug !== '' ? trimmedSlug : null,
-            description: trimmedDescription !== '' ? trimmedDescription : null,
-            content: data.content || null,
-            event_date: data.event_date || null,
-            location: trimmedLocation !== '' ? trimmedLocation : null,
-            photographer: trimmedPhotographer !== '' ? trimmedPhotographer : null,
-            status: data.status,
-            is_featured: data.is_featured,
-            display_order: parsedOrder,
-            thumbnail: data.thumbnail instanceof File ? data.thumbnail : null,
-            banner: data.banner instanceof File ? data.banner : null,
-            remove_thumbnail: data.remove_thumbnail,
-            remove_banner: data.remove_banner,
-            photos: data.photos,
-            videos: data.videos,
-            removed_item_ids: data.removed_item_ids,
-        };
+    const form = useValidatedInertiaForm<TempleGalleryFormData>({
+        initialValues: getInitialValues(item),
+        schema: templeGallerySchema,
     });
+    const { transform } = form;
+
+    useEffect(() => {
+        transform((data) => {
+            const trimmedTitle = data.title.trim();
+            const trimmedSlug = data.slug.trim();
+            const trimmedDescription = data.description.trim();
+            const trimmedLocation = data.location.trim();
+            const trimmedPhotographer = data.photographer.trim();
+            const parsedOrder =
+                data.display_order.trim() !== ''
+                    ? Number(data.display_order)
+                    : null;
+
+            return {
+                ...(item
+                    ? { _method: 'put', version: data.version ?? item.version }
+                    : {}),
+                gallery_category_id: data.gallery_category_id
+                    ? Number(data.gallery_category_id)
+                    : '',
+                title: trimmedTitle,
+                slug: trimmedSlug !== '' ? trimmedSlug : null,
+                description:
+                    trimmedDescription !== '' ? trimmedDescription : null,
+                content: data.content || null,
+                event_date: data.event_date || null,
+                location: trimmedLocation !== '' ? trimmedLocation : null,
+                photographer:
+                    trimmedPhotographer !== '' ? trimmedPhotographer : null,
+                status: data.status,
+                is_featured: data.is_featured,
+                display_order: parsedOrder,
+                thumbnail:
+                    data.thumbnail instanceof File ? data.thumbnail : null,
+                banner: data.banner instanceof File ? data.banner : null,
+                remove_thumbnail: data.remove_thumbnail,
+                remove_banner: data.remove_banner,
+                photos: data.photos,
+                videos: data.videos,
+                removed_item_ids: data.removed_item_ids,
+            } as unknown as TempleGalleryFormData;
+        });
+    }, [item, transform]);
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (form.processing || !form.validate()) {
+            return;
+        }
         form.post(actionUrl, {
             preserveScroll: true,
             forceFormData: true,

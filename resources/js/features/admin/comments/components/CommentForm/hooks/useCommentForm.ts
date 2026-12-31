@@ -1,9 +1,10 @@
-import { useForm } from '@inertiajs/react';
-import { useEffect, useRef, type SyntheticEvent } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { CommentFormValues } from '@/features/admin/comments/components/CommentForm/types';
 import { getCommentFormData } from '@/features/admin/comments/components/CommentForm/utils/getCommentFormData';
+import { commentsSchema } from '@/features/admin/comments/schemas/commentsSchema';
 import type { CommentItem } from '@/features/admin/comments/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseCommentFormOptions {
     item?: CommentItem;
@@ -16,8 +17,11 @@ export function useCommentForm({
     actionUrl,
     method = 'post',
 }: UseCommentFormOptions) {
-    const form = useForm<CommentFormValues>(getCommentFormData(item));
-    const { setData, setDefaults } = form;
+    const form = useValidatedInertiaForm<CommentFormValues>({
+        initialValues: getCommentFormData(item),
+        schema: commentsSchema,
+    });
+    const { setData, setDefaults, submitWithValidation } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
@@ -35,15 +39,11 @@ export function useCommentForm({
         setDefaults(latestData);
     }, [item?.id, item?.updated_at, setData, setDefaults]);
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            form.put(actionUrl, { preserveScroll: true });
-            return;
-        }
-
-        form.post(actionUrl, { preserveScroll: true });
-    };
+    const handleSubmit = submitWithValidation({
+        actionUrl,
+        method,
+        visitOptions: { preserveScroll: true },
+    });
 
     return {
         ...form,

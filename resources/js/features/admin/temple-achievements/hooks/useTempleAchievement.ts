@@ -13,5 +13,6 @@ export function useTempleAchievement({
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

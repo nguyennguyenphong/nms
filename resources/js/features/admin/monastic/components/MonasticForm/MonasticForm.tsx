@@ -33,25 +33,25 @@ export default function MonasticForm({
                     genders={genders}
                     monasticId={item?.id}
                     searchUsersUrl={searchUsersUrl}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <MonasticLineageSection
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <MonasticMediaBioSection
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <MonasticSettingsSection
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

@@ -45,8 +45,8 @@ export default function GalleryInformationSection({
                                 "input.placeholders.galleryCategory",
                             )}
                             required
-                            data={[...categories]
-                                .sort((a, b) => {
+                            data={categories
+                                .toSorted((a, b) => {
                                     const aRootId = a.parent_id ?? a.id;
                                     const bRootId = b.parent_id ?? b.id;
                                     if (aRootId !== bRootId) {
@@ -104,14 +104,12 @@ export default function GalleryInformationSection({
                             }}
                             searchable
                             clearable
-                            autoFocus
                         />
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, md: 8 }}>
                         <TextField
                             label={t("input.labels.galleryTitle")}
                             placeholder={t("input.placeholders.galleryTitle")}
-                            autoFocus
                             required
                             minLength={5}
                             maxLength={255}

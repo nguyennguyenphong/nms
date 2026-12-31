@@ -1,11 +1,11 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
 import { useEffect, useState } from 'react';
 
+import { volunteerTeamFormSchema } from '@/features/admin/volunteer-teams/schemas/volunteerTeamsSchema';
 import type {
     SelectOption,
     VolunteerTeamItem,
 } from '@/features/admin/volunteer-teams/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppGrid,
@@ -44,7 +44,13 @@ export default function VolunteerTeamForm({
         useState<SelectOption[]>(leaderOptions);
     const [leaderSearch, setLeaderSearch] = useState('');
 
-    const { data, setData, post, put, processing, errors } = useForm<{
+    const {
+        data,
+        setField,
+        processing,
+        errors,
+        submitWithValidation,
+    } = useValidatedInertiaForm<{
         team_name: string;
         slug: string;
         leader_id: string;
@@ -55,15 +61,18 @@ export default function VolunteerTeamForm({
         registration_closes_at: string;
         max_members: string | number;
     }>({
-        team_name: item?.team_name ?? '',
-        slug: item?.slug ?? '',
-        leader_id: item?.leader_id ?? '',
-        description: item?.description ?? '',
-        is_active: item ? Boolean(item.is_active) : true,
-        is_registration_open: Boolean(item?.is_registration_open ?? false),
-        registration_opens_at: item?.registration_opens_at_input ?? '',
-        registration_closes_at: item?.registration_closes_at_input ?? '',
-        max_members: item?.max_members ?? '',
+        initialValues: {
+            team_name: item?.team_name ?? '',
+            slug: item?.slug ?? '',
+            leader_id: item?.leader_id ?? '',
+            description: item?.description ?? '',
+            is_active: item ? Boolean(item.is_active) : true,
+            is_registration_open: Boolean(item?.is_registration_open ?? false),
+            registration_opens_at: item?.registration_opens_at_input ?? '',
+            registration_closes_at: item?.registration_closes_at_input ?? '',
+            max_members: item?.max_members ?? '',
+        },
+        schema: volunteerTeamFormSchema,
     });
 
     useEffect(() => {
@@ -109,14 +118,10 @@ export default function VolunteerTeamForm({
         };
     }, [leaderOptionsUrl, leaderSearch]);
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            put(actionUrl, { preserveScroll: true });
-            return;
-        }
-        post(actionUrl, { preserveScroll: true });
-    };
+    const handleSubmit = submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return (
         <form onSubmit={handleSubmit} noValidate>
@@ -143,7 +148,7 @@ export default function VolunteerTeamForm({
                                 value={data.team_name}
                                 error={errors.team_name}
                                 onChange={(event) =>
-                                    setData(
+                                    setField(
                                         'team_name',
                                         event.currentTarget.value,
                                     )
@@ -161,7 +166,7 @@ export default function VolunteerTeamForm({
                                 value={data.slug}
                                 error={errors.slug}
                                 onChange={(event) =>
-                                    setData('slug', event.currentTarget.value)
+                                    setField('slug', event.currentTarget.value)
                                 }
                             />
                         </AppGrid.Col>
@@ -179,7 +184,7 @@ export default function VolunteerTeamForm({
                                 error={errors.leader_id}
                                 onSearchChange={setLeaderSearch}
                                 onChange={(value) =>
-                                    setData('leader_id', value ?? '')
+                                    setField('leader_id', value ?? '')
                                 }
                             />
                         </AppGrid.Col>
@@ -194,7 +199,7 @@ export default function VolunteerTeamForm({
                                 value={data.description}
                                 error={errors.description}
                                 onChange={(event) =>
-                                    setData(
+                                    setField(
                                         'description',
                                         event.currentTarget.value,
                                     )
@@ -209,7 +214,7 @@ export default function VolunteerTeamForm({
                                 )}
                                 checked={data.is_active}
                                 onChange={(event) =>
-                                    setData(
+                                    setField(
                                         'is_active',
                                         event.currentTarget.checked,
                                     )
@@ -234,7 +239,7 @@ export default function VolunteerTeamForm({
                                 checked={data.is_registration_open}
                                 error={errors.is_registration_open}
                                 onChange={(event) =>
-                                    setData(
+                                    setField(
                                         'is_registration_open',
                                         event.currentTarget.checked,
                                     )
@@ -255,7 +260,7 @@ export default function VolunteerTeamForm({
                                     timePickerProps: { format: '24h' },
                                 }}
                                 onChange={(value) =>
-                                    setData(
+                                    setField(
                                         'registration_opens_at',
                                         value ?? '',
                                     )
@@ -276,7 +281,7 @@ export default function VolunteerTeamForm({
                                     timePickerProps: { format: '24h' },
                                 }}
                                 onChange={(value) =>
-                                    setData(
+                                    setField(
                                         'registration_closes_at',
                                         value ?? '',
                                     )
@@ -296,7 +301,7 @@ export default function VolunteerTeamForm({
                                 value={data.max_members}
                                 error={errors.max_members}
                                 onChange={(value) =>
-                                    setData('max_members', value)
+                                    setField('max_members', value)
                                 }
                             />
                         </AppGrid.Col>

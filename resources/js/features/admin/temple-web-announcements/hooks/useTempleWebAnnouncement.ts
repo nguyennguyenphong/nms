@@ -1,6 +1,5 @@
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
-
 import type { TempleWebAnnouncementFilters } from '@/features/admin/temple-web-announcements/types';
+import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 
 export function useTempleWebAnnouncement(
     indexUrl: string,
@@ -9,5 +8,6 @@ export function useTempleWebAnnouncement(
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

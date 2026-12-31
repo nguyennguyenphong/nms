@@ -26,7 +26,7 @@ export const SORT_ACCESSOR_TO_QUERY: Record<string, UserSortBy> = {
     updatedAt: 'updatedAt',
 };
 
-export const QUERY_TO_COLUMN_ACCESSOR: Record<UserSortBy, string> = {
+export const QUERY_TO_COLUMN_ACCESSOR: Record<string, string> = {
     username: 'username',
     email: 'email',
     phone: 'phone',

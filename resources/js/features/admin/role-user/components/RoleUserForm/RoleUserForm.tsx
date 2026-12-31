@@ -29,7 +29,7 @@ export default function RoleUserForm({
                     searchUsersUrl={searchUsersUrl}
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

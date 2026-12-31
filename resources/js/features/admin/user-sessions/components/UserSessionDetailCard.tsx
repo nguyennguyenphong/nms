@@ -39,6 +39,9 @@ export default function UserSessionDetailCard({
     const [loading, setLoading] = useState(false);
 
     const handleConfirm = () => {
+        if (loading) {
+            return;
+        }
         if (confirmMode === 'revoke' && urls.revoke) {
             setLoading(true);
             router.post(

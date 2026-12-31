@@ -1,10 +1,11 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
     useNewsAdditionalColumns,
     useNewsColumns,
 } from '@/features/admin/temple-news/hooks';
+import {
+    TEMPLE_NEWS_ACCESSOR_TO_QUERY,
+    TEMPLE_NEWS_QUERY_TO_ACCESSOR,
+} from '@/features/admin/temple-news/hooks/useTempleNews';
 import type {
     PaginatedData,
     TempleNews,
@@ -12,7 +13,7 @@ import type {
     TempleNewsSortDirection,
 } from '@/features/admin/temple-news/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface NewsTableProps {
     news: PaginatedData<TempleNews>;
@@ -34,7 +35,6 @@ interface NewsTableProps {
 export default function NewsTable({
     news,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -51,66 +51,36 @@ export default function NewsTable({
     const rowOffset = (news.current_page - 1) * news.per_page;
     const columns = useNewsColumns({ rowOffset });
     const additionalColumns = useNewsAdditionalColumns({ onEdit, onDelete });
-    const { numberFormat } = useSystemFormat();
-
-    const sortAccessorMap: Record<string, string> = {
-        updatedAt: 'updated_at',
-        createdAt: 'created_at',
-        publishedAt: 'published_at',
-        priorityLevel: 'priority_level',
-        viewCount: 'view_count',
-        categoryId: 'category_id',
-    };
-
-    const sortStatus: DataTableSortStatus<TempleNews> = {
-        columnAccessor: sortAccessorMap[filters.sortBy] ?? filters.sortBy,
-        direction: filters.sortDir,
-    };
 
     return (
-        <DataTable
-            columns={columns}
-            records={news.data}
-            idAccessor="id"
+        <AdminResourceTable<TempleNews>
             storeColumnsKey="admin-temple-news-columns-v1"
+            items={news}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={TEMPLE_NEWS_QUERY_TO_ACCESSOR}
+            accessorToQuery={TEMPLE_NEWS_ACCESSOR_TO_QUERY}
+            defaultSortBy="updated_at"
             minWidth={720}
-            fetching={fetching}
+            hideIndexColumn
             emptyTitle={t('templeNews.emptyTempleNewsTitle')}
             emptyDescription={t('templeNews.emptyTempleNewsDescription')}
-            search={{
-                value: search,
-                label: t('templeNews.search'),
-                placeholder: t('templeNews.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            searchLabel={t('templeNews.search')}
+            searchPlaceholder={t('templeNews.placeholderSearch')}
+            recordsPerPageLabel={t('templeNews.perPage')}
+            countLabel={t('templeNews.countLabel')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const sortBy = status.sortKey ?? status.columnAccessor;
-                if (typeof sortBy === 'string') {
-                    onSortChange(sortBy, status.direction);
-                }
-            }}
-            pagination={{
-                page: news.current_page,
-                onPageChange,
-                totalRecords: news.total,
-                recordsPerPage: news.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [10, 25, 50, 100],
-                recordsPerPageLabel: t('templeNews.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeNews.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
+            onEdit={onEdit}
+            onDelete={onDelete}
         />
     );
 }

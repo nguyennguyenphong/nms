@@ -1,6 +1,6 @@
-import { useForm } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 
+import { donationSchema } from '@/features/admin/donation/schemas/donationSchema';
 import type {
     Donation,
     DonationFormData,
@@ -9,18 +9,27 @@ import {
     getDonationFormData,
     serializeDonationFormData,
 } from '@/features/admin/donation/utils/donationFormData';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 export function useDonationForm(item?: Donation, defaultFundId = '') {
     const isUpdate = Boolean(item);
-    const form = useForm<DonationFormData>(
-        getDonationFormData(item, defaultFundId),
-    );
-    const { setData, setDefaults } = form;
+    const form = useValidatedInertiaForm<DonationFormData>({
+        initialValues: getDonationFormData(item, defaultFundId),
+        schema: donationSchema,
+    });
+    const { setData, setDefaults, transform, submitWithValidation } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
         itemRef.current = item;
     }, [item]);
+
+    useEffect(() => {
+        transform(
+            (data) =>
+                serializeDonationFormData(data) as unknown as DonationFormData,
+        );
+    }, [transform]);
 
     useEffect(() => {
         if (!itemRef.current) {
@@ -30,24 +39,18 @@ export function useDonationForm(item?: Donation, defaultFundId = '') {
         const latestData = getDonationFormData(itemRef.current, defaultFundId);
         setData(latestData);
         setDefaults(latestData);
-    }, [item, defaultFundId, setData, setDefaults]);
+    }, [item?.version, defaultFundId, setData, setDefaults]);
 
-    form.transform(
-        (data) => serializeDonationFormData(data) as unknown as DonationFormData,
-    );
-
-    const submitForm = (actionUrl: string) => {
-        if (isUpdate) {
-            form.put(actionUrl, { preserveScroll: true });
-            return;
-        }
-
-        form.post(actionUrl, { preserveScroll: true });
-    };
+    const createSubmitHandler = (actionUrl: string) =>
+        submitWithValidation({
+            actionUrl,
+            method: isUpdate ? 'put' : 'post',
+            visitOptions: { preserveScroll: true },
+        });
 
     return {
         form,
-        submitForm,
+        createSubmitHandler,
         isUpdate,
     };
 }

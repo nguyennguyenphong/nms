@@ -1,10 +1,8 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
+import { router } from '@inertiajs/react';
 
 import {
     DEFAULT_SORT_BY,
     DEFAULT_SORT_DIR,
-    PER_PAGE_OPTIONS,
     QUERY_TO_COLUMN_ACCESSOR,
     SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/user/constants';
@@ -19,19 +17,18 @@ import type {
     UserSortDirection,
 } from '@/features/admin/user/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface UserTableProps {
     users: PaginatedData<UserItem>;
     filters: UserFilters;
-    locale: string;
     search: string;
     fetching: boolean;
     hasActiveFilters: boolean;
     onSearchChange: (value: string) => void;
     onSearchSubmit: () => void;
     onResetFilters: () => void;
-    onSortChange: (accessor: string, direction: UserSortDirection) => void;
+    onSortChange: (sortBy: string, direction: UserSortDirection) => void;
     onRecordsPerPageChange: (value: number) => void;
     onPageChange: (page: number) => void;
 }
@@ -39,7 +36,6 @@ interface UserTableProps {
 export default function UserTable({
     users,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -51,69 +47,36 @@ export default function UserTable({
     onPageChange,
 }: UserTableProps) {
     const { t } = useTranslation();
-    const { numberFormat } = useSystemFormat();
-
-    const perPage = filters.perPage ?? users.per_page ?? 10;
-    const page = filters.page ?? users.current_page ?? 1;
-    const mappedSortBy = filters.sortBy ? SORT_ACCESSOR_TO_QUERY[filters.sortBy] : undefined;
-    const columnAccessor =
-        QUERY_TO_COLUMN_ACCESSOR[mappedSortBy ?? DEFAULT_SORT_BY] ?? 'updated_at';
-    const sortDir: UserSortDirection =
-        filters.sortDir === 'asc' || filters.sortDir === 'desc'
-            ? filters.sortDir
-            : DEFAULT_SORT_DIR;
-
-    const columns = useUserColumns({ page, perPage });
+    const columns = useUserColumns();
     const additionalColumns = useUserAdditionalColumns();
 
-    const sortStatus: DataTableSortStatus<UserItem> = {
-        columnAccessor,
-        direction: sortDir,
-    };
-
     return (
-        <DataTable<UserItem>
+        <AdminResourceTable<UserItem>
             storeColumnsKey="admin-users-columns-v1"
-            records={users.data}
+            items={users}
+            filters={filters}
             columns={columns}
-            idAccessor="id"
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_COLUMN_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            defaultSortBy={DEFAULT_SORT_BY}
+            defaultSortDir={DEFAULT_SORT_DIR}
             minWidth={720}
-            fetching={fetching}
+            onEdit={(record) => router.visit(record.detail_url)}
+            onDelete={(record) => router.visit(record.delete_confirmation_url)}
             emptyTitle={t('user.table.emptyTitle')}
             emptyDescription={t('user.table.emptyDescription')}
-            search={{
-                value: search,
-                label: t('user.table.search'),
-                placeholder: t('user.table.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch: onSearchSubmit,
-            }}
+            searchLabel={t('user.table.search')}
+            searchPlaceholder={t('user.table.placeholderSearch')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onResetFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const accessor = status.sortKey ?? status.columnAccessor;
-                if (typeof accessor === 'string') {
-                    onSortChange(accessor, status.direction);
-                }
-            }}
-            pagination={{
-                page: users.current_page,
-                onPageChange,
-                totalRecords: users.total,
-                recordsPerPage: users.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearchSubmit}
+            onResetFilters={onResetFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

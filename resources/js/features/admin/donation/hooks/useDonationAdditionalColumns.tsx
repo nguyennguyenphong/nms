@@ -1,19 +1,11 @@
-import { router } from '@inertiajs/react';
-import { Group } from '@mantine/core';
-
 import type { Donation } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 import AppText from '@/shared/ui/typography/AppText';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
-export function useDonationAdditionalColumns(
-    _locale: string,
-): DataTableColumn<Donation>[] {
+export function useDonationAdditionalColumns(): DataTableColumn<Donation>[] {
     const { t } = useTranslation();
     const { numberFormat } = useSystemFormat();
 
@@ -102,7 +94,8 @@ export function useDonationAdditionalColumns(
             noWrap: true,
             toggleable: true,
             render: (record) => {
-                const key = `donation.paymentMethodOptions.${record.payment_method}` as const;
+                const key =
+                    `donation.paymentMethodOptions.${record.payment_method}` as const;
                 return t(key as Parameters<typeof t>[0]);
             },
         },
@@ -196,7 +189,8 @@ export function useDonationAdditionalColumns(
             noWrap: true,
             toggleable: true,
             defaultToggle: false,
-            render: (record) => record.created_at_formatted ?? record.created_at ?? '—',
+            render: (record) =>
+                record.created_at_formatted ?? record.created_at ?? '—',
         },
         {
             accessor: 'created_name',
@@ -212,7 +206,8 @@ export function useDonationAdditionalColumns(
             sortable: true,
             noWrap: true,
             toggleable: true,
-            render: (record) => record.updated_at_formatted ?? record.updated_at ?? '—',
+            render: (record) =>
+                record.updated_at_formatted ?? record.updated_at ?? '—',
         },
         {
             accessor: 'updated_name',
@@ -221,41 +216,6 @@ export function useDonationAdditionalColumns(
             toggleable: true,
             defaultToggle: false,
             render: (record) => record.updated_name || '—',
-        },
-        {
-            accessor: 'actions',
-            title: t('donation.actions'),
-            textAlign: 'right',
-            toggleable: false,
-            render: (record) => (
-                <Group justify="flex-end" gap="xs" wrap="nowrap">
-                    {record.detail_url && (
-                        <AppTooltip label={t('overlay.tooltip.edit')} position="top" withArrow>
-                            <AppActionIcon
-                                variant="light"
-                                title={t('actions.edit')}
-                                onClick={() => router.visit(record.detail_url!)}
-                                aria-label={`${t('actions.edit')}: ${record.donor_name}`}
-                            >
-                                <Icon name="pencil" size={17} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    )}
-                    {record.delete_confirmation_url && (
-                        <AppTooltip label={t('overlay.tooltip.delete')} position="top" withArrow>
-                            <AppActionIcon
-                                variant="light"
-                                color="red"
-                                title={t('actions.delete')}
-                                onClick={() => router.visit(record.delete_confirmation_url!)}
-                                aria-label={`${t('actions.delete')}: ${record.donor_name}`}
-                            >
-                                <Icon name="trash" size={17} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    )}
-                </Group>
-            ),
         },
     ];
 }

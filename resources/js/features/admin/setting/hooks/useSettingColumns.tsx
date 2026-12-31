@@ -5,26 +5,11 @@ import type { SettingItem } from '@/features/admin/setting/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 
-interface UseSettingColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function useSettingColumns({
-    page,
-    perPage,
-}: UseSettingColumnsOptions): DataTableColumn<SettingItem>[] {
+export function useSettingColumns(): DataTableColumn<SettingItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('setting.table.index'),
-                width: 68,
-                textAlign: 'center',
-                render: (_record, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'key_name',
                 title: t('setting.table.keyName'),
@@ -85,6 +70,6 @@ export function useSettingColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

@@ -10,5 +10,6 @@ export function useTempleTag({ indexUrl, filters }: UseTempleTagOptions) {
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

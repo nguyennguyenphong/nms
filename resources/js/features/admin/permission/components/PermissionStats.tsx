@@ -5,14 +5,12 @@ import { useTranslation } from '@/shared/i18n';
 import StatCard from '@/shared/ui/data-display/StatCard';
 
 interface PermissionStatsProps {
-    locale: string;
     totalPermissions: number;
     activePermissions: number;
     inactivePermissions: number;
 }
 
 export default function PermissionStats({
-    locale: _locale,
     totalPermissions,
     activePermissions,
     inactivePermissions,

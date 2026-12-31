@@ -30,7 +30,7 @@ export default function PermissionRoleForm({
                     searchPermissionsUrl={searchPermissionsUrl}
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

@@ -1,4 +1,5 @@
 import { useCategoryForm as useSharedCategoryForm } from '@/features/admin/shared/category/useCategoryForm';
+import { templeNewsCategorySchema } from '@/features/admin/temple-news-category/schemas/templeNewsCategorySchema';
 import type {
     CategoryFormData,
     NewsCategory,
@@ -13,5 +14,6 @@ export default function useCategoryForm(item?: NewsCategory) {
         item,
         getCategoryFormData,
         serializeCategoryFormData,
+        templeNewsCategorySchema,
     );
 }

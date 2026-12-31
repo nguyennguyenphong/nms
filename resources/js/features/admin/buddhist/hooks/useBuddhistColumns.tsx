@@ -6,27 +6,11 @@ import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import AppText from '@/shared/ui/typography/AppText';
 
-interface UseBuddhistColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function useBuddhistColumns({
-    page,
-    perPage,
-}: UseBuddhistColumnsOptions): DataTableColumn<BuddhistItem>[] {
+export function useBuddhistColumns(): DataTableColumn<BuddhistItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('buddhist.table.index'),
-                width: 68,
-                textAlign: 'center',
-                toggleable: false,
-                render: (_row, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'full_name',
                 title: t('buddhist.table.fullName'),
@@ -46,6 +30,6 @@ export function useBuddhistColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

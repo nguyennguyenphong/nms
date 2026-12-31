@@ -29,7 +29,7 @@ export default function PermissionForm({
                     isCoreProtected={Boolean(item?.is_core_protected)}
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

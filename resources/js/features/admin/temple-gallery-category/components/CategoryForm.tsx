@@ -1,6 +1,5 @@
 import { ActionIcon, Badge, Box, Grid, Group, Image, Stack, Text } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
-import type { SyntheticEvent } from 'react';
 import { useEffect, useMemo } from 'react';
 
 import { useCategoryForm } from '@/features/admin/temple-gallery-category/hooks';
@@ -17,7 +16,11 @@ import SectionCard from '@/shared/ui/layout/SectionCard';
 import Tooltip from '@/shared/ui/overlays/Tooltip';
 
 function resolveCoverUrl(path: string): string {
-    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
+    if (
+        path.startsWith('http://') ||
+        path.startsWith('https://') ||
+        path.startsWith('/')
+    ) {
         return path;
     }
 
@@ -58,16 +61,57 @@ export default function CategoryForm({
               ? resolveCoverUrl(form.data.cover_image)
               : null;
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        form.post(actionUrl, {
+    const parentOptions = useMemo(
+        () =>
+            parentCategories
+                .toSorted((a, b) => {
+                    const aRootId = a.parent_id ?? a.id;
+                    const bRootId = b.parent_id ?? b.id;
+                    if (aRootId !== bRootId) {
+                        return aRootId - bRootId;
+                    }
+                    return a.depth_level - b.depth_level || a.id - b.id;
+                })
+                .map((cat) => {
+                    const levelLabel = t('templeGalleryCategory.levelBadge', {
+                        level: cat.depth_level,
+                    });
+                    const label =
+                        cat.depth_level > 1 && cat.parent_name
+                            ? `[${levelLabel}] ${cat.parent_name} › ${cat.gallery_category_name}`
+                            : `[${levelLabel}] ${cat.gallery_category_name}`;
+
+                    return {
+                        value: String(cat.id),
+                        label,
+                        description: cat.parent_name
+                            ? `${t('templeGalleryCategory.parentCategory')}: ${cat.parent_name}`
+                            : undefined,
+                        rightSection: (
+                            <Badge
+                                size="xs"
+                                variant="light"
+                                color={cat.depth_level === 1 ? 'blue' : 'teal'}
+                            >
+                                {levelLabel}
+                            </Badge>
+                        ),
+                    };
+                }),
+        [parentCategories, t],
+    );
+
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method: 'post',
+        visitOptions: {
             preserveScroll: true,
             forceFormData: true,
-        });
-    }
+        },
+    });
 
     return (
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={handleSubmit} noValidate>
             <Stack gap="md">
                 <SectionCard
                     title={t('cards.templeGalleryCategoryFormTitle')}
@@ -78,7 +122,9 @@ export default function CategoryForm({
                         <Grid.Col span={{ base: 12, md: 8 }}>
                             <TextField
                                 label={t('input.labels.templeGalleryCategoryName')}
-                                placeholder={t('input.placeholders.templeGalleryCategoryName')}
+                                placeholder={t(
+                                    'input.placeholders.templeGalleryCategoryName',
+                                )}
                                 required
                                 autoFocus
                                 minLength={5}
@@ -86,10 +132,10 @@ export default function CategoryForm({
                                 value={form.data.gallery_category_name}
                                 error={form.errors.gallery_category_name}
                                 onChange={(event) => {
-                                    form.setData('gallery_category_name', event.currentTarget.value);
-                                    if (form.errors.gallery_category_name) {
-                                        form.clearErrors('gallery_category_name');
-                                    }
+                                    form.setField(
+                                        'gallery_category_name',
+                                        event.currentTarget.value,
+                                    );
                                 }}
                             />
                         </Grid.Col>
@@ -102,59 +148,24 @@ export default function CategoryForm({
                                 value={form.data.display_order}
                                 error={form.errors.display_order}
                                 onChange={(value) => {
-                                    form.setData('display_order', value === '' ? '' : String(value));
-                                    if (form.errors.display_order) {
-                                        form.clearErrors('display_order');
-                                    }
+                                    form.setField(
+                                        'display_order',
+                                        value === '' ? '' : String(value),
+                                    );
                                 }}
                             />
                         </Grid.Col>
                         <Grid.Col span={12}>
                             <AppCombobox
                                 label={t('input.labels.parentGalleryCategory')}
-                                placeholder={t('input.placeholders.parentGalleryCategory')}
-                                data={[...parentCategories]
-                                    .sort((a, b) => {
-                                        const aRootId = a.parent_id ?? a.id;
-                                        const bRootId = b.parent_id ?? b.id;
-                                        if (aRootId !== bRootId) {
-                                            return aRootId - bRootId;
-                                        }
-                                        return a.depth_level - b.depth_level || a.id - b.id;
-                                    })
-                                    .map((cat) => {
-                                        const levelLabel = t('templeGalleryCategory.levelBadge', {
-                                            level: cat.depth_level,
-                                        });
-                                        const label =
-                                            cat.depth_level > 1 && cat.parent_name
-                                                ? `[${levelLabel}] ${cat.parent_name} › ${cat.gallery_category_name}`
-                                                : `[${levelLabel}] ${cat.gallery_category_name}`;
-
-                                        return {
-                                            value: String(cat.id),
-                                            label,
-                                            description: cat.parent_name
-                                                ? `${t('templeGalleryCategory.parentCategory')}: ${cat.parent_name}`
-                                                : undefined,
-                                            rightSection: (
-                                                <Badge
-                                                    size="xs"
-                                                    variant="light"
-                                                    color={cat.depth_level === 1 ? 'blue' : 'teal'}
-                                                >
-                                                    {levelLabel}
-                                                </Badge>
-                                            ),
-                                        };
-                                    })}
+                                placeholder={t(
+                                    'input.placeholders.parentGalleryCategory',
+                                )}
+                                data={parentOptions}
                                 value={form.data.parent_id || null}
                                 error={form.errors.parent_id}
                                 onChange={(nextValue) => {
-                                    form.setData('parent_id', nextValue ?? '');
-                                    if (form.errors.parent_id) {
-                                        form.clearErrors('parent_id');
-                                    }
+                                    form.setField('parent_id', nextValue ?? '');
                                 }}
                                 searchable
                                 clearable
@@ -169,10 +180,7 @@ export default function CategoryForm({
                                 error={form.errors.slug}
                                 description={t('input.helptexts.slug')}
                                 onChange={(event) => {
-                                    form.setData('slug', event.currentTarget.value);
-                                    if (form.errors.slug) {
-                                        form.clearErrors('slug');
-                                    }
+                                    form.setField('slug', event.currentTarget.value);
                                 }}
                             />
                         </Grid.Col>
@@ -184,10 +192,10 @@ export default function CategoryForm({
                                 error={form.errors.description}
                                 maxLength={2000}
                                 onChange={(event) => {
-                                    form.setData('description', event.currentTarget.value);
-                                    if (form.errors.description) {
-                                        form.clearErrors('description');
-                                    }
+                                    form.setField(
+                                        'description',
+                                        event.currentTarget.value,
+                                    );
                                 }}
                             />
                         </Grid.Col>
@@ -201,9 +209,12 @@ export default function CategoryForm({
                                     }
                                     onChange={(files) => {
                                         const nextFile = files[0] ?? null;
-                                        form.setData('cover_image', nextFile);
+                                        form.setField('cover_image', nextFile);
                                         if (nextFile) {
-                                            form.setData('remove_cover_image', false);
+                                            form.setField(
+                                                'remove_cover_image',
+                                                false,
+                                            );
                                         }
                                     }}
                                     accept={APP_DROPZONE_PRESETS.image.accept}
@@ -226,13 +237,28 @@ export default function CategoryForm({
                                             w="100%"
                                             fit="cover"
                                         />
-                                        <Group justify="space-between" align="center" mt="xs" px={4}>
-                                            <Text size="xs" c="dimmed" truncate className="max-w-[85%]">
-                                                {form.data.cover_image instanceof File
+                                        <Group
+                                            justify="space-between"
+                                            align="center"
+                                            mt="xs"
+                                            px={4}
+                                        >
+                                            <Text
+                                                size="xs"
+                                                c="dimmed"
+                                                truncate
+                                                className="max-w-[85%]"
+                                            >
+                                                {form.data.cover_image instanceof
+                                                File
                                                     ? form.data.cover_image.name
                                                     : form.data.cover_image}
                                             </Text>
-                                            <Tooltip label={t('actions.delete')} position="top" withArrow>
+                                            <Tooltip
+                                                label={t('actions.delete')}
+                                                position="top"
+                                                withArrow
+                                            >
                                                 <ActionIcon
                                                     variant="light"
                                                     color="red"
@@ -241,10 +267,18 @@ export default function CategoryForm({
                                                     aria-label={`${t('actions.delete')} ${t('input.labels.coverImage')}`}
                                                     onClick={() => {
                                                         const wasString =
-                                                            typeof form.data.cover_image === 'string';
-                                                        form.setData('cover_image', null);
+                                                            typeof form.data
+                                                                .cover_image ===
+                                                            'string';
+                                                        form.setField(
+                                                            'cover_image',
+                                                            null,
+                                                        );
                                                         if (wasString) {
-                                                            form.setData('remove_cover_image', true);
+                                                            form.setField(
+                                                                'remove_cover_image',
+                                                                true,
+                                                            );
                                                         }
                                                     }}
                                                 >
@@ -263,10 +297,10 @@ export default function CategoryForm({
                                 checked={form.data.is_active}
                                 error={form.errors.is_active}
                                 onChange={(event) => {
-                                    form.setData('is_active', event.currentTarget.checked);
-                                    if (form.errors.is_active) {
-                                        form.clearErrors('is_active');
-                                    }
+                                    form.setField(
+                                        'is_active',
+                                        event.currentTarget.checked,
+                                    );
                                 }}
                             />
                         </Grid.Col>

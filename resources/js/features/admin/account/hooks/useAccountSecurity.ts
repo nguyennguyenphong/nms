@@ -1,11 +1,17 @@
-import { router, useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
-import { useCallback, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { useCallback, useMemo, useState } from 'react';
 
+import {
+    accountPasswordFormSchema,
+    accountTwoFactorFormSchema,
+} from '@/features/admin/account/schemas/accountSchema';
 import type {
+    AccountPasswordFormData,
     AccountSecurityData,
     AccountSecurityUrls,
+    AccountTwoFactorFormData,
 } from '@/features/admin/account/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 export function useAccountSecurity(
     account: AccountSecurityData,
@@ -17,48 +23,59 @@ export function useAccountSecurity(
     );
     const [confirmRevokeAllOpened, setConfirmRevokeAllOpened] = useState(false);
 
-    const passwordForm = useForm({
-        current_password: '',
-        password: '',
-        password_confirmation: '',
-    });
-
-    const twoFactorForm = useForm({
-        two_factor_enabled: account.two_factor_enabled,
-        current_password: '',
-    });
-
-    const handlePasswordSubmit = useCallback(
-        (event: SyntheticEvent) => {
-            event.preventDefault();
-            passwordForm.put(urls.updatePassword, {
-                preserveScroll: true,
-                onSuccess: () => passwordForm.reset(),
-            });
+    const passwordForm = useValidatedInertiaForm<AccountPasswordFormData>({
+        initialValues: {
+            current_password: '',
+            password: '',
+            password_confirmation: '',
         },
+        schema: accountPasswordFormSchema,
+    });
+
+    const twoFactorForm = useValidatedInertiaForm<AccountTwoFactorFormData>({
+        initialValues: {
+            two_factor_enabled: account.two_factor_enabled,
+            current_password: '',
+        },
+        schema: accountTwoFactorFormSchema,
+    });
+
+    const handlePasswordSubmit = useMemo(
+        () =>
+            passwordForm.submitWithValidation({
+                actionUrl: urls.updatePassword,
+                method: 'put',
+                visitOptions: {
+                    onSuccess: () => passwordForm.reset(),
+                },
+            }),
         [passwordForm, urls.updatePassword],
     );
 
-    const handleTwoFactorSubmit = useCallback(
-        (event: SyntheticEvent) => {
-            event.preventDefault();
-            twoFactorForm.put(urls.toggleTwoFactor, {
-                preserveScroll: true,
-                onSuccess: () => twoFactorForm.reset('current_password'),
-            });
-        },
+    const handleTwoFactorSubmit = useMemo(
+        () =>
+            twoFactorForm.submitWithValidation({
+                actionUrl: urls.toggleTwoFactor,
+                method: 'put',
+                visitOptions: {
+                    onSuccess: () => twoFactorForm.reset('current_password'),
+                },
+            }),
         [twoFactorForm, urls.toggleTwoFactor],
     );
 
     const handleRevokeSession = useCallback(
         (sessionId: string, revokeUrl: string) => {
+            if (revokingSessionId !== null) {
+                return;
+            }
             setRevokingSessionId(sessionId);
             router.delete(revokeUrl, {
                 preserveScroll: true,
                 onFinish: () => setRevokingSessionId(null),
             });
         },
-        [],
+        [revokingSessionId],
     );
 
     const openConfirmRevokeAll = useCallback(() => {
@@ -72,6 +89,9 @@ export function useAccountSecurity(
     }, [revokingAll]);
 
     const handleRevokeAllSessions = useCallback(() => {
+        if (revokingAll) {
+            return;
+        }
         setRevokingAll(true);
         router.delete(urls.revokeAllSessions, {
             preserveScroll: true,
@@ -80,7 +100,7 @@ export function useAccountSecurity(
                 setConfirmRevokeAllOpened(false);
             },
         });
-    }, [urls.revokeAllSessions]);
+    }, [revokingAll, urls.revokeAllSessions]);
 
     return {
         passwordForm,

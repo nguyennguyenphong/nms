@@ -1,10 +1,6 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
     DEFAULT_SORT_BY,
     DEFAULT_SORT_DIR,
-    PER_PAGE_OPTIONS,
     QUERY_TO_COLUMN_ACCESSOR,
     SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/permission/constants';
@@ -19,12 +15,11 @@ import type {
     SortDirection,
 } from '@/features/admin/permission/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface PermissionTableProps {
     permissions: PaginatedData<PermissionItem>;
     filters: PermissionFilters;
-    locale: string;
     search: string;
     fetching: boolean;
     hasActiveFilters: boolean;
@@ -39,7 +34,6 @@ interface PermissionTableProps {
 export default function PermissionTable({
     permissions,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -51,63 +45,34 @@ export default function PermissionTable({
     onPageChange,
 }: PermissionTableProps) {
     const { t } = useTranslation();
-    const { numberFormat } = useSystemFormat();
-    const perPage = filters.perPage ?? permissions.per_page ?? 10;
-    const page = filters.page ?? permissions.current_page ?? 1;
-
-    const columnAccessor =
-        QUERY_TO_COLUMN_ACCESSOR[filters.sortBy ?? DEFAULT_SORT_BY] ?? 'updated_at';
-    const sortStatus: DataTableSortStatus<PermissionItem> = {
-        columnAccessor,
-        direction: filters.sortDir ?? DEFAULT_SORT_DIR,
-    };
-
-    const columns = usePermissionColumns({ page, perPage });
+    const columns = usePermissionColumns();
     const additionalColumns = usePermissionAdditionalColumns();
 
     return (
-        <DataTable<PermissionItem>
+        <AdminResourceTable<PermissionItem>
             storeColumnsKey="admin-permissions-columns-v3"
-            records={permissions.data}
+            items={permissions}
+            filters={filters}
             columns={columns}
-            idAccessor="id"
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_COLUMN_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            defaultSortBy={DEFAULT_SORT_BY}
+            defaultSortDir={DEFAULT_SORT_DIR}
             minWidth={720}
-            fetching={fetching}
             emptyTitle={t('permission.table.emptyTitle')}
             emptyDescription={t('permission.table.emptyDescription')}
-            search={{
-                value: search,
-                label: t('permission.table.search'),
-                placeholder: t('permission.table.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch: onSearchSubmit,
-            }}
+            searchLabel={t('permission.table.search')}
+            searchPlaceholder={t('permission.table.placeholderSearch')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onResetFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(nextStatus) => {
-                const mapped =
-                    SORT_ACCESSOR_TO_QUERY[String(nextStatus.columnAccessor)] ??
-                    DEFAULT_SORT_BY;
-                onSortChange(mapped, nextStatus.direction);
-            }}
-            pagination={{
-                page: permissions.current_page,
-                onPageChange,
-                totalRecords: permissions.total,
-                recordsPerPage: permissions.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearchSubmit}
+            onResetFilters={onResetFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

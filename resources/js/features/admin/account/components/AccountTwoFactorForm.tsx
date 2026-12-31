@@ -1,7 +1,8 @@
-import type { InertiaFormProps } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { memo } from 'react';
 
+import type { AccountTwoFactorFormData } from '@/features/admin/account/types';
+import type { ValidatedInertiaFormReturn } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppBadge,
@@ -14,14 +15,9 @@ import {
 import PasswordField from '@/shared/ui/forms/PasswordField';
 import { Icon } from '@/shared/ui/icons/Icon';
 
-interface TwoFactorFormData {
-    two_factor_enabled: boolean;
-    current_password: string;
-}
-
 interface AccountTwoFactorFormProps {
     twoFactorEnabled: boolean;
-    form: InertiaFormProps<TwoFactorFormData>;
+    form: ValidatedInertiaFormReturn<AccountTwoFactorFormData>;
     onSubmit: (event: SyntheticEvent) => void;
 }
 
@@ -48,7 +44,7 @@ function AccountTwoFactorFormComponent({
                             checked={form.data.two_factor_enabled}
                             error={form.errors.two_factor_enabled}
                             onChange={(e) =>
-                                form.setData(
+                                form.setField(
                                     'two_factor_enabled',
                                     e.currentTarget.checked,
                                 )
@@ -73,7 +69,7 @@ function AccountTwoFactorFormComponent({
                         value={form.data.current_password}
                         error={form.errors.current_password}
                         onChange={(e) =>
-                            form.setData(
+                            form.setField(
                                 'current_password',
                                 e.currentTarget.value,
                             )

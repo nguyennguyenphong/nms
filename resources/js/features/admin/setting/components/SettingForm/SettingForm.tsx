@@ -27,7 +27,7 @@ export default function SettingForm({
                     typeOptions={typeOptions}
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

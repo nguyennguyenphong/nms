@@ -12,5 +12,6 @@ export function useTempleMenu({ indexUrl, filters }: UseTempleMenuOptions) {
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

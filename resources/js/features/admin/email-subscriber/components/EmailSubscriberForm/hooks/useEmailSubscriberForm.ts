@@ -1,5 +1,3 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
 import type {
@@ -10,6 +8,8 @@ import {
     getEmailSubscriberFormData,
     serializeEmailSubscriberFormData,
 } from '@/features/admin/email-subscriber/components/EmailSubscriberForm/utils/getEmailSubscriberFormData';
+import { emailSubscriberSchema } from '@/features/admin/email-subscriber/schemas/emailSubscriberSchema';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseEmailSubscriberFormOptions {
     item: EmailSubscriberFormProps['item'];
@@ -20,8 +20,11 @@ export default function useEmailSubscriberForm({
     item,
     actionUrl,
 }: UseEmailSubscriberFormOptions) {
-    const form = useForm<EmailSubscriberFormData>(getEmailSubscriberFormData(item));
-    const { setData, setDefaults, transform } = form;
+    const form = useValidatedInertiaForm<EmailSubscriberFormData>({
+        initialValues: getEmailSubscriberFormData(item),
+        schema: emailSubscriberSchema,
+    });
+    const { setData, setDefaults, transform, submitWithValidation } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
@@ -49,10 +52,11 @@ export default function useEmailSubscriberForm({
         setDefaults(latestData);
     }, [item?.updated_at, setData, setDefaults]);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        form.post(actionUrl, { preserveScroll: true });
-    }
+    const submit = submitWithValidation({
+        actionUrl,
+        method: 'post',
+        visitOptions: { preserveScroll: true },
+    });
 
     return { form, submit };
 }

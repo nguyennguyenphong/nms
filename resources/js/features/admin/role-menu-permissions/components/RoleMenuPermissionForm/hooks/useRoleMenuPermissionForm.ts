@@ -1,9 +1,8 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
-
 import type { RoleMenuPermissionFormValues } from '@/features/admin/role-menu-permissions/components/RoleMenuPermissionForm/types';
 import { getRoleMenuPermissionFormData } from '@/features/admin/role-menu-permissions/components/RoleMenuPermissionForm/utils/getRoleMenuPermissionFormData';
+import { roleMenuPermissionFormSchema } from '@/features/admin/role-menu-permissions/schemas/roleMenuPermissionsSchema';
 import type { RoleMenuPermissionItem } from '@/features/admin/role-menu-permissions/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseRoleMenuPermissionFormOptions {
     item?: RoleMenuPermissionItem;
@@ -16,18 +15,15 @@ export function useRoleMenuPermissionForm({
     actionUrl,
     method = 'post',
 }: UseRoleMenuPermissionFormOptions) {
-    const form = useForm<RoleMenuPermissionFormValues>(
-        getRoleMenuPermissionFormData(item),
-    );
+    const form = useValidatedInertiaForm<RoleMenuPermissionFormValues>({
+        initialValues: getRoleMenuPermissionFormData(item),
+        schema: roleMenuPermissionFormSchema,
+    });
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            form.put(actionUrl);
-            return;
-        }
-        form.post(actionUrl);
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return {
         ...form,

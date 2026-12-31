@@ -364,3 +364,71 @@ export interface ClientBuddhistGroupItem {
     members_count: number;
 }
 
+export interface ClientSelectOption {
+    value: string;
+    label: string;
+}
+
+export interface ClientRefugePeriodItem {
+    id: number;
+    title: string;
+    slug: string;
+    ceremony_date: string | null;
+    ceremony_date_formatted?: string | null;
+    registration_start_at: string | null;
+    registration_end_at: string | null;
+    max_participants: number | null;
+    registered_count: number;
+    remaining_slots: number | null;
+    refuge_master: string | null;
+    location: string | null;
+    description: string | null;
+    is_open: boolean;
+    is_active: boolean;
+}
+
+export interface ClientVolunteerTeamItem {
+    id: number;
+    team_name: string;
+    slug: string;
+    description: string | null;
+    leader_id: string | null;
+    leader_name: string | null;
+    members_count: number;
+    active_members_count?: number;
+    is_active: boolean;
+    is_registration_open?: boolean;
+    is_currently_open?: boolean;
+    max_members?: number | null;
+    remaining_slots?: number | null;
+    created_by?: string | null;
+    updated_by?: string | null;
+    created_at?: string | null;
+    updated_at?: string | null;
+    urls?: {
+        show: string;
+        delete: string;
+    };
+}
+
+export interface ClientMyRetreatRecord {
+    id: number;
+    code: string;
+    retreat_name: string;
+    date: string;
+    location: string;
+    fee_label: string;
+    status: string;
+    status_label: string;
+}
+
+export interface ClientLegalPageData {
+    id?: string;
+    title?: string;
+    slug?: string;
+    content?: string | null;
+    meta_title?: string | null;
+    meta_description?: string | null;
+    version?: string | null;
+}
+

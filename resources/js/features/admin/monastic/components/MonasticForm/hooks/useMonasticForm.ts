@@ -1,5 +1,3 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
 import type {
@@ -10,6 +8,8 @@ import {
     getMonasticFormData,
     serializeMonasticFormData,
 } from '@/features/admin/monastic/components/MonasticForm/utils/getMonasticFormData';
+import { monasticSchema } from '@/features/admin/monastic/schemas/monasticSchema';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseMonasticFormOptions {
     item: MonasticFormProps['item'];
@@ -20,8 +20,11 @@ export default function useMonasticForm({
     item,
     actionUrl,
 }: UseMonasticFormOptions) {
-    const form = useForm<MonasticFormData>(getMonasticFormData(item));
-    const { setData, setDefaults, transform } = form;
+    const form = useValidatedInertiaForm<MonasticFormData>({
+        initialValues: getMonasticFormData(item),
+        schema: monasticSchema,
+    });
+    const { setData, setDefaults, transform, submitWithValidation } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
@@ -49,10 +52,11 @@ export default function useMonasticForm({
         setDefaults(latestData);
     }, [item?.version, item?.avatar, setData, setDefaults]);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        form.post(actionUrl, { preserveScroll: true, forceFormData: true });
-    }
+    const submit = submitWithValidation({
+        actionUrl,
+        method: 'post',
+        visitOptions: { preserveScroll: true, forceFormData: true },
+    });
 
     return { form, submit };
 }
