@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import {
     buildRetreatCategoryActionUrls,
@@ -12,9 +12,9 @@ import {
 import type {
     RetreatCategory,
     RetreatCategoryFilters,
-    RetreatCategorySortBy,
     RetreatCategorySortDirection,
 } from '@/features/admin/retreat-category/types';
+import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 
 interface UseRetreatCategoryProps {
     filters: RetreatCategoryFilters;
@@ -27,110 +27,37 @@ export default function useRetreatCategory({
     indexUrl,
     currentPage,
 }: UseRetreatCategoryProps) {
-    const [prevFilters, setPrevFilters] = useState({
-        search: filters.search,
-        perPage: filters.perPage,
-    });
-    const [search, setSearch] = useState(filters.search ?? '');
-    const [perPage, setPerPage] = useState(String(filters.perPage));
-    const [fetching, setFetching] = useState(false);
-
-    if (
-        prevFilters.search !== filters.search ||
-        prevFilters.perPage !== filters.perPage
-    ) {
-        setPrevFilters({
-            search: filters.search,
-            perPage: filters.perPage,
-        });
-        setSearch(filters.search ?? '');
-        setPerPage(String(filters.perPage));
-    }
-
-    const visitIndex = useCallback(
-        (
-            overrides: Partial<{
-                search: string;
-                sortBy: RetreatCategorySortBy;
-                sortDir: RetreatCategorySortDirection;
-                perPage: number;
-                page: number;
-            }> = {},
-            replace = false,
-        ) => {
-            router.get(
-                indexUrl,
-                {
-                    search: overrides.search ?? search,
-                    sortBy: overrides.sortBy ?? filters.sortBy,
-                    sortDir: overrides.sortDir ?? filters.sortDir,
-                    perPage: overrides.perPage ?? Number(perPage),
-                    page: overrides.page ?? currentPage,
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace,
-                    onStart: () => setFetching(true),
-                    onFinish: () => setFetching(false),
-                },
-            );
+    const resourceFilters = useResourceFilters({
+        indexUrl,
+        filters: {
+            ...filters,
+            page: filters.page ?? currentPage,
         },
-        [indexUrl, search, filters.sortBy, filters.sortDir, perPage, currentPage],
-    );
-
-    const searchCategories = useCallback(() => {
-        visitIndex({ search, page: 1 }, true);
-    }, [visitIndex, search]);
-
-    const resetFilters = useCallback(() => {
-        setSearch('');
-        setPerPage(String(DEFAULT_PER_PAGE));
-        visitIndex(
-            {
-                search: '',
-                sortBy: DEFAULT_SORT_BY,
-                sortDir: DEFAULT_SORT_DIR,
-                perPage: DEFAULT_PER_PAGE,
-                page: 1,
-            },
-            true,
-        );
-    }, [visitIndex]);
+        defaultSortBy: DEFAULT_SORT_BY,
+        defaultSortDir: DEFAULT_SORT_DIR,
+        defaultPerPage: DEFAULT_PER_PAGE,
+        debounceMs: 300,
+    });
 
     const changeSort = useCallback(
         (accessor: string, direction: RetreatCategorySortDirection) => {
             if (!isColumnAccessor(accessor)) {
                 return;
             }
-
-            visitIndex({
-                sortBy: SORT_ACCESSOR_TO_QUERY[accessor],
-                sortDir: direction,
-                page: 1,
-            });
+            resourceFilters.handleSortChange(
+                SORT_ACCESSOR_TO_QUERY[accessor],
+                direction,
+            );
         },
-        [visitIndex],
-    );
-
-    const changePage = useCallback(
-        (page: number) => {
-            visitIndex({ page });
-        },
-        [visitIndex],
-    );
-
-    const changeRecordsPerPage = useCallback(
-        (value: number) => {
-            setPerPage(String(value));
-            visitIndex({ perPage: value, page: 1 });
-        },
-        [visitIndex],
+        [resourceFilters],
     );
 
     const navigateToDetail = useCallback(
         (category: RetreatCategory) => {
-            const { detailUrl } = buildRetreatCategoryActionUrls(indexUrl, category.id);
+            const { detailUrl } = buildRetreatCategoryActionUrls(
+                indexUrl,
+                category.id,
+            );
             router.visit(detailUrl);
         },
         [indexUrl],
@@ -138,30 +65,23 @@ export default function useRetreatCategory({
 
     const navigateToDelete = useCallback(
         (category: RetreatCategory) => {
-            const { deleteConfirmationUrl } = buildRetreatCategoryActionUrls(indexUrl, category.id);
+            const { deleteConfirmationUrl } = buildRetreatCategoryActionUrls(
+                indexUrl,
+                category.id,
+            );
             router.visit(deleteConfirmationUrl);
         },
         [indexUrl],
     );
 
-    const hasActiveFilters = Boolean(
-        filters.search ||
-            filters.sortBy !== DEFAULT_SORT_BY ||
-            filters.sortDir !== DEFAULT_SORT_DIR ||
-            filters.perPage !== DEFAULT_PER_PAGE,
-    );
-
     return {
-        search,
-        setSearch,
-        perPage,
-        fetching,
-        hasActiveFilters,
-        searchCategories,
-        resetFilters,
+        ...resourceFilters,
+        perPage: String(filters.perPage ?? DEFAULT_PER_PAGE),
+        searchCategories: resourceFilters.handleSearchSubmit,
+        resetFilters: resourceFilters.handleResetFilters,
         changeSort,
-        changePage,
-        changeRecordsPerPage,
+        changePage: resourceFilters.handlePageChange,
+        changeRecordsPerPage: resourceFilters.handleRecordsPerPageChange,
         navigateToDetail,
         navigateToDelete,
     };

@@ -2,13 +2,185 @@ import { createInertiaApp, router } from "@inertiajs/react";
 import createServer from "@inertiajs/react/server";
 import { renderToString } from "react-dom/server";
 import { Center, Loader, MantineProvider, Overlay, Stack, Text, createTheme, localStorageColorSchemeManager } from "@mantine/core";
-import { Notifications } from "@mantine/notifications";
+import { Notifications, notifications } from "@mantine/notifications";
 import { Component, Suspense, createContext, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { DatesProvider } from "@mantine/dates";
 import "dayjs/locale/en.js";
 import "dayjs/locale/vi.js";
 import "dayjs/locale/zh-cn.js";
 import { jsx, jsxs } from "react/jsx-runtime";
+// resources/js/shared/errors/normalizeError.ts
+function classifyHttpStatus(status) {
+	if (status === 401 || status === 419) return {
+		kind: "authentication",
+		retryable: false,
+		defaultMessage: "Phiên đăng nhập đã hết hạn. Vui lòng tải lại trang hoặc đăng nhập lại."
+	};
+	if (status === 403) return {
+		kind: "authorization",
+		retryable: false,
+		defaultMessage: "Bạn không có quyền thực hiện thao tác này."
+	};
+	if (status === 404) return {
+		kind: "not_found",
+		retryable: false,
+		defaultMessage: "Không tìm thấy tài nguyên yêu cầu."
+	};
+	if (status === 408 || status === 504) return {
+		kind: "timeout",
+		retryable: true,
+		defaultMessage: "Yêu cầu hết thời gian phản hồi. Vui lòng thử lại."
+	};
+	if (status === 409) return {
+		kind: "conflict",
+		retryable: false,
+		defaultMessage: "Dữ liệu đã được cập nhật bởi phiên khác. Vui lòng tải lại trang."
+	};
+	if (status === 422) return {
+		kind: "validation",
+		retryable: false,
+		defaultMessage: "Dữ liệu gửi lên chưa hợp lệ. Vui lòng kiểm tra lại các trường thông tin."
+	};
+	if (status === 429) return {
+		kind: "rate_limit",
+		retryable: true,
+		defaultMessage: "Thao tác quá nhanh. Vui lòng đợi ít phút rồi thử lại."
+	};
+	if (status >= 500) return {
+		kind: "server",
+		retryable: true,
+		defaultMessage: "Hệ thống đang bận hoặc gặp sự cố tạm thời. Vui lòng thử lại sau."
+	};
+	return {
+		kind: "business",
+		retryable: false,
+		defaultMessage: "Không thể hoàn tất yêu cầu."
+	};
+}
+function normalizeFieldErrors(rawErrors) {
+	if (!rawErrors) return;
+	const normalized = {};
+	for (const [key, value] of Object.entries(rawErrors)) if (typeof value === "string" && value.trim() !== "") normalized[key] = value;
+	else if (Array.isArray(value) && typeof value[0] === "string") normalized[key] = value[0];
+	return Object.keys(normalized).length > 0 ? normalized : void 0;
+}
+function normalizeAppError(error) {
+	if (typeof DOMException !== "undefined" && error instanceof DOMException) {
+		if (error.name === "TimeoutError") return {
+			kind: "timeout",
+			message: "Yêu cầu hết thời gian phản hồi. Vui lòng thử lại.",
+			code: error.name,
+			retryable: true,
+			cause: error
+		};
+		if (error.name === "AbortError") return {
+			kind: "network",
+			message: "Yêu cầu đã bị hủy.",
+			code: error.name,
+			retryable: false,
+			cause: error
+		};
+	}
+	if (error instanceof TypeError) return {
+		kind: "network",
+		message: typeof navigator !== "undefined" && navigator.onLine === false ? "Thiết bị đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng." : "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng.",
+		retryable: true,
+		cause: error
+	};
+	if (typeof error === "object" && error !== null) {
+		const candidate = error;
+		const status = candidate.status ?? candidate.statusCode;
+		if (typeof status === "number") {
+			const classified = classifyHttpStatus(status);
+			return {
+				kind: classified.kind,
+				status,
+				code: candidate.code,
+				message: typeof candidate.message === "string" && candidate.message.trim() !== "" ? candidate.message : classified.defaultMessage,
+				fieldErrors: normalizeFieldErrors(candidate.errors),
+				retryable: classified.retryable,
+				cause: error
+			};
+		}
+		if (candidate.errors) return {
+			kind: "validation",
+			status: 422,
+			message: typeof candidate.message === "string" && candidate.message.trim() !== "" ? candidate.message : "Dữ liệu gửi lên chưa hợp lệ.",
+			fieldErrors: normalizeFieldErrors(candidate.errors),
+			retryable: false,
+			cause: error
+		};
+	}
+	if (error instanceof Error) return {
+		kind: "unknown",
+		message: error.message || "Đã xảy ra lỗi không mong muốn.",
+		retryable: false,
+		cause: error
+	};
+	return {
+		kind: "unknown",
+		message: "Đã xảy ra lỗi không mong muốn.",
+		retryable: false,
+		cause: error
+	};
+}
+// resources/js/shared/errors/GlobalErrorListener.tsx
+var NOTIFICATION_IDS = {
+	network: "global-network-error",
+	offline: "global-offline-status",
+	http: "global-http-error"
+};
+function GlobalErrorListener() {
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		const handleOffline = () => {
+			notifications.show({
+				id: NOTIFICATION_IDS.offline,
+				color: "orange",
+				title: "Mất kết nối mạng",
+				message: "Thiết bị đang ngoại tuyến. Một số thao tác sẽ tạm thời không khả dụng.",
+				autoClose: false
+			});
+		};
+		const handleOnline = () => {
+			notifications.hide(NOTIFICATION_IDS.offline);
+		};
+		const removeNetworkError = router.on("networkError", (event) => {
+			const normalized = normalizeAppError(event.detail.error);
+			if (normalized.code === "AbortError") return;
+			notifications.show({
+				id: NOTIFICATION_IDS.network,
+				color: "red",
+				title: "Lỗi kết nối",
+				message: normalized.message,
+				autoClose: 5e3
+			});
+		});
+		const removeHttpException = router.on("httpException", (event) => {
+			const status = event.detail.response?.status;
+			if (status === 419 || status === 429 || status === 409) {
+				event.preventDefault();
+				const normalized = normalizeAppError({ status });
+				notifications.show({
+					id: NOTIFICATION_IDS.http,
+					color: status === 429 ? "yellow" : "red",
+					title: status === 419 ? "Phiên làm việc hết hạn" : status === 429 ? "Giới hạn tần suất" : "Xung đột dữ liệu",
+					message: normalized.message,
+					autoClose: 6e3
+				});
+			}
+		});
+		window.addEventListener("offline", handleOffline);
+		window.addEventListener("online", handleOnline);
+		return () => {
+			removeNetworkError();
+			removeHttpException();
+			window.removeEventListener("offline", handleOffline);
+			window.removeEventListener("online", handleOnline);
+		};
+	}, []);
+	return null;
+}
 // resources/js/shared/i18n/dateLocale.ts
 var DATE_LOCALE_CONFIGS = {
 	vi: {
@@ -201,8 +373,33 @@ function InertiaLoadingProvider({ children }) {
 		children: [children, loading && /* @__PURE__ */ jsx(LoadingOverlay, {})]
 	});
 }
+// resources/js/shared/storage/safeStorage.ts
+var STORAGE_PREFIX = "nms:v1:";
+function resolveStorage(session = false) {
+	if (typeof window === "undefined") return null;
+	try {
+		return session ? window.sessionStorage : window.localStorage;
+	} catch {
+		return null;
+	}
+}
+function clearUserScopedStorage(scope) {
+	for (const session of [false, true]) {
+		const storage = resolveStorage(session);
+		if (!storage) continue;
+		const prefix = scope ? `${STORAGE_PREFIX}u:${scope}:` : `${STORAGE_PREFIX}u:`;
+		try {
+			const keysToRemove = [];
+			for (let i = 0; i < storage.length; i += 1) {
+				const currentKey = storage.key(i);
+				if (currentKey && currentKey.startsWith(prefix)) keysToRemove.push(currentKey);
+			}
+			for (const targetKey of keysToRemove) storage.removeItem(targetKey);
+		} catch {}
+	}
+}
 // resources/js/shared/ui/feedback/AppErrorBoundary.tsx
-var DefaultErrorFallback = lazy(() => import("./assets/ErrorBoundaryFallback-D7MYgdZ3.js"));
+var DefaultErrorFallback = lazy(() => import("./assets/ErrorBoundaryFallback-DMXdCvZ6.js"));
 var AppErrorBoundary = class extends Component {
 	state = { error: null };
 	static getDerivedStateFromError(error) {
@@ -283,9 +480,13 @@ function AppProviders({ locale = "vi", initialSystemSettings, initialIsAdmin = f
 	const [isAdminPage, setIsAdminPage] = useState(initialIsAdmin);
 	useEffect(() => {
 		if (typeof window === "undefined") return;
+		let previousUserId;
 		const removeListener = router.on("success", (event) => {
 			const componentName = event.detail.page.component;
 			setIsAdminPage(typeof componentName === "string" && componentName.startsWith("admin/"));
+			const currentUserId = event.detail.page.props.admin?.user?.id ?? null;
+			if (previousUserId !== void 0 && previousUserId !== null && previousUserId !== currentUserId) clearUserScopedStorage(String(previousUserId));
+			previousUserId = currentUserId;
 			const nextSettings = event.detail.page.props.systemSettings;
 			if (!nextSettings) return;
 			setSystemSettings((prev) => JSON.stringify(prev) === JSON.stringify(nextSettings) ? prev : nextSettings);
@@ -338,247 +539,233 @@ function AppProviders({ locale = "vi", initialSystemSettings, initialIsAdmin = f
 		forceColorScheme: isAdminPage ? void 0 : "light",
 		children: /* @__PURE__ */ jsx(AppDateLocaleProvider, {
 			locale,
-			children: /* @__PURE__ */ jsxs(InertiaLoadingProvider, { children: [/* @__PURE__ */ jsx(Notifications, { position: "top-right" }), /* @__PURE__ */ jsx(AppErrorBoundary, { children })] })
+			children: /* @__PURE__ */ jsxs(InertiaLoadingProvider, { children: [
+				/* @__PURE__ */ jsx(Notifications, { position: "top-right" }),
+				/* @__PURE__ */ jsx(GlobalErrorListener, {}),
+				/* @__PURE__ */ jsx(AppErrorBoundary, { children })
+			] })
 		})
 	});
 }
 // resources/js/ssr.tsx
 var pages = /* #__PURE__ */ Object.assign({
-	"./pages/admin/account/security.tsx": () => import("./assets/security-CssfFADC.js"),
-	"./pages/admin/account/settings.tsx": () => import("./assets/settings--K3c_VaE.js"),
-	"./pages/admin/activity-log/index.tsx": () => import("./assets/activity-log-CVcmW0gy.js").then((n) => n.t),
-	"./pages/admin/activity-log/show.tsx": () => import("./assets/show-KjxuxmAk.js"),
-	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-8dm-wO_8.js"),
-	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-CHKShvd7.js"),
-	"./pages/admin/auth/login.tsx": () => import("./assets/login-f7wVnnZ8.js"),
-	"./pages/admin/auth/two-factor-challenge.tsx": () => import("./assets/two-factor-challenge-BfuCvpjB.js"),
-	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-Co6Mo1gS.js"),
-	"./pages/admin/buddhist/create.tsx": () => import("./assets/create-BeFHc98_.js"),
-	"./pages/admin/buddhist/delete.tsx": () => import("./assets/delete-ExunPcJs.js"),
-	"./pages/admin/buddhist/index.tsx": () => import("./assets/buddhist-C-l7k4gP.js").then((n) => n.t),
-	"./pages/admin/buddhist/show.tsx": () => import("./assets/show-DmXk-fEo.js"),
-	"./pages/admin/charity-activity/create.tsx": () => import("./assets/create-kkNqtaw4.js"),
-	"./pages/admin/charity-activity/delete.tsx": () => import("./assets/delete-DFY1QEgO.js"),
-	"./pages/admin/charity-activity/index.tsx": () => import("./assets/charity-activity-DOCAnZCe.js").then((n) => n.t),
-	"./pages/admin/charity-activity/show.tsx": () => import("./assets/show-Bs-PlA_K.js"),
-	"./pages/admin/comments/delete.tsx": () => import("./assets/delete-BjFDF1BM.js"),
-	"./pages/admin/comments/index.tsx": () => import("./assets/comments-D-sBCCX3.js").then((n) => n.t),
-	"./pages/admin/comments/show.tsx": () => import("./assets/show-B4XClM2W.js").then((n) => n.t),
-	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-CqrEYHfc.js"),
-	"./pages/admin/dharma-voice/create.tsx": () => import("./assets/create-WsVYKYkx.js"),
-	"./pages/admin/dharma-voice/delete.tsx": () => import("./assets/delete-Do05IHah.js"),
-	"./pages/admin/dharma-voice/index.tsx": () => import("./assets/dharma-voice-DLVTFgSQ.js"),
-	"./pages/admin/dharma-voice/show.tsx": () => import("./assets/show-RKxeoRBT.js"),
-	"./pages/admin/dharma-voice-category/create.tsx": () => import("./assets/create-D9FLZ5iZ.js"),
-	"./pages/admin/dharma-voice-category/delete.tsx": () => import("./assets/delete-BAGGncob.js"),
-	"./pages/admin/dharma-voice-category/index.tsx": () => import("./assets/dharma-voice-category-BPfpK1-W.js"),
-	"./pages/admin/dharma-voice-category/show.tsx": () => import("./assets/show-CUQ7khOk.js"),
-	"./pages/admin/donation/create.tsx": () => import("./assets/create-DXhrv452.js"),
-	"./pages/admin/donation/delete.tsx": () => import("./assets/delete-CMyFNHdV.js"),
-	"./pages/admin/donation/index.tsx": () => import("./assets/donation-CuI4v_oh.js"),
-	"./pages/admin/donation/show.tsx": () => import("./assets/show-6x6I84ic.js"),
-	"./pages/admin/donation-fund/create.tsx": () => import("./assets/create-DEhfS5g9.js"),
-	"./pages/admin/donation-fund/delete.tsx": () => import("./assets/delete-BAieE8vN.js"),
-	"./pages/admin/donation-fund/index.tsx": () => import("./assets/donation-fund-4swHfwc6.js"),
-	"./pages/admin/donation-fund/show.tsx": () => import("./assets/show-CP-erzmy.js"),
-	"./pages/admin/email-subscriber/create.tsx": () => import("./assets/create-BWVLifT8.js"),
-	"./pages/admin/email-subscriber/delete.tsx": () => import("./assets/delete-voFtE97B.js"),
-	"./pages/admin/email-subscriber/index.tsx": () => import("./assets/email-subscriber-Cagq6dt6.js").then((n) => n.t),
-	"./pages/admin/email-subscriber/show.tsx": () => import("./assets/show-Bct9Wr5H.js"),
-	"./pages/admin/export-templates/create.tsx": () => import("./assets/create-CYkuABw9.js"),
-	"./pages/admin/export-templates/delete.tsx": () => import("./assets/delete-BhAyHb_V.js"),
-	"./pages/admin/export-templates/index.tsx": () => import("./assets/export-templates-_GwT-O5a.js").then((n) => n.t),
-	"./pages/admin/export-templates/show.tsx": () => import("./assets/show-CUrOEUyP.js"),
-	"./pages/admin/faqs/create.tsx": () => import("./assets/create-CvelIqZb.js"),
-	"./pages/admin/faqs/delete.tsx": () => import("./assets/delete-CeNNaKSi.js"),
-	"./pages/admin/faqs/index.tsx": () => import("./assets/faqs-CY1fVyl7.js").then((n) => n.t),
-	"./pages/admin/faqs/show.tsx": () => import("./assets/show-C8OSsO-Z.js"),
-	"./pages/admin/monastic/create.tsx": () => import("./assets/create-BZAldvN6.js"),
-	"./pages/admin/monastic/delete.tsx": () => import("./assets/delete-D6SfI3sj.js"),
-	"./pages/admin/monastic/index.tsx": () => import("./assets/monastic-CxXM_cB4.js"),
-	"./pages/admin/monastic/show.tsx": () => import("./assets/show-HzixZ_x0.js"),
-	"./pages/admin/pages/create.tsx": () => import("./assets/create-BxE_MnB9.js"),
-	"./pages/admin/pages/delete.tsx": () => import("./assets/delete-CO-OWzLP.js"),
-	"./pages/admin/pages/index.tsx": () => import("./assets/pages-jB0amUg9.js").then((n) => n.t),
-	"./pages/admin/pages/show.tsx": () => import("./assets/show-BwDYy1kK.js"),
-	"./pages/admin/permission/create.tsx": () => import("./assets/create-Bh2sk-mZ.js"),
-	"./pages/admin/permission/delete.tsx": () => import("./assets/delete-VGMpPBn5.js"),
-	"./pages/admin/permission/index.tsx": () => import("./assets/permission-rjAGTFFc.js").then((n) => n.t),
-	"./pages/admin/permission/show.tsx": () => import("./assets/show-mJ8iGCTi.js"),
-	"./pages/admin/permission-role/create.tsx": () => import("./assets/create-BKOvn7u8.js"),
-	"./pages/admin/permission-role/delete.tsx": () => import("./assets/delete-DLXlJGoO.js"),
-	"./pages/admin/permission-role/index.tsx": () => import("./assets/permission-role-DL8dHA8P.js").then((n) => n.t),
-	"./pages/admin/permission-role/show.tsx": () => import("./assets/show-BSb4OroB.js"),
-	"./pages/admin/retreat/create.tsx": () => import("./assets/create-BX0tArZ4.js"),
-	"./pages/admin/retreat/delete.tsx": () => import("./assets/delete-DQ3zSyEU.js"),
-	"./pages/admin/retreat/index.tsx": () => import("./assets/retreat-CzaYPZWG.js").then((n) => n.t),
-	"./pages/admin/retreat/show.tsx": () => import("./assets/show-BN6lbtGq.js"),
-	"./pages/admin/retreat-category/create.tsx": () => import("./assets/create-BgD6gFTb.js"),
-	"./pages/admin/retreat-category/delete.tsx": () => import("./assets/delete-hAe0pAVY.js"),
-	"./pages/admin/retreat-category/index.tsx": () => import("./assets/retreat-category-BFhtdAOa.js"),
-	"./pages/admin/retreat-category/show.tsx": () => import("./assets/show-CDNVLlaS.js"),
-	"./pages/admin/role/create.tsx": () => import("./assets/create-Ctb9YVQS.js"),
-	"./pages/admin/role/delete.tsx": () => import("./assets/delete-CNsnXlYo.js"),
-	"./pages/admin/role/index.tsx": () => import("./assets/role-oIuqlEg-.js").then((n) => n.t),
-	"./pages/admin/role/show.tsx": () => import("./assets/show-B2nzLxSS.js"),
-	"./pages/admin/role-menu-permissions/create.tsx": () => import("./assets/create-BZV8e5BO.js"),
-	"./pages/admin/role-menu-permissions/delete.tsx": () => import("./assets/delete-D4p3VOmt.js"),
-	"./pages/admin/role-menu-permissions/index.tsx": () => import("./assets/role-menu-permissions-5id4s394.js").then((n) => n.t),
-	"./pages/admin/role-menu-permissions/show.tsx": () => import("./assets/show-Bu5NS1xY.js"),
-	"./pages/admin/role-user/create.tsx": () => import("./assets/create-BIxPJeHh.js"),
-	"./pages/admin/role-user/delete.tsx": () => import("./assets/delete-wfFXRoWE.js"),
-	"./pages/admin/role-user/index.tsx": () => import("./assets/role-user-B6v9gvVK.js").then((n) => n.t),
-	"./pages/admin/role-user/show.tsx": () => import("./assets/show-BwrOz8rO.js"),
-	"./pages/admin/security-log/index.tsx": () => import("./assets/security-log-BKil-Xm4.js").then((n) => n.t),
-	"./pages/admin/security-log/show.tsx": () => import("./assets/show-BO7XvX0U.js"),
-	"./pages/admin/setting/create.tsx": () => import("./assets/create-BZ6ulVB5.js"),
-	"./pages/admin/setting/delete.tsx": () => import("./assets/delete-D0sQruaK.js"),
-	"./pages/admin/setting/index.tsx": () => import("./assets/setting-DsrK8-ls.js").then((n) => n.t),
-	"./pages/admin/setting/show.tsx": () => import("./assets/show-BKAgNt6N.js"),
-	"./pages/admin/temple-abbot/create.tsx": () => import("./assets/create-DF-HkiIF.js"),
-	"./pages/admin/temple-abbot/delete.tsx": () => import("./assets/delete-CMxBmDCm.js"),
-	"./pages/admin/temple-abbot/index.tsx": () => import("./assets/temple-abbot-Cb2VrHXw.js").then((n) => n.t),
-	"./pages/admin/temple-abbot/show.tsx": () => import("./assets/show-CGywuXu7.js"),
-	"./pages/admin/temple-achievements/create.tsx": () => import("./assets/create-Ch4x-WVg.js"),
-	"./pages/admin/temple-achievements/delete.tsx": () => import("./assets/delete-BJELb27I.js"),
-	"./pages/admin/temple-achievements/index.tsx": () => import("./assets/temple-achievements-BcW8bLVV.js").then((n) => n.t),
-	"./pages/admin/temple-achievements/show.tsx": () => import("./assets/show-BmCgxCSy.js"),
-	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-B47bkhVE.js"),
-	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-CJz1pQRb.js"),
-	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-Cj8tbjhA.js").then((n) => n.t),
-	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-Dga7OrTX.js"),
-	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-Bp5RMZP_.js"),
-	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-DB4H10kW.js"),
-	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-BywvPdhA.js"),
-	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-DXb72G4b.js"),
-	"./pages/admin/temple-gallery/create.tsx": () => import("./assets/create-CR5o-3Vs.js"),
-	"./pages/admin/temple-gallery/delete.tsx": () => import("./assets/delete-Dd9aoMee.js"),
-	"./pages/admin/temple-gallery/index.tsx": () => import("./assets/temple-gallery-CvQda2J_.js").then((n) => n.t),
-	"./pages/admin/temple-gallery/show.tsx": () => import("./assets/show-D9H5_Wl1.js"),
-	"./pages/admin/temple-gallery-category/create.tsx": () => import("./assets/create-sPazlqhx.js"),
-	"./pages/admin/temple-gallery-category/delete.tsx": () => import("./assets/delete-8H82zr3x.js"),
-	"./pages/admin/temple-gallery-category/index.tsx": () => import("./assets/temple-gallery-category-DFWU_GNn.js"),
-	"./pages/admin/temple-gallery-category/show.tsx": () => import("./assets/show-B67RCbih.js"),
-	"./pages/admin/temple-heroes/create.tsx": () => import("./assets/create-DI8PYi-N.js"),
-	"./pages/admin/temple-heroes/delete.tsx": () => import("./assets/delete-BA-bjZaQ.js"),
-	"./pages/admin/temple-heroes/index.tsx": () => import("./assets/temple-heroes-CdQ2v-aO.js").then((n) => n.t),
-	"./pages/admin/temple-heroes/show.tsx": () => import("./assets/show-BMbh72R4.js"),
-	"./pages/admin/temple-info/index.tsx": () => import("./assets/temple-info-2LULxFF-.js"),
-	"./pages/admin/temple-menus/create.tsx": () => import("./assets/create-Adl1WvVx.js"),
-	"./pages/admin/temple-menus/delete.tsx": () => import("./assets/delete-DfroCvSB.js"),
-	"./pages/admin/temple-menus/index.tsx": () => import("./assets/temple-menus-yNabXf4U.js").then((n) => n.t),
-	"./pages/admin/temple-menus/show.tsx": () => import("./assets/show-7Y4lS1rh.js"),
-	"./pages/admin/temple-news/create.tsx": () => import("./assets/create-u1NABfO0.js"),
-	"./pages/admin/temple-news/delete.tsx": () => import("./assets/delete-BI1wPqoq.js"),
-	"./pages/admin/temple-news/index.tsx": () => import("./assets/temple-news-hRpkvSz9.js").then((n) => n.t),
-	"./pages/admin/temple-news/show.tsx": () => import("./assets/show-CYZ3VhmW.js"),
-	"./pages/admin/temple-news-category/create.tsx": () => import("./assets/create-LTIOYvim.js"),
-	"./pages/admin/temple-news-category/delete.tsx": () => import("./assets/delete-DKCIe4JO.js"),
-	"./pages/admin/temple-news-category/index.tsx": () => import("./assets/temple-news-category-Cds6fRb3.js"),
-	"./pages/admin/temple-news-category/show.tsx": () => import("./assets/show-CPMjmxuh.js"),
-	"./pages/admin/temple-notification-campaign/create.tsx": () => import("./assets/create-C0_yPv6O.js"),
-	"./pages/admin/temple-notification-campaign/delete.tsx": () => import("./assets/delete-Pp0Bh3ba.js"),
-	"./pages/admin/temple-notification-campaign/index.tsx": () => import("./assets/temple-notification-campaign-DcmNAkvO.js").then((n) => n.t),
-	"./pages/admin/temple-notification-campaign/show.tsx": () => import("./assets/show-D9N0VJHW.js"),
-	"./pages/admin/temple-notification-category/create.tsx": () => import("./assets/create-Zei76pzI.js"),
-	"./pages/admin/temple-notification-category/delete.tsx": () => import("./assets/delete-C-eaNB1t.js"),
-	"./pages/admin/temple-notification-category/index.tsx": () => import("./assets/temple-notification-category-CYhzfrMu.js"),
-	"./pages/admin/temple-notification-category/show.tsx": () => import("./assets/show-BY0c11Te.js"),
-	"./pages/admin/temple-notification-log/delete.tsx": () => import("./assets/delete-D3JHruGa.js"),
-	"./pages/admin/temple-notification-log/index.tsx": () => import("./assets/temple-notification-log-Ci6-7PkW.js").then((n) => n.t),
-	"./pages/admin/temple-notification-log/show.tsx": () => import("./assets/show-DxkchUD8.js"),
-	"./pages/admin/temple-notification-template/create.tsx": () => import("./assets/create-BxPO6uYo.js"),
-	"./pages/admin/temple-notification-template/delete.tsx": () => import("./assets/delete-BInqEf1Q.js"),
-	"./pages/admin/temple-notification-template/index.tsx": () => import("./assets/temple-notification-template-7hoXfOdb.js").then((n) => n.t),
-	"./pages/admin/temple-notification-template/show.tsx": () => import("./assets/show-CIpYhCMU.js"),
-	"./pages/admin/temple-refuge-periods/create.tsx": () => import("./assets/create-Bbe7eu0p.js"),
-	"./pages/admin/temple-refuge-periods/delete.tsx": () => import("./assets/delete-Dh1kkX-4.js"),
-	"./pages/admin/temple-refuge-periods/index.tsx": () => import("./assets/temple-refuge-periods-BmloLy56.js").then((n) => n.t),
-	"./pages/admin/temple-refuge-periods/show.tsx": () => import("./assets/show-BYk1FqX6.js"),
-	"./pages/admin/temple-refuge-registrations/create.tsx": () => import("./assets/create-CniOhKmR.js"),
-	"./pages/admin/temple-refuge-registrations/delete.tsx": () => import("./assets/delete-B7KPaqXx.js"),
-	"./pages/admin/temple-refuge-registrations/index.tsx": () => import("./assets/temple-refuge-registrations-Czp9Auvi.js").then((n) => n.t),
-	"./pages/admin/temple-refuge-registrations/show.tsx": () => import("./assets/show-ChndYycc.js"),
-	"./pages/admin/temple-rule/index.tsx": () => import("./assets/temple-rule-Ch7CxQsw.js"),
-	"./pages/admin/temple-scripture/create.tsx": () => import("./assets/create-BjAs56L3.js"),
-	"./pages/admin/temple-scripture/delete.tsx": () => import("./assets/delete-C2Br-iYw.js"),
-	"./pages/admin/temple-scripture/index.tsx": () => import("./assets/temple-scripture-C6k2djOl.js"),
-	"./pages/admin/temple-scripture/show.tsx": () => import("./assets/show-DcEAl2dX.js"),
-	"./pages/admin/temple-scripture-category/create.tsx": () => import("./assets/create-yADJaoha.js"),
-	"./pages/admin/temple-scripture-category/delete.tsx": () => import("./assets/delete-BluWKjHN.js"),
-	"./pages/admin/temple-scripture-category/index.tsx": () => import("./assets/temple-scripture-category-BfEnU5am.js"),
-	"./pages/admin/temple-scripture-category/show.tsx": () => import("./assets/show-BL5cf7ZC.js"),
-	"./pages/admin/temple-tags/create.tsx": () => import("./assets/create-B-tEpanm.js"),
-	"./pages/admin/temple-tags/delete.tsx": () => import("./assets/delete-CWCIsWYZ.js"),
-	"./pages/admin/temple-tags/index.tsx": () => import("./assets/temple-tags-BIKN13gq.js").then((n) => n.t),
-	"./pages/admin/temple-tags/show.tsx": () => import("./assets/show-Cm5JalnT.js"),
-	"./pages/admin/temple-web-announcements/create.tsx": () => import("./assets/create-Cs9OCgPz.js"),
-	"./pages/admin/temple-web-announcements/delete.tsx": () => import("./assets/delete-BZZkrDdJ.js"),
-	"./pages/admin/temple-web-announcements/index.tsx": () => import("./assets/temple-web-announcements-BRBXlk6a.js").then((n) => n.t),
-	"./pages/admin/temple-web-announcements/show.tsx": () => import("./assets/show-ChoDnLJ1.js"),
-	"./pages/admin/user/create.tsx": () => import("./assets/create-C0nXgqRj.js"),
-	"./pages/admin/user/delete.tsx": () => import("./assets/delete-ByAB8Dxv.js"),
-	"./pages/admin/user/index.tsx": () => import("./assets/user-CQ0C4QUG.js").then((n) => n.t),
-	"./pages/admin/user/show.tsx": () => import("./assets/show-C-NMMHMO.js"),
-	"./pages/admin/user-sessions/index.tsx": () => import("./assets/user-sessions-CnSJggkV.js").then((n) => n.t),
-	"./pages/admin/user-sessions/show.tsx": () => import("./assets/show-C2gkFZxr.js"),
-	"./pages/admin/volunteer-assignments/create.tsx": () => import("./assets/create-DUJ1rA0i.js"),
-	"./pages/admin/volunteer-assignments/delete.tsx": () => import("./assets/delete-DypB1fp8.js"),
-	"./pages/admin/volunteer-assignments/index.tsx": () => import("./assets/volunteer-assignments-C-iljIjj.js").then((n) => n.t),
-	"./pages/admin/volunteer-assignments/show.tsx": () => import("./assets/show-Xg9S5X7C.js"),
-	"./pages/admin/volunteer-team-members/create.tsx": () => import("./assets/create-DP3GwhCe.js"),
-	"./pages/admin/volunteer-team-members/delete.tsx": () => import("./assets/delete-Bgoiw_pN.js"),
-	"./pages/admin/volunteer-team-members/index.tsx": () => import("./assets/volunteer-team-members-DERQ-mb0.js").then((n) => n.t),
-	"./pages/admin/volunteer-team-members/show.tsx": () => import("./assets/show-Bnxwh75j.js"),
-	"./pages/admin/volunteer-teams/create.tsx": () => import("./assets/create-pb_ijM35.js"),
-	"./pages/admin/volunteer-teams/delete.tsx": () => import("./assets/delete-sB-nNlh7.js"),
-	"./pages/admin/volunteer-teams/index.tsx": () => import("./assets/volunteer-teams-CT9JRMi7.js").then((n) => n.t),
-	"./pages/admin/volunteer-teams/show.tsx": () => import("./assets/show-Ck0IrvXb.js"),
-	"./pages/errors/forbidden.tsx": () => import("./assets/forbidden-B9mWkXDX.js"),
-	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-CMtIjwoV.js"),
-	"./pages/errors/not-found.tsx": () => import("./assets/not-found-DIRSpYD8.js"),
-	"./pages/errors/server-error.tsx": () => import("./assets/server-error-C8rsQxEf.js"),
-	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-BI3vs5-Q.js"),
-	"./pages/errors/unauthorized.tsx": () => import("./assets/unauthorized-k5MTaeS2.js"),
-	"./pages/user/account/components/AccountAssignmentsTab.tsx": () => import("./assets/AccountAssignmentsTab-Dimg3Bik.js"),
-	"./pages/user/account/components/AccountCommentsTab.tsx": () => import("./assets/AccountCommentsTab-fjTG1Qs2.js"),
-	"./pages/user/account/components/AccountDonationsTab.tsx": () => import("./assets/AccountDonationsTab-DoAtdLaI.js"),
-	"./pages/user/account/components/AccountFavoritesTab.tsx": () => import("./assets/AccountFavoritesTab-CIGmiEM1.js"),
-	"./pages/user/account/components/AccountProfileTab.tsx": () => import("./assets/AccountProfileTab-DYaFqVy_.js"),
-	"./pages/user/account/components/AccountRefugeCardTab.tsx": () => import("./assets/AccountRefugeCardTab-CP2a16Zj.js"),
-	"./pages/user/account/components/AccountRetreatsTab.tsx": () => import("./assets/AccountRetreatsTab-DL8toCY1.js"),
-	"./pages/user/account/components/AccountSecurityTab.tsx": () => import("./assets/AccountSecurityTab-DC4OtIdt.js"),
-	"./pages/user/account/index.tsx": () => import("./assets/account-Ba9CGVWu.js"),
-	"./pages/user/auth/AuthPages.tsx": () => import("./assets/AuthPages-CJHZS5Gz.js"),
-	"./pages/user/auth/forgot-password.tsx": () => import("./assets/forgot-password-DIfw10sb.js"),
-	"./pages/user/auth/login.tsx": () => import("./assets/login-65rWKst9.js"),
-	"./pages/user/auth/register.tsx": () => import("./assets/register-DqTcP6kV.js"),
-	"./pages/user/auth/reset-password.tsx": () => import("./assets/reset-password-CC59GD5v.js"),
-	"./pages/user/auth/verify-otp.tsx": () => import("./assets/verify-otp-BuHQpfn6.js"),
-	"./pages/user/dharma-voice/index.tsx": () => import("./assets/dharma-voice-C1iC52Hu.js"),
-	"./pages/user/donation/index.tsx": () => import("./assets/donation-DqVG-4Bt.js"),
-	"./pages/user/errors/ClientErrorViews.tsx": () => import("./assets/ClientErrorViews-j_lAMaTC.js"),
-	"./pages/user/faq/index.tsx": () => import("./assets/faq-BpfnN1xt.js"),
-	"./pages/user/gallery/index.tsx": () => import("./assets/gallery-yFNMm_Cp.js"),
-	"./pages/user/home/components/HomeAbbotAndScheduleSection.tsx": () => import("./assets/HomeAbbotAndScheduleSection-DcLV5rqa.js"),
-	"./pages/user/home/components/HomeDharmaAndFundsSection.tsx": () => import("./assets/HomeDharmaAndFundsSection-ClGliXQs.js"),
-	"./pages/user/home/components/HomeDharmaAndScripturesSection.tsx": () => import("./assets/HomeDharmaAndScripturesSection-umDxMX76.js"),
-	"./pages/user/home/components/HomeHeroSection.tsx": () => import("./assets/HomeHeroSection-CsbNC1MD.js"),
-	"./pages/user/home/components/HomeNewsSection.tsx": () => import("./assets/HomeNewsSection-CvR81BFv.js"),
-	"./pages/user/home/components/HomePrayerModal.tsx": () => import("./assets/HomePrayerModal-IsChAA_b.js"),
-	"./pages/user/home/components/HomeQuickActions.tsx": () => import("./assets/HomeQuickActions-C_UT8wqp.js"),
-	"./pages/user/home/components/HomeRetreatsSection.tsx": () => import("./assets/HomeRetreatsSection-DXFZOR1m.js"),
-	"./pages/user/home/index.tsx": () => import("./assets/home-DF-5kNZa.js"),
-	"./pages/user/introduction/index.tsx": () => import("./assets/introduction-PUEEZruH.js"),
-	"./pages/user/legal/privacy.tsx": () => import("./assets/privacy-BCXuPY_U.js"),
-	"./pages/user/legal/terms.tsx": () => import("./assets/terms-BoPN-U-a.js"),
-	"./pages/user/monastic/index.tsx": () => import("./assets/monastic-Dl9pki0G.js"),
-	"./pages/user/news/index.tsx": () => import("./assets/news-B6UR2T6J.js"),
-	"./pages/user/news/show.tsx": () => import("./assets/show-CP4U99En.js"),
-	"./pages/user/refuge-registration/index.tsx": () => import("./assets/refuge-registration-KtVvuVcB.js"),
-	"./pages/user/ritual-retreat/index.tsx": () => import("./assets/ritual-retreat-BTwkX2mt.js"),
-	"./pages/user/search/index.tsx": () => import("./assets/search-DipaRWGO.js"),
-	"./pages/user/volunteer-registration/index.tsx": () => import("./assets/volunteer-registration-Dh0xt0Lw.js")
+	"./pages/admin/account/security.tsx": () => import("./assets/security-BUzQAb3x.js"),
+	"./pages/admin/account/settings.tsx": () => import("./assets/settings-DhK7YHwP.js"),
+	"./pages/admin/activity-log/index.tsx": () => import("./assets/activity-log-C_ziWeQg.js").then((n) => n.t),
+	"./pages/admin/activity-log/show.tsx": () => import("./assets/show-utsxrNjk.js"),
+	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-CgoSfDJb.js"),
+	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password--_j9hwOo.js"),
+	"./pages/admin/auth/login.tsx": () => import("./assets/login-BfWWYejS.js"),
+	"./pages/admin/auth/two-factor-challenge.tsx": () => import("./assets/two-factor-challenge-CsbjyB69.js"),
+	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-IW_6e4ms.js"),
+	"./pages/admin/buddhist/create.tsx": () => import("./assets/create-CI42enbk.js"),
+	"./pages/admin/buddhist/delete.tsx": () => import("./assets/delete-0oaK2lHc.js"),
+	"./pages/admin/buddhist/index.tsx": () => import("./assets/buddhist-C1KdRqqI.js").then((n) => n.t),
+	"./pages/admin/buddhist/show.tsx": () => import("./assets/show-BzghF1im.js"),
+	"./pages/admin/charity-activity/create.tsx": () => import("./assets/create-DcLSk8ef.js"),
+	"./pages/admin/charity-activity/delete.tsx": () => import("./assets/delete-BE7CrnHi.js"),
+	"./pages/admin/charity-activity/index.tsx": () => import("./assets/charity-activity-0Um5GaPm.js").then((n) => n.t),
+	"./pages/admin/charity-activity/show.tsx": () => import("./assets/show-Rm22x9-j.js"),
+	"./pages/admin/comments/delete.tsx": () => import("./assets/delete-BLtCHv_Z.js"),
+	"./pages/admin/comments/index.tsx": () => import("./assets/comments-LvgXo0YH.js").then((n) => n.t),
+	"./pages/admin/comments/show.tsx": () => import("./assets/show-DGE492Yb.js").then((n) => n.t),
+	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-yIP5vlQr.js"),
+	"./pages/admin/dharma-voice/create.tsx": () => import("./assets/create-Cu6tpZ8R.js"),
+	"./pages/admin/dharma-voice/delete.tsx": () => import("./assets/delete-BdIzrX6o.js"),
+	"./pages/admin/dharma-voice/index.tsx": () => import("./assets/dharma-voice-BFXGoXGJ.js").then((n) => n.t),
+	"./pages/admin/dharma-voice/show.tsx": () => import("./assets/show-rwUytIEu.js"),
+	"./pages/admin/dharma-voice-category/create.tsx": () => import("./assets/create-dlAVjjmF.js"),
+	"./pages/admin/dharma-voice-category/delete.tsx": () => import("./assets/delete-BFixyyGa.js"),
+	"./pages/admin/dharma-voice-category/index.tsx": () => import("./assets/dharma-voice-category-DRbKkk77.js"),
+	"./pages/admin/dharma-voice-category/show.tsx": () => import("./assets/show-CLsFGrcl.js"),
+	"./pages/admin/donation/create.tsx": () => import("./assets/create-DEKfbHWi.js"),
+	"./pages/admin/donation/delete.tsx": () => import("./assets/delete-DDkEpQXk.js"),
+	"./pages/admin/donation/index.tsx": () => import("./assets/donation-DtkW0jTS.js"),
+	"./pages/admin/donation/show.tsx": () => import("./assets/show-DYXMtiyA.js"),
+	"./pages/admin/donation-fund/create.tsx": () => import("./assets/create-Cbiqecxx.js"),
+	"./pages/admin/donation-fund/delete.tsx": () => import("./assets/delete-Chyimk9Q.js"),
+	"./pages/admin/donation-fund/index.tsx": () => import("./assets/donation-fund-DMALJrDw.js"),
+	"./pages/admin/donation-fund/show.tsx": () => import("./assets/show-oJxFtpuL.js"),
+	"./pages/admin/email-subscriber/create.tsx": () => import("./assets/create-DWLxnxsT.js"),
+	"./pages/admin/email-subscriber/delete.tsx": () => import("./assets/delete-DAXYpslM.js"),
+	"./pages/admin/email-subscriber/index.tsx": () => import("./assets/email-subscriber-D4rtgq1q.js").then((n) => n.t),
+	"./pages/admin/email-subscriber/show.tsx": () => import("./assets/show-DypvfUCC.js"),
+	"./pages/admin/export-templates/create.tsx": () => import("./assets/create-B4ZEsHdQ.js"),
+	"./pages/admin/export-templates/delete.tsx": () => import("./assets/delete-CpPyk4QR.js"),
+	"./pages/admin/export-templates/index.tsx": () => import("./assets/export-templates-Vzj2N0ey.js").then((n) => n.t),
+	"./pages/admin/export-templates/show.tsx": () => import("./assets/show-D1szgP2N.js"),
+	"./pages/admin/faqs/create.tsx": () => import("./assets/create-DlxSmenE.js"),
+	"./pages/admin/faqs/delete.tsx": () => import("./assets/delete-B02mDh3P.js"),
+	"./pages/admin/faqs/index.tsx": () => import("./assets/faqs-B1omHASq.js").then((n) => n.t),
+	"./pages/admin/faqs/show.tsx": () => import("./assets/show-DqRentaT.js"),
+	"./pages/admin/monastic/create.tsx": () => import("./assets/create-DOI1pZ6b.js"),
+	"./pages/admin/monastic/delete.tsx": () => import("./assets/delete-BgEu1_hk.js"),
+	"./pages/admin/monastic/index.tsx": () => import("./assets/monastic-DKGmnCDH.js").then((n) => n.t),
+	"./pages/admin/monastic/show.tsx": () => import("./assets/show-DxBXLdOd.js"),
+	"./pages/admin/pages/create.tsx": () => import("./assets/create-BWDzzGZp.js"),
+	"./pages/admin/pages/delete.tsx": () => import("./assets/delete-BKI73Vz7.js"),
+	"./pages/admin/pages/index.tsx": () => import("./assets/pages-DB7EsJ6M.js").then((n) => n.t),
+	"./pages/admin/pages/show.tsx": () => import("./assets/show-CyFKzk2j.js"),
+	"./pages/admin/permission/create.tsx": () => import("./assets/create-BRYHovbD.js"),
+	"./pages/admin/permission/delete.tsx": () => import("./assets/delete-5EcdmBYT.js"),
+	"./pages/admin/permission/index.tsx": () => import("./assets/permission-c_6PH7pw.js").then((n) => n.t),
+	"./pages/admin/permission/show.tsx": () => import("./assets/show-BHsyy6da.js"),
+	"./pages/admin/permission-role/create.tsx": () => import("./assets/create-DatKP06K.js"),
+	"./pages/admin/permission-role/delete.tsx": () => import("./assets/delete-BYopCIVl.js"),
+	"./pages/admin/permission-role/index.tsx": () => import("./assets/permission-role-Dwf06joF.js").then((n) => n.t),
+	"./pages/admin/permission-role/show.tsx": () => import("./assets/show-DK6-DjWg.js"),
+	"./pages/admin/retreat/create.tsx": () => import("./assets/create-Boi5V3d1.js"),
+	"./pages/admin/retreat/delete.tsx": () => import("./assets/delete-C1Ima3jx.js"),
+	"./pages/admin/retreat/index.tsx": () => import("./assets/retreat-BSrt1pbI.js").then((n) => n.t),
+	"./pages/admin/retreat/show.tsx": () => import("./assets/show-DSL4L_KQ.js"),
+	"./pages/admin/retreat-category/create.tsx": () => import("./assets/create-4tThhJfi.js"),
+	"./pages/admin/retreat-category/delete.tsx": () => import("./assets/delete-CZQ2CqRj.js"),
+	"./pages/admin/retreat-category/index.tsx": () => import("./assets/retreat-category-BeD0C8GM.js"),
+	"./pages/admin/retreat-category/show.tsx": () => import("./assets/show-bkqTnsED.js"),
+	"./pages/admin/role/create.tsx": () => import("./assets/create-BwxKd1eJ.js"),
+	"./pages/admin/role/delete.tsx": () => import("./assets/delete-DwGnx4DM.js"),
+	"./pages/admin/role/index.tsx": () => import("./assets/role-B8T6BUOf.js").then((n) => n.t),
+	"./pages/admin/role/show.tsx": () => import("./assets/show-DbSLcyqA.js"),
+	"./pages/admin/role-menu-permissions/create.tsx": () => import("./assets/create-JhnB_Pmq.js"),
+	"./pages/admin/role-menu-permissions/delete.tsx": () => import("./assets/delete-DN7NaCvz.js"),
+	"./pages/admin/role-menu-permissions/index.tsx": () => import("./assets/role-menu-permissions-BCDJ6Npq.js").then((n) => n.t),
+	"./pages/admin/role-menu-permissions/show.tsx": () => import("./assets/show-BqwTDWfz.js"),
+	"./pages/admin/role-user/create.tsx": () => import("./assets/create-D3gvk69E.js"),
+	"./pages/admin/role-user/delete.tsx": () => import("./assets/delete-BX2gyQFv.js"),
+	"./pages/admin/role-user/index.tsx": () => import("./assets/role-user-BCz95X96.js").then((n) => n.t),
+	"./pages/admin/role-user/show.tsx": () => import("./assets/show-CyOfjDBl.js"),
+	"./pages/admin/security-log/index.tsx": () => import("./assets/security-log---5nVLPg.js").then((n) => n.t),
+	"./pages/admin/security-log/show.tsx": () => import("./assets/show-Dgvtv1Rm.js"),
+	"./pages/admin/setting/create.tsx": () => import("./assets/create-DO-y87W0.js"),
+	"./pages/admin/setting/delete.tsx": () => import("./assets/delete-YC31Uyym.js"),
+	"./pages/admin/setting/index.tsx": () => import("./assets/setting-D9HhKe6V.js").then((n) => n.t),
+	"./pages/admin/setting/show.tsx": () => import("./assets/show-5PF5D4nh.js"),
+	"./pages/admin/temple-abbot/create.tsx": () => import("./assets/create-BoBODF-j.js"),
+	"./pages/admin/temple-abbot/delete.tsx": () => import("./assets/delete-jwpGbTTF.js"),
+	"./pages/admin/temple-abbot/index.tsx": () => import("./assets/temple-abbot-CdcPm93G.js").then((n) => n.t),
+	"./pages/admin/temple-abbot/show.tsx": () => import("./assets/show-BhJLvFKl.js"),
+	"./pages/admin/temple-achievements/create.tsx": () => import("./assets/create-WlzJYzwY.js"),
+	"./pages/admin/temple-achievements/delete.tsx": () => import("./assets/delete-BBgF1YGk.js"),
+	"./pages/admin/temple-achievements/index.tsx": () => import("./assets/temple-achievements-byl-_JF8.js").then((n) => n.t),
+	"./pages/admin/temple-achievements/show.tsx": () => import("./assets/show-C8fVv5SL.js"),
+	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-U0siPUoh.js"),
+	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-BfZSbjGS.js"),
+	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-BvqRuZBJ.js").then((n) => n.t),
+	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-CepwI1E2.js"),
+	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-CKPtY1fk.js"),
+	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-dNV0zRgh.js"),
+	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-CA7jqhze.js"),
+	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-DZprDGYK.js"),
+	"./pages/admin/temple-gallery/create.tsx": () => import("./assets/create-Cjx7G6hv.js"),
+	"./pages/admin/temple-gallery/delete.tsx": () => import("./assets/delete-Ch4ngT8Y.js"),
+	"./pages/admin/temple-gallery/index.tsx": () => import("./assets/temple-gallery-CYM4Kxxa.js").then((n) => n.t),
+	"./pages/admin/temple-gallery/show.tsx": () => import("./assets/show-Dzw3Oz6H.js"),
+	"./pages/admin/temple-gallery-category/create.tsx": () => import("./assets/create-BdCM0AVH.js"),
+	"./pages/admin/temple-gallery-category/delete.tsx": () => import("./assets/delete-BoJH3ju-.js"),
+	"./pages/admin/temple-gallery-category/index.tsx": () => import("./assets/temple-gallery-category-B-Ubu0tr.js"),
+	"./pages/admin/temple-gallery-category/show.tsx": () => import("./assets/show-BGsT93fT.js"),
+	"./pages/admin/temple-heroes/create.tsx": () => import("./assets/create-Dl526wtg.js"),
+	"./pages/admin/temple-heroes/delete.tsx": () => import("./assets/delete-tV75O4VG.js"),
+	"./pages/admin/temple-heroes/index.tsx": () => import("./assets/temple-heroes-TxqNJ6Dl.js").then((n) => n.t),
+	"./pages/admin/temple-heroes/show.tsx": () => import("./assets/show-BQBhp4CV.js"),
+	"./pages/admin/temple-info/index.tsx": () => import("./assets/temple-info-BI2xmXHm.js"),
+	"./pages/admin/temple-menus/create.tsx": () => import("./assets/create-aR5QtRxP.js"),
+	"./pages/admin/temple-menus/delete.tsx": () => import("./assets/delete-D9Sb7oNt.js"),
+	"./pages/admin/temple-menus/index.tsx": () => import("./assets/temple-menus-BAW5Z6Pe.js").then((n) => n.t),
+	"./pages/admin/temple-menus/show.tsx": () => import("./assets/show-BIOM_mml.js"),
+	"./pages/admin/temple-news/create.tsx": () => import("./assets/create-Cfa9FNjT.js"),
+	"./pages/admin/temple-news/delete.tsx": () => import("./assets/delete-Dlnplkdg.js"),
+	"./pages/admin/temple-news/index.tsx": () => import("./assets/temple-news-CBiAP53x.js").then((n) => n.t),
+	"./pages/admin/temple-news/show.tsx": () => import("./assets/show-Xxh5g3AR.js"),
+	"./pages/admin/temple-news-category/create.tsx": () => import("./assets/create-C3ZMMZtu.js"),
+	"./pages/admin/temple-news-category/delete.tsx": () => import("./assets/delete-Dq6rFeDn.js"),
+	"./pages/admin/temple-news-category/index.tsx": () => import("./assets/temple-news-category-B2JUSYw9.js"),
+	"./pages/admin/temple-news-category/show.tsx": () => import("./assets/show-Dp5amj_J.js"),
+	"./pages/admin/temple-notification-campaign/create.tsx": () => import("./assets/create-CZn77jK4.js"),
+	"./pages/admin/temple-notification-campaign/delete.tsx": () => import("./assets/delete-DBa68WaZ.js"),
+	"./pages/admin/temple-notification-campaign/index.tsx": () => import("./assets/temple-notification-campaign-LggjON74.js").then((n) => n.t),
+	"./pages/admin/temple-notification-campaign/show.tsx": () => import("./assets/show-BabtPAX_.js"),
+	"./pages/admin/temple-notification-category/create.tsx": () => import("./assets/create-D-qrRcxo.js"),
+	"./pages/admin/temple-notification-category/delete.tsx": () => import("./assets/delete-DQlIhWDQ.js"),
+	"./pages/admin/temple-notification-category/index.tsx": () => import("./assets/temple-notification-category-BnRc6AEW.js"),
+	"./pages/admin/temple-notification-category/show.tsx": () => import("./assets/show-CtLja7nV.js"),
+	"./pages/admin/temple-notification-log/delete.tsx": () => import("./assets/delete-xIxnNPia.js"),
+	"./pages/admin/temple-notification-log/index.tsx": () => import("./assets/temple-notification-log-B2oyU-Cy.js").then((n) => n.t),
+	"./pages/admin/temple-notification-log/show.tsx": () => import("./assets/show-7vVePb3z.js"),
+	"./pages/admin/temple-notification-template/create.tsx": () => import("./assets/create-DJWzDK2y.js"),
+	"./pages/admin/temple-notification-template/delete.tsx": () => import("./assets/delete-C45YuYcN.js"),
+	"./pages/admin/temple-notification-template/index.tsx": () => import("./assets/temple-notification-template-BKKE_apr.js").then((n) => n.t),
+	"./pages/admin/temple-notification-template/show.tsx": () => import("./assets/show-F9zXXtVr.js"),
+	"./pages/admin/temple-refuge-periods/create.tsx": () => import("./assets/create-DNMJ0ims.js"),
+	"./pages/admin/temple-refuge-periods/delete.tsx": () => import("./assets/delete-DVS00I7h.js"),
+	"./pages/admin/temple-refuge-periods/index.tsx": () => import("./assets/temple-refuge-periods-CnBHjELa.js").then((n) => n.t),
+	"./pages/admin/temple-refuge-periods/show.tsx": () => import("./assets/show-VqJobDgd.js"),
+	"./pages/admin/temple-refuge-registrations/create.tsx": () => import("./assets/create-B-38v2vG.js"),
+	"./pages/admin/temple-refuge-registrations/delete.tsx": () => import("./assets/delete-BbX7IVZc.js"),
+	"./pages/admin/temple-refuge-registrations/index.tsx": () => import("./assets/temple-refuge-registrations-CV1DMfyM.js").then((n) => n.t),
+	"./pages/admin/temple-refuge-registrations/show.tsx": () => import("./assets/show-BcWCOCnl.js"),
+	"./pages/admin/temple-rule/index.tsx": () => import("./assets/temple-rule-BSu93Suz.js"),
+	"./pages/admin/temple-scripture/create.tsx": () => import("./assets/create-TnHtiZBP.js"),
+	"./pages/admin/temple-scripture/delete.tsx": () => import("./assets/delete-DBZWhryf.js"),
+	"./pages/admin/temple-scripture/index.tsx": () => import("./assets/temple-scripture-B3uj0Xtx.js"),
+	"./pages/admin/temple-scripture/show.tsx": () => import("./assets/show-DHNo1uEK.js"),
+	"./pages/admin/temple-scripture-category/create.tsx": () => import("./assets/create-YH8ZOZtQ.js"),
+	"./pages/admin/temple-scripture-category/delete.tsx": () => import("./assets/delete-VskFGKH4.js"),
+	"./pages/admin/temple-scripture-category/index.tsx": () => import("./assets/temple-scripture-category-vaITGFft.js"),
+	"./pages/admin/temple-scripture-category/show.tsx": () => import("./assets/show-MhBPsHqS.js"),
+	"./pages/admin/temple-tags/create.tsx": () => import("./assets/create-Cm5mWGQw.js"),
+	"./pages/admin/temple-tags/delete.tsx": () => import("./assets/delete-CaEpbtif.js"),
+	"./pages/admin/temple-tags/index.tsx": () => import("./assets/temple-tags-CdfIs5Nt.js").then((n) => n.t),
+	"./pages/admin/temple-tags/show.tsx": () => import("./assets/show-DMoutizo.js"),
+	"./pages/admin/temple-web-announcements/create.tsx": () => import("./assets/create-CrHqFod5.js"),
+	"./pages/admin/temple-web-announcements/delete.tsx": () => import("./assets/delete-YWv42C1N.js"),
+	"./pages/admin/temple-web-announcements/index.tsx": () => import("./assets/temple-web-announcements-Dul_T_3-.js").then((n) => n.t),
+	"./pages/admin/temple-web-announcements/show.tsx": () => import("./assets/show-DK8NWhFZ.js"),
+	"./pages/admin/user/create.tsx": () => import("./assets/create-CEfw5C9n.js"),
+	"./pages/admin/user/delete.tsx": () => import("./assets/delete-DLLbkjWh.js"),
+	"./pages/admin/user/index.tsx": () => import("./assets/user-C0XGnNtP.js").then((n) => n.t),
+	"./pages/admin/user/show.tsx": () => import("./assets/show-D2fh_61G.js"),
+	"./pages/admin/user-sessions/index.tsx": () => import("./assets/user-sessions-PdfI-mwa.js").then((n) => n.t),
+	"./pages/admin/user-sessions/show.tsx": () => import("./assets/show-BEAX_fWk.js"),
+	"./pages/admin/volunteer-assignments/create.tsx": () => import("./assets/create-C7wLOkSC.js"),
+	"./pages/admin/volunteer-assignments/delete.tsx": () => import("./assets/delete-DLFny1EW.js"),
+	"./pages/admin/volunteer-assignments/index.tsx": () => import("./assets/volunteer-assignments-BaLbxNc3.js").then((n) => n.t),
+	"./pages/admin/volunteer-assignments/show.tsx": () => import("./assets/show-Bua7C-tL.js"),
+	"./pages/admin/volunteer-team-members/create.tsx": () => import("./assets/create-CiBQnD2e.js"),
+	"./pages/admin/volunteer-team-members/delete.tsx": () => import("./assets/delete-CTQVDkml.js"),
+	"./pages/admin/volunteer-team-members/index.tsx": () => import("./assets/volunteer-team-members-0DLpF2_Q.js").then((n) => n.t),
+	"./pages/admin/volunteer-team-members/show.tsx": () => import("./assets/show-DShgsIVP.js"),
+	"./pages/admin/volunteer-teams/create.tsx": () => import("./assets/create-Baw9WHLl.js"),
+	"./pages/admin/volunteer-teams/delete.tsx": () => import("./assets/delete-DHxBenoF.js"),
+	"./pages/admin/volunteer-teams/index.tsx": () => import("./assets/volunteer-teams-C10ISO7z.js").then((n) => n.t),
+	"./pages/admin/volunteer-teams/show.tsx": () => import("./assets/show-DdHqLvXN.js"),
+	"./pages/errors/forbidden.tsx": () => import("./assets/forbidden-B9fNegws.js"),
+	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-B-OJ524S.js"),
+	"./pages/errors/not-found.tsx": () => import("./assets/not-found-B03GAweQ.js"),
+	"./pages/errors/server-error.tsx": () => import("./assets/server-error-BVEm97fp.js"),
+	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-Bikl-oK0.js"),
+	"./pages/errors/unauthorized.tsx": () => import("./assets/unauthorized-BnKQELqt.js"),
+	"./pages/user/account/index.tsx": () => import("./assets/account-BeEaTXOx.js"),
+	"./pages/user/auth/forgot-password.tsx": () => import("./assets/forgot-password-vBpgy3rw.js"),
+	"./pages/user/auth/login.tsx": () => import("./assets/login-D8yWV26j.js"),
+	"./pages/user/auth/register.tsx": () => import("./assets/register-Dcx0X-iP.js"),
+	"./pages/user/auth/reset-password.tsx": () => import("./assets/reset-password-Bqkb5XGG.js"),
+	"./pages/user/auth/verify-otp.tsx": () => import("./assets/verify-otp-BoXc1B6g.js"),
+	"./pages/user/dharma-voice/index.tsx": () => import("./assets/dharma-voice-B3grLe-u.js"),
+	"./pages/user/donation/index.tsx": () => import("./assets/donation-CeEgjQ2e.js"),
+	"./pages/user/faq/index.tsx": () => import("./assets/faq-BtNhh7ZX.js"),
+	"./pages/user/gallery/index.tsx": () => import("./assets/gallery-CHapeKO-.js"),
+	"./pages/user/home/index.tsx": () => import("./assets/home-CRBFsspp.js"),
+	"./pages/user/introduction/index.tsx": () => import("./assets/introduction-BOhy-zai.js"),
+	"./pages/user/legal/privacy.tsx": () => import("./assets/privacy-Btm3IUCE.js"),
+	"./pages/user/legal/terms.tsx": () => import("./assets/terms-DpdSfEpL.js"),
+	"./pages/user/monastic/index.tsx": () => import("./assets/monastic-DNP4Ja5q.js"),
+	"./pages/user/news/index.tsx": () => import("./assets/news-B_GeJaLp.js"),
+	"./pages/user/news/show.tsx": () => import("./assets/show-D0_-dJE9.js"),
+	"./pages/user/refuge-registration/index.tsx": () => import("./assets/refuge-registration-CI92wkwQ.js"),
+	"./pages/user/ritual-retreat/index.tsx": () => import("./assets/ritual-retreat-DUONNjfA.js"),
+	"./pages/user/search/index.tsx": () => import("./assets/search-Dcn5nqYN.js"),
+	"./pages/user/volunteer-registration/index.tsx": () => import("./assets/volunteer-registration-DhzTTLU8.js")
 });
 var renderPage = (page) => createInertiaApp({
 	page,

@@ -1,6 +1,3 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
     useTemplateAdditionalColumns,
     useTemplateColumns,
@@ -14,7 +11,7 @@ import type {
     TempleNotificationTemplate,
 } from '@/features/admin/temple-notification-template/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 const QUERY_TO_SORT_ACCESSOR: Record<TemplateSortBy, TemplateColumnAccessor> = {
     id: 'id',
@@ -56,7 +53,6 @@ interface TemplateTableProps {
 export default function TemplateTable({
     templates,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -72,61 +68,38 @@ export default function TemplateTable({
     const rowOffset = (templates.current_page - 1) * templates.per_page;
     const columns = useTemplateColumns({ rowOffset });
     const additionalColumns = useTemplateAdditionalColumns({ onEdit, onDelete });
-    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
-    const sortStatus: DataTableSortStatus<TempleNotificationTemplate> = {
-        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
-        direction: filters.sortDir,
-    };
-
     return (
-        <DataTable
-            columns={columns}
-            records={templates.data}
-            idAccessor="id"
+        <AdminResourceTable<TempleNotificationTemplate>
             storeColumnsKey="admin-temple-notification-template-columns-v1"
+            items={templates}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_SORT_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
             minWidth={780}
-            fetching={fetching}
+            hideIndexColumn
             emptyTitle={t('templeNotificationTemplate.noRecordsFound')}
             emptyDescription={t('templeNotificationTemplate.emptyDescription')}
-            search={{
-                value: search,
-                label: t('templeNotificationTemplate.search'),
-                placeholder: t('templeNotificationTemplate.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            searchLabel={t('templeNotificationTemplate.search')}
+            searchPlaceholder={t(
+                'templeNotificationTemplate.placeholderSearch',
+            )}
+            recordsPerPageLabel={t('templeNotificationTemplate.perPage')}
+            countLabel={t('templeNotificationTemplate.countLabel')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(nextSort) => {
-                const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
-                if (typeof rawSortBy === 'string') {
-                    onSortChange(
-                        SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy,
-                        nextSort.direction,
-                    );
-                }
-            }}
-            pagination={{
-                page: templates.current_page,
-                onPageChange,
-                totalRecords: templates.total,
-                recordsPerPage: templates.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [10, 25, 50, 100],
-                recordsPerPageLabel: t('templeNotificationTemplate.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeNotificationTemplate.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
+            onEdit={onEdit}
+            onDelete={onDelete}
         />
     );
 }

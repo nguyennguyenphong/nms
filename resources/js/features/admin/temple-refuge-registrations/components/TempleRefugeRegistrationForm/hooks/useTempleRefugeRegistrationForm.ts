@@ -1,9 +1,10 @@
-import { useForm } from '@inertiajs/react';
-import { type SyntheticEvent, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { TempleRefugeRegistrationFormValues } from '@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationForm/types';
 import { getTempleRefugeRegistrationFormData } from '@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationForm/utils/getTempleRefugeRegistrationFormData';
+import { templeRefugeRegistrationSchema } from '@/features/admin/temple-refuge-registrations/schemas/templeRefugeRegistrationSchema';
 import type { TempleRefugeRegistrationItem } from '@/features/admin/temple-refuge-registrations/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleRefugeRegistrationFormOptions {
     item?: TempleRefugeRegistrationItem;
@@ -16,9 +17,10 @@ export function useTempleRefugeRegistrationForm({
     actionUrl,
     method = 'post',
 }: UseTempleRefugeRegistrationFormOptions) {
-    const form = useForm<TempleRefugeRegistrationFormValues>(
-        getTempleRefugeRegistrationFormData(item),
-    );
+    const form = useValidatedInertiaForm<TempleRefugeRegistrationFormValues>({
+        initialValues: getTempleRefugeRegistrationFormData(item),
+        schema: templeRefugeRegistrationSchema,
+    });
     const { setData, setDefaults } = form;
     const itemRef = useRef(item);
 
@@ -36,14 +38,10 @@ export function useTempleRefugeRegistrationForm({
         setDefaults(latestData);
     }, [item?.id, item?.updated_at, setData, setDefaults]);
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            form.put(actionUrl, { preserveScroll: true });
-            return;
-        }
-        form.post(actionUrl, { preserveScroll: true });
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return {
         ...form,

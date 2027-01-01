@@ -1,9 +1,6 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
-    PER_PAGE_OPTIONS,
     QUERY_TO_SORT_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/retreat-category/constants';
 import {
     useRetreatCategoryAdditionalColumns,
@@ -16,7 +13,7 @@ import type {
     RetreatCategorySortDirection,
 } from '@/features/admin/retreat-category/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface RetreatCategoryTableProps {
     categories: PaginatedData<RetreatCategory>;
@@ -28,7 +25,10 @@ interface RetreatCategoryTableProps {
     onSearchChange: (value: string) => void;
     onSearch: () => void;
     onClearFilters: () => void;
-    onSortChange: (sortBy: string, direction: RetreatCategorySortDirection) => void;
+    onSortChange: (
+        sortBy: string,
+        direction: RetreatCategorySortDirection,
+    ) => void;
     onPageChange: (page: number) => void;
     onRecordsPerPageChange: (recordsPerPage: number) => void;
     onEdit: (category: RetreatCategory) => void;
@@ -38,7 +38,6 @@ interface RetreatCategoryTableProps {
 export default function RetreatCategoryTable({
     categories,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -54,59 +53,39 @@ export default function RetreatCategoryTable({
     const { t } = useTranslation();
     const rowOffset = (categories.current_page - 1) * categories.per_page;
     const columns = useRetreatCategoryColumns({ rowOffset });
-    const additionalColumns = useRetreatCategoryAdditionalColumns({ onEdit, onDelete });
-    const { numberFormat } = useSystemFormat();
-
-    const sortStatus: DataTableSortStatus<RetreatCategory> = {
-        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
-        direction: filters.sortDir,
-    };
+    const additionalColumns = useRetreatCategoryAdditionalColumns({
+        onEdit,
+        onDelete,
+    });
 
     return (
-        <DataTable
-            columns={columns}
-            records={categories.data}
-            idAccessor="id"
+        <AdminResourceTable<RetreatCategory>
             storeColumnsKey="admin-retreat-category-columns-v1"
+            items={categories}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_SORT_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
             minWidth={720}
-            fetching={fetching}
+            hideIndexColumn
             emptyTitle={t('retreatCategory.noRecordsFound')}
             emptyDescription={t('retreatCategory.emptyDescription')}
-            search={{
-                value: search,
-                label: t('retreatCategory.search'),
-                placeholder: t('retreatCategory.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            searchLabel={t('retreatCategory.search')}
+            searchPlaceholder={t('retreatCategory.placeholderSearch')}
+            recordsPerPageLabel={t('retreatCategory.perPage')}
+            countLabel={t('retreatCategory.countLabel')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const sortBy = status.sortKey ?? status.columnAccessor;
-
-                if (typeof sortBy === 'string') {
-                    onSortChange(sortBy, status.direction);
-                }
-            }}
-            pagination={{
-                page: categories.current_page,
-                onPageChange,
-                totalRecords: categories.total,
-                recordsPerPage: categories.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                recordsPerPageLabel: t('retreatCategory.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('retreatCategory.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
+            onEdit={onEdit}
+            onDelete={onDelete}
         />
     );
 }

@@ -1,13 +1,13 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { VolunteerAssignmentFormData } from '@/features/admin/volunteer-assignments/components/VolunteerAssignmentForm/types';
 import { getVolunteerAssignmentFormData } from '@/features/admin/volunteer-assignments/components/VolunteerAssignmentForm/utils/getVolunteerAssignmentFormData';
+import { volunteerAssignmentSchema } from '@/features/admin/volunteer-assignments/schemas/volunteerAssignmentSchema';
 import type {
     SelectOption,
     VolunteerAssignmentItem,
 } from '@/features/admin/volunteer-assignments/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseVolunteerAssignmentFormOptions {
     item?: VolunteerAssignmentItem;
@@ -93,40 +93,52 @@ export function useVolunteerAssignmentForm({
     const [eventSearch, setEventSearch] = useState('');
     const [buddhistSearch, setBuddhistSearch] = useState('');
 
-    const { data, setData, post, put, processing, errors } =
-        useForm<VolunteerAssignmentFormData>(
-            getVolunteerAssignmentFormData(item),
-        );
+    const form = useValidatedInertiaForm<VolunteerAssignmentFormData>({
+        initialValues: getVolunteerAssignmentFormData(item),
+        schema: volunteerAssignmentSchema,
+    });
 
-    useAsyncSelectSearch(selectOptionsUrl, 'teams', teamSearch, (incoming) =>
-        setDynamicTeams((prev) => mergeOptions(prev, incoming)),
+    const mergeTeams = useCallback(
+        (incoming: SelectOption[]) =>
+            setDynamicTeams((prev) => mergeOptions(prev, incoming)),
+        [],
     );
-    useAsyncSelectSearch(selectOptionsUrl, 'events', eventSearch, (incoming) =>
-        setDynamicEvents((prev) => mergeOptions(prev, incoming)),
+    const mergeEvents = useCallback(
+        (incoming: SelectOption[]) =>
+            setDynamicEvents((prev) => mergeOptions(prev, incoming)),
+        [],
     );
+    const mergeBuddhists = useCallback(
+        (incoming: SelectOption[]) =>
+            setDynamicBuddhists((prev) => mergeOptions(prev, incoming)),
+        [],
+    );
+
+    const buddhistExtraParams = useMemo(
+        () => (form.data.team_id ? { team_id: form.data.team_id } : undefined),
+        [form.data.team_id],
+    );
+
+    useAsyncSelectSearch(selectOptionsUrl, 'teams', teamSearch, mergeTeams);
+    useAsyncSelectSearch(selectOptionsUrl, 'events', eventSearch, mergeEvents);
     useAsyncSelectSearch(
         selectOptionsUrl,
         'buddhists',
         buddhistSearch,
-        (incoming) =>
-            setDynamicBuddhists((prev) => mergeOptions(prev, incoming)),
-        data.team_id ? { team_id: data.team_id } : undefined,
+        mergeBuddhists,
+        buddhistExtraParams,
     );
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            put(actionUrl, { preserveScroll: true });
-            return;
-        }
-        post(actionUrl, { preserveScroll: true });
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return {
-        data,
-        setData,
-        processing,
-        errors,
+        data: form.data,
+        setData: form.setData,
+        processing: form.processing,
+        errors: form.errors,
         dynamicTeams,
         dynamicEvents,
         dynamicBuddhists,

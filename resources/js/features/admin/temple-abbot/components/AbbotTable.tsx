@@ -46,8 +46,10 @@ export default function AbbotTable({
     onPageChange,
 }: AbbotTableProps) {
     const { t } = useTranslation();
-    const rowOffset = (abbots.current_page - 1) * abbots.per_page;
-    const columns = useAbbotColumns({ rowOffset });
+    const columns = useAbbotColumns({
+        page: abbots.current_page,
+        perPage: abbots.per_page,
+    });
     const additionalColumns = useAbbotAdditionalColumns();
 
     return (

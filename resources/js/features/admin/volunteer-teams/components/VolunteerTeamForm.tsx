@@ -20,6 +20,10 @@ import {
 import AppActions from '@/shared/ui/actions/AppActions';
 import DateField from '@/shared/ui/forms/DateField';
 
+interface LeaderOptionsResponse {
+    data?: SelectOption[];
+}
+
 interface VolunteerTeamFormProps {
     item?: VolunteerTeamItem;
     leaderOptions: SelectOption[];
@@ -94,9 +98,8 @@ export default function VolunteerTeamForm({
                 if (!response.ok) {
                     return;
                 }
-                const json = (await response.json()) as {
-                    data?: SelectOption[];
-                };
+                const json =
+                    (await response.json()) as LeaderOptionsResponse;
                 const fetched = json.data ?? [];
                 setDynamicLeaders((prev) => {
                     const map = new Map<string, SelectOption>();

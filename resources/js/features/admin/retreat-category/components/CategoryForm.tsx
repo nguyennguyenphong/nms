@@ -22,6 +22,9 @@ export default function CategoryForm({
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (form.processing || !form.validate()) {
+            return;
+        }
 
         if (item) {
             form.put(actionUrl, {
@@ -49,16 +52,12 @@ export default function CategoryForm({
                                 label={t('input.labels.retreatCategoryName')}
                                 placeholder={t('input.placeholders.retreatCategoryName')}
                                 required
-                                autoFocus
                                 minLength={5}
                                 maxLength={255}
                                 value={form.data.retreat_category_name}
                                 error={form.errors.retreat_category_name}
                                 onChange={(event) => {
-                                    form.setData('retreat_category_name', event.currentTarget.value);
-                                    if (form.errors.retreat_category_name) {
-                                        form.clearErrors('retreat_category_name');
-                                    }
+                                    form.setField('retreat_category_name', event.currentTarget.value);
                                 }}
                             />
                         </Grid.Col>

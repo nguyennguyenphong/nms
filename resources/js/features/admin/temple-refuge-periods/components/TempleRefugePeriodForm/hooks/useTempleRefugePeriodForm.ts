@@ -1,9 +1,10 @@
-import { useForm } from '@inertiajs/react';
-import { type SyntheticEvent, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { TempleRefugePeriodFormValues } from '@/features/admin/temple-refuge-periods/components/TempleRefugePeriodForm/types';
 import { getTempleRefugePeriodFormData } from '@/features/admin/temple-refuge-periods/components/TempleRefugePeriodForm/utils/getTempleRefugePeriodFormData';
+import { templeRefugePeriodSchema } from '@/features/admin/temple-refuge-periods/schemas/templeRefugePeriodSchema';
 import type { TempleRefugePeriodRecord } from '@/features/admin/temple-refuge-periods/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleRefugePeriodFormOptions {
     item?: TempleRefugePeriodRecord;
@@ -16,9 +17,10 @@ export function useTempleRefugePeriodForm({
     actionUrl,
     method = 'post',
 }: UseTempleRefugePeriodFormOptions) {
-    const form = useForm<TempleRefugePeriodFormValues>(
-        getTempleRefugePeriodFormData(item),
-    );
+    const form = useValidatedInertiaForm<TempleRefugePeriodFormValues>({
+        initialValues: getTempleRefugePeriodFormData(item),
+        schema: templeRefugePeriodSchema,
+    });
     const { setData, setDefaults } = form;
     const itemRef = useRef(item);
 
@@ -36,14 +38,10 @@ export function useTempleRefugePeriodForm({
         setDefaults(latestData);
     }, [item?.id, item?.updated_at, setData, setDefaults]);
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            form.put(actionUrl, { preserveScroll: true });
-            return;
-        }
-        form.post(actionUrl, { preserveScroll: true });
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return {
         ...form,

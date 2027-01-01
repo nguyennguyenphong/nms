@@ -11,6 +11,10 @@ import {
 } from '@/shared/ui';
 import MultiSelectField from '@/shared/ui/forms/MultiSelectField';
 
+interface AudienceOptionsResponse {
+    data?: SelectOption[];
+}
+
 interface AnnouncementTargetingSectionProps extends AnnouncementSectionProps {
     audienceTypeOptions: SelectOption[];
     displayChannelOptions: SelectOption[];
@@ -77,9 +81,8 @@ export default function AnnouncementTargetingSection({
                 if (!response.ok) {
                     return;
                 }
-                const json = (await response.json()) as {
-                    data?: SelectOption[];
-                };
+                const json =
+                    (await response.json()) as AudienceOptionsResponse;
                 const fetched = json.data ?? [];
                 if (audienceType === 'roles') {
                     setDynamicRoleOptions((prev) =>
