@@ -76,10 +76,9 @@ export const seoFieldsSchema = z.object({
 });
 
 export const baseCategoryFormSchema = z
-    .object({
+    .looseObject({
         title: categoryTitleSchema,
         slug: optionalSlugSchema,
         description: optionalTextSchema(5000),
         status: z.string().min(1, 'Vui lòng chọn trạng thái.'),
     })
-    .passthrough();

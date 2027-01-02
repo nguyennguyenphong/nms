@@ -81,6 +81,7 @@ export default function DataTableToolbar({
                         <TextField
                             className="min-w-0 flex-1"
                             label={search.label}
+                            autoFocus
                             type="search"
                             name="search"
                             autoComplete="off"

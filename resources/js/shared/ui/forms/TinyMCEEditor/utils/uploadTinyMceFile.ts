@@ -208,12 +208,12 @@ export async function uploadTinyMceImage(options: {
         const url = options.onImageUpload
             ? await options.onImageUpload(file)
             : await uploadEditorFile(
-                  file,
-                  'image',
-                  options.uploadUrl,
-                  options.uploadContext,
-                  maxBytes,
-              );
+                file,
+                'image',
+                options.uploadUrl,
+                options.uploadContext,
+                maxBytes,
+            );
 
         options.validation.addUploadedImageBytes(file.size);
 
@@ -262,12 +262,12 @@ export function openTinyMceFilePicker(options: {
                 kind === 'image' && options.onImageUpload
                     ? await options.onImageUpload(file)
                     : await uploadEditorFile(
-                          file,
-                          kind,
-                          options.uploadUrl,
-                          options.uploadContext,
-                          maxBytes,
-                      );
+                        file,
+                        kind,
+                        options.uploadUrl,
+                        options.uploadContext,
+                        maxBytes,
+                    );
 
             if (kind === 'image') {
                 options.validation.addUploadedImageBytes(file.size);
