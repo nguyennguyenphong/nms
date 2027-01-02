@@ -2,6 +2,7 @@ import type { SortDirection } from '@/features/admin/pages/types';
 
 export const DEFAULT_SORT_BY = 'updatedAt';
 export const DEFAULT_SORT_DIR: SortDirection = 'desc';
+export const DEFAULT_PER_PAGE = 10;
 export const PER_PAGE_OPTIONS = [10, 25, 50, 100];
 
 export const QUERY_TO_COLUMN_ACCESSOR: Record<string, string> = {
@@ -23,7 +24,11 @@ export const SORT_ACCESSOR_TO_QUERY: Record<string, string> = {
     slug: 'slug',
     version: 'version',
     is_active: 'isActive',
+    isActive: 'isActive',
     is_system: 'isSystem',
+    isSystem: 'isSystem',
     created_at: 'createdAt',
+    createdAt: 'createdAt',
     updated_at: 'updatedAt',
+    updatedAt: 'updatedAt',
 };

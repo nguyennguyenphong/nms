@@ -1,11 +1,12 @@
 import { router } from '@inertiajs/react';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import type {
     TempleNewsFilters,
     TempleNewsSortBy,
     TempleNewsSortDirection,
 } from '@/features/admin/temple-news/types';
+import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 
 interface UseTempleNewsProps {
     filters: TempleNewsFilters;
@@ -13,117 +14,61 @@ interface UseTempleNewsProps {
     currentPage: number;
 }
 
-const SORTABLE_COLUMNS = new Set<string>([
-    'title',
-    'slug',
-    'status',
-    'priority_level',
-    'view_count',
-    'published_at',
-    'created_at',
-    'updated_at',
-]);
+export const TEMPLE_NEWS_QUERY_TO_ACCESSOR: Record<string, string> = {
+    title: 'title',
+    slug: 'slug',
+    status: 'status',
+    priority_level: 'priority_level',
+    priorityLevel: 'priority_level',
+    view_count: 'view_count',
+    viewCount: 'view_count',
+    published_at: 'published_at',
+    publishedAt: 'published_at',
+    category_id: 'category_id',
+    categoryId: 'category_id',
+    created_at: 'created_at',
+    createdAt: 'created_at',
+    updated_at: 'updated_at',
+    updatedAt: 'updated_at',
+};
 
-function isSortableColumn(value: string): value is TempleNewsSortBy {
-    return SORTABLE_COLUMNS.has(value);
-}
+export const TEMPLE_NEWS_ACCESSOR_TO_QUERY: Record<string, TempleNewsSortBy> = {
+    title: 'title',
+    slug: 'slug',
+    status: 'status',
+    priority_level: 'priority_level',
+    view_count: 'view_count',
+    published_at: 'published_at',
+    created_at: 'created_at',
+    updated_at: 'updated_at',
+};
 
 export default function useTempleNews({
     filters,
     indexUrl,
     currentPage,
 }: UseTempleNewsProps) {
-    const [prevFilters, setPrevFilters] = useState({
-        search: filters.search,
-        perPage: filters.perPage,
-    });
-    const [search, setSearch] = useState(filters.search ?? '');
-    const [perPage, setPerPage] = useState(String(filters.perPage));
-    const [fetching, setFetching] = useState(false);
-
-    if (
-        prevFilters.search !== filters.search ||
-        prevFilters.perPage !== filters.perPage
-    ) {
-        setPrevFilters({
-            search: filters.search,
-            perPage: filters.perPage,
-        });
-        setSearch(filters.search ?? '');
-        setPerPage(String(filters.perPage));
-    }
-
-    const visitIndex = useCallback(
-        (
-            overrides: Partial<{
-                search: string;
-                sortBy: TempleNewsSortBy;
-                sortDir: TempleNewsSortDirection;
-                perPage: number;
-                page: number;
-            }> = {},
-            replace = false,
-        ) => {
-            router.get(
-                indexUrl,
-                {
-                    search: overrides.search ?? search,
-                    sortBy: overrides.sortBy ?? filters.sortBy,
-                    sortDir: overrides.sortDir ?? filters.sortDir,
-                    perPage: overrides.perPage ?? Number(perPage),
-                    page: overrides.page ?? currentPage,
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace,
-                    onStart: () => setFetching(true),
-                    onFinish: () => setFetching(false),
-                },
-            );
+    const resourceFilters = useResourceFilters({
+        indexUrl,
+        filters: {
+            ...filters,
+            page: filters.page ?? currentPage,
         },
-        [indexUrl, search, filters.sortBy, filters.sortDir, perPage, currentPage],
-    );
-
-    const searchNews = useCallback(() => {
-        visitIndex({ search, page: 1 }, true);
-    }, [visitIndex, search]);
-
-    const resetFilters = useCallback(() => {
-        setSearch('');
-        setPerPage('10');
-        visitIndex(
-            {
-                search: '',
-                sortBy: 'updated_at',
-                sortDir: 'desc',
-                perPage: 10,
-                page: 1,
-            },
-            true,
-        );
-    }, [visitIndex]);
+        defaultSortBy: 'updated_at',
+        defaultSortDir: 'desc',
+        defaultPerPage: 10,
+        debounceMs: 300,
+    });
 
     const changeSort = useCallback(
         (sortBy: string, direction: TempleNewsSortDirection) => {
-            if (!isSortableColumn(sortBy)) {
+            const mapped = TEMPLE_NEWS_ACCESSOR_TO_QUERY[sortBy];
+            if (!mapped) {
                 return;
             }
-            visitIndex({
-                sortBy,
-                sortDir: direction,
-                page: 1,
-            });
+            resourceFilters.handleSortChange(mapped, direction);
         },
-        [visitIndex],
-    );
-
-    const changeRecordsPerPage = useCallback(
-        (value: number) => {
-            setPerPage(String(value));
-            visitIndex({ perPage: value, page: 1 });
-        },
-        [visitIndex],
+        [resourceFilters],
     );
 
     const navigateToDetail = useCallback(
@@ -140,23 +85,14 @@ export default function useTempleNews({
         [indexUrl],
     );
 
-    const hasActiveFilters =
-        Boolean(search.trim() || filters.search?.trim()) ||
-        filters.sortBy !== 'updated_at' ||
-        filters.sortDir !== 'desc' ||
-        Number(perPage) !== 10;
-
     return {
-        search,
-        setSearch,
-        perPage,
-        fetching,
-        hasActiveFilters,
-        searchNews,
-        resetFilters,
+        ...resourceFilters,
+        perPage: String(filters.perPage ?? 10),
+        searchNews: resourceFilters.handleSearchSubmit,
+        resetFilters: resourceFilters.handleResetFilters,
         changeSort,
-        changeRecordsPerPage,
-        visitIndex,
+        changeRecordsPerPage: resourceFilters.handleRecordsPerPageChange,
+        visitIndex: resourceFilters.visit,
         navigateToDetail,
         navigateToDelete,
     };

@@ -1,9 +1,8 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
-
 import type { TempleTagFormValues } from '@/features/admin/temple-tags/components/TempleTagForm/types';
 import { getTempleTagFormData } from '@/features/admin/temple-tags/components/TempleTagForm/utils/getTempleTagFormData';
+import { templeTagSchema } from '@/features/admin/temple-tags/schemas/templeTagSchema';
 import type { TempleTagItem } from '@/features/admin/temple-tags/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleTagFormOptions {
     item?: TempleTagItem;
@@ -16,16 +15,15 @@ export function useTempleTagForm({
     actionUrl,
     method = 'post',
 }: UseTempleTagFormOptions) {
-    const form = useForm<TempleTagFormValues>(getTempleTagFormData(item));
+    const form = useValidatedInertiaForm<TempleTagFormValues>({
+        initialValues: getTempleTagFormData(item),
+        schema: templeTagSchema,
+    });
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            form.put(actionUrl);
-            return;
-        }
-        form.post(actionUrl);
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return {
         ...form,

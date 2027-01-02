@@ -5,27 +5,11 @@ import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import AppText from '@/shared/ui/typography/AppText';
 
-interface UseEmailSubscriberColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function useEmailSubscriberColumns({
-    page,
-    perPage,
-}: UseEmailSubscriberColumnsOptions): DataTableColumn<EmailSubscriberItem>[] {
+export function useEmailSubscriberColumns(): DataTableColumn<EmailSubscriberItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('emailSubscriber.table.index'),
-                width: 68,
-                textAlign: 'center',
-                toggleable: false,
-                render: (_row, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'email',
                 title: t('emailSubscriber.table.email'),
@@ -45,6 +29,6 @@ export function useEmailSubscriberColumns({
                 render: (row) => row.name || '—',
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

@@ -1,9 +1,8 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
-    PER_PAGE_OPTIONS,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_DIR,
     QUERY_TO_SORT_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/temple-scripture-category/constants';
 import {
     useScriptureCategoryAdditionalColumns,
@@ -16,19 +15,21 @@ import type {
     ScriptureCategorySortDirection,
 } from '@/features/admin/temple-scripture-category/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface TempleScriptureCategoryTableProps {
     categories: PaginatedData<ScriptureCategory>;
     filters: ScriptureCategoryFilters;
-    locale: string;
     search: string;
     fetching: boolean;
     hasActiveFilters: boolean;
     onSearchChange: (value: string) => void;
     onSearch: () => void;
     onClearFilters: () => void;
-    onSortChange: (sortBy: string, direction: ScriptureCategorySortDirection) => void;
+    onSortChange: (
+        sortBy: string,
+        direction: ScriptureCategorySortDirection,
+    ) => void;
     onPageChange: (page: number) => void;
     onRecordsPerPageChange: (recordsPerPage: number) => void;
     onEdit: (category: ScriptureCategory) => void;
@@ -38,7 +39,6 @@ interface TempleScriptureCategoryTableProps {
 export default function TempleScriptureCategoryTable({
     categories,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -52,61 +52,40 @@ export default function TempleScriptureCategoryTable({
     onDelete,
 }: TempleScriptureCategoryTableProps) {
     const { t } = useTranslation();
-    const rowOffset = (categories.current_page - 1) * categories.per_page;
-    const columns = useScriptureCategoryColumns({ rowOffset });
-    const additionalColumns = useScriptureCategoryAdditionalColumns({ onEdit, onDelete });
-    const { numberFormat } = useSystemFormat();
-
-    const sortStatus: DataTableSortStatus<ScriptureCategory> = {
-        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
-        direction: filters.sortDir,
-    };
+    const columns = useScriptureCategoryColumns();
+    const additionalColumns = useScriptureCategoryAdditionalColumns();
 
     return (
-        <DataTable
-            columns={columns}
-            records={categories.data}
-            idAccessor="id"
+        <AdminResourceTable<ScriptureCategory>
             storeColumnsKey="admin-temple-scripture-category-columns-v1"
+            items={categories}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_SORT_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            defaultSortBy={DEFAULT_SORT_BY}
+            defaultSortDir={DEFAULT_SORT_DIR}
             minWidth={720}
-            fetching={fetching}
             emptyTitle={t('templeScriptureCategory.noRecordsFound')}
             emptyDescription={t('templeScriptureCategory.emptyDescription')}
-            search={{
-                value: search,
-                label: t('templeScriptureCategory.search'),
-                placeholder: t('templeScriptureCategory.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            recordsPerPageLabel={t('templeScriptureCategory.perPage')}
+            countLabel={t('templeScriptureCategory.countLabel')}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            searchLabel={t('templeScriptureCategory.search')}
+            searchPlaceholder={t(
+                'templeScriptureCategory.placeholderSearch',
+            )}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const sortBy = status.sortKey ?? status.columnAccessor;
-
-                if (typeof sortBy === 'string') {
-                    onSortChange(sortBy, status.direction);
-                }
-            }}
-            pagination={{
-                page: categories.current_page,
-                onPageChange,
-                totalRecords: categories.total,
-                recordsPerPage: categories.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                recordsPerPageLabel: t('templeScriptureCategory.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeScriptureCategory.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

@@ -1,6 +1,3 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
     useLogAdditionalColumns,
     useLogColumns,
@@ -14,7 +11,7 @@ import type {
     TempleNotificationLog,
 } from '@/features/admin/temple-notification-log/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 const QUERY_TO_SORT_ACCESSOR: Record<LogSortBy, LogColumnAccessor> = {
     id: 'id',
@@ -60,7 +57,6 @@ interface LogTableProps {
 export default function LogTable({
     logs,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -76,61 +72,36 @@ export default function LogTable({
     const rowOffset = (logs.current_page - 1) * logs.per_page;
     const columns = useLogColumns({ rowOffset });
     const additionalColumns = useLogAdditionalColumns({ onView, onDelete });
-    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
-    const sortStatus: DataTableSortStatus<TempleNotificationLog> = {
-        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
-        direction: filters.sortDir,
-    };
-
     return (
-        <DataTable
-            columns={columns}
-            records={logs.data}
-            idAccessor="id"
+        <AdminResourceTable<TempleNotificationLog>
             storeColumnsKey="admin-temple-notification-log-columns-v1"
+            items={logs}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_SORT_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
             minWidth={780}
-            fetching={fetching}
+            hideIndexColumn
             emptyTitle={t('templeNotificationLog.noRecordsFound')}
             emptyDescription={t('templeNotificationLog.emptyDescription')}
-            search={{
-                value: search,
-                label: t('templeNotificationLog.search'),
-                placeholder: t('templeNotificationLog.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            searchLabel={t('templeNotificationLog.search')}
+            searchPlaceholder={t('templeNotificationLog.placeholderSearch')}
+            recordsPerPageLabel={t('templeNotificationLog.perPage')}
+            countLabel={t('templeNotificationLog.countLabel')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(nextSort) => {
-                const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
-                if (typeof rawSortBy === 'string') {
-                    onSortChange(
-                        SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy,
-                        nextSort.direction,
-                    );
-                }
-            }}
-            pagination={{
-                page: logs.current_page,
-                onPageChange,
-                totalRecords: logs.total,
-                recordsPerPage: logs.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [10, 25, 50, 100],
-                recordsPerPageLabel: t('templeNotificationLog.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeNotificationLog.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
+            onEdit={onView}
+            onDelete={onDelete}
         />
     );
 }

@@ -1,18 +1,10 @@
 import { Link } from '@inertiajs/react';
-import { Anchor, Badge, Group } from '@mantine/core';
+import { Anchor, Badge } from '@mantine/core';
 import { useMemo } from 'react';
 
 import type { DharmaVoice } from '@/features/admin/dharma-voice/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
-
-interface UseDharmaVoiceAdditionalColumnsProps {
-    onEdit: (voice: DharmaVoice) => void;
-    onDelete: (voice: DharmaVoice) => void;
-}
 
 const STATUS_BADGE_COLORS: Record<string, string> = {
     published: 'green',
@@ -20,10 +12,7 @@ const STATUS_BADGE_COLORS: Record<string, string> = {
     archived: 'red',
 };
 
-export default function useDharmaVoiceAdditionalColumns({
-    onEdit,
-    onDelete,
-}: UseDharmaVoiceAdditionalColumnsProps): DataTableColumn<DharmaVoice>[] {
+export default function useDharmaVoiceAdditionalColumns(): DataTableColumn<DharmaVoice>[] {
     const { t } = useTranslation();
 
     return useMemo(
@@ -139,47 +128,7 @@ export default function useDharmaVoiceAdditionalColumns({
                 defaultToggle: false,
                 render: (voice) => voice.updater_name || '—',
             },
-            {
-                accessor: 'actions',
-                title: t('dharmaVoice.actions'),
-                textAlign: 'right',
-                toggleable: false,
-                render: (voice) => (
-                    <Group justify="flex-end" gap="xs" wrap="nowrap">
-                        <AppTooltip
-                            label={t('overlay.tooltip.edit')}
-                            position="top"
-                            withArrow
-                        >
-                            <AppActionIcon
-                                variant="light"
-                                title={t('actions.edit')}
-                                onClick={() => onEdit(voice)}
-                                aria-label={`${t('actions.edit')}: ${voice.title}`}
-                            >
-                                <Icon name="pencil" size={17} />
-                            </AppActionIcon>
-                        </AppTooltip>
-
-                        <AppTooltip
-                            label={t('overlay.tooltip.delete')}
-                            position="top"
-                            withArrow
-                        >
-                            <AppActionIcon
-                                variant="light"
-                                title={t('actions.delete')}
-                                onClick={() => onDelete(voice)}
-                                color="red"
-                                aria-label={`${t('actions.delete')}: ${voice.title}`}
-                            >
-                                <Icon name="trash" size={17} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    </Group>
-                ),
-            },
         ],
-        [t, onEdit, onDelete],
+        [t],
     );
 }

@@ -1,4 +1,5 @@
 import { useCategoryForm as useSharedCategoryForm } from '@/features/admin/shared/category/useCategoryForm';
+import { templeGalleryCategorySchema } from '@/features/admin/temple-gallery-category/schemas/templeGalleryCategorySchema';
 import type {
     CategoryFormData,
     GalleryCategory,
@@ -13,5 +14,6 @@ export default function useCategoryForm(item?: GalleryCategory) {
         item,
         getCategoryFormData,
         serializeCategoryFormData,
+        templeGalleryCategorySchema,
     );
 }

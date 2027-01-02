@@ -1,4 +1,7 @@
-import { useResourceFilters, type BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import {
+    useResourceFilters,
+    type BaseResourceFilters,
+} from '@/shared/hooks/useResourceFilters';
 
 export function useVolunteerTeam(
     indexUrl: string,
@@ -7,5 +10,6 @@ export function useVolunteerTeam(
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

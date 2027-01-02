@@ -9,26 +9,29 @@ export const DEFAULT_SORT_DIR: DonationFundSortDirection = 'desc';
 export const DEFAULT_PER_PAGE = 10;
 export const PER_PAGE_OPTIONS = [10, 25, 50, 100] as const;
 
-export const SORT_ACCESSOR_TO_QUERY: Record<
-    DonationFundColumnAccessor,
-    DonationFundSortBy
-> = {
+export const SORT_ACCESSOR_TO_QUERY: Record<string, string> = {
     fund_name: 'fundName',
+    fundName: 'fundName',
     slug: 'slug',
     goal_amount: 'goalAmount',
+    goalAmount: 'goalAmount',
     raised_amount: 'raisedAmount',
+    raisedAmount: 'raisedAmount',
     start_date: 'startDate',
+    startDate: 'startDate',
     end_date: 'endDate',
+    endDate: 'endDate',
     is_active: 'isActive',
+    isActive: 'isActive',
     display_order: 'displayOrder',
+    displayOrder: 'displayOrder',
     created_at: 'createdAt',
+    createdAt: 'createdAt',
     updated_at: 'updatedAt',
+    updatedAt: 'updatedAt',
 };
 
-export const QUERY_TO_SORT_ACCESSOR: Record<
-    string,
-    DonationFundColumnAccessor
-> = {
+export const QUERY_TO_SORT_ACCESSOR: Record<string, string> = {
     fundName: 'fund_name',
     fund_name: 'fund_name',
     slug: 'slug',
@@ -53,5 +56,5 @@ export const QUERY_TO_SORT_ACCESSOR: Record<
 export function isColumnAccessor(
     value: string,
 ): value is DonationFundColumnAccessor {
-    return Object.prototype.hasOwnProperty.call(SORT_ACCESSOR_TO_QUERY, value);
+    return Object.hasOwn(SORT_ACCESSOR_TO_QUERY, value);
 }

@@ -1,11 +1,12 @@
-import { useForm } from '@inertiajs/react';
-import { useEffect, useRef, type SyntheticEvent } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type {
     CharityActivityFormData,
     CharityActivityFormProps,
 } from '@/features/admin/charity-activity/components/CharityActivityForm/types';
 import { getCharityActivityFormData } from '@/features/admin/charity-activity/components/CharityActivityForm/utils/getCharityActivityFormData';
+import { charityActivitySchema } from '@/features/admin/charity-activity/schemas/charityActivitySchema';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseCharityActivityFormOptions {
     item: CharityActivityFormProps['item'];
@@ -58,13 +59,20 @@ export default function useCharityActivityForm({
     item,
     actionUrl,
 }: UseCharityActivityFormOptions) {
-    const form = useForm<CharityActivityFormData>(getCharityActivityFormData(item));
-    const { setData, setDefaults } = form;
+    const form = useValidatedInertiaForm<CharityActivityFormData>({
+        initialValues: getCharityActivityFormData(item),
+        schema: charityActivitySchema,
+    });
+    const { setData, setDefaults, transform, submitWithValidation } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
         itemRef.current = item;
     }, [item]);
+
+    useEffect(() => {
+        transform((data) => serializePayload(data, Boolean(itemRef.current)));
+    }, [transform]);
 
     useEffect(() => {
         const currentItem = itemRef.current;
@@ -77,12 +85,11 @@ export default function useCharityActivityForm({
         setDefaults(latestData);
     }, [item?.version, setData, setDefaults]);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        form.transform((data) => serializePayload(data, Boolean(item)));
-        form.post(actionUrl, { preserveScroll: true, forceFormData: true });
-    }
+    const submit = submitWithValidation({
+        actionUrl,
+        method: 'post',
+        visitOptions: { preserveScroll: true, forceFormData: true },
+    });
 
     return {
         form,

@@ -15,5 +15,6 @@ export default function useTempleHero({
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

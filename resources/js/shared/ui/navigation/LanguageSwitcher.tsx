@@ -61,7 +61,7 @@ export default function LanguageSwitcher({
                     aria-label={label}
                     className="inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap transition-colors hover:bg-[var(--mantine-color-default-hover)]"
                     style={{
-                        height: 36,
+                        height: 34,
                         padding: '0 12px',
                         borderRadius: 'var(--mantine-radius-default)',
                         border: '1px solid var(--mantine-color-default-border)',

@@ -1,9 +1,6 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
-    PER_PAGE_OPTIONS,
     QUERY_TO_COLUMN_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/retreat/constants';
 import {
     useRetreatAdditionalColumns,
@@ -16,7 +13,7 @@ import type {
     RetreatSortDirection,
 } from '@/features/admin/retreat/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface RetreatTableProps {
     retreats: PaginatedData<Retreat>;
@@ -54,59 +51,40 @@ export default function RetreatTable({
     const { t } = useTranslation();
     const rowOffset = (retreats.current_page - 1) * retreats.per_page;
     const columns = useRetreatColumns({ rowOffset });
-    const additionalColumns = useRetreatAdditionalColumns({ locale, onEdit, onDelete });
-    const { numberFormat } = useSystemFormat();
-
-    const sortStatus: DataTableSortStatus<Retreat> = {
-        columnAccessor: QUERY_TO_COLUMN_ACCESSOR[filters.sortBy] ?? 'updated_at',
-        direction: filters.sortDir,
-    };
+    const additionalColumns = useRetreatAdditionalColumns({
+        locale,
+        onEdit,
+        onDelete,
+    });
 
     return (
-        <DataTable
-            columns={columns}
-            records={retreats.data}
-            idAccessor="id"
+        <AdminResourceTable<Retreat>
             storeColumnsKey="admin-retreat-columns-v1"
+            items={retreats}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_COLUMN_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
             minWidth={720}
-            fetching={fetching}
+            hideIndexColumn
             emptyTitle={t('retreat.emptyTitle')}
             emptyDescription={t('retreat.emptyDescription')}
-            search={{
-                value: search,
-                label: t('retreat.search'),
-                placeholder: t('retreat.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            searchLabel={t('retreat.search')}
+            searchPlaceholder={t('retreat.placeholderSearch')}
+            recordsPerPageLabel={t('retreat.perPage')}
+            countLabel={t('retreat.countLabel')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const sortBy = status.sortKey ?? status.columnAccessor;
-
-                if (typeof sortBy === 'string') {
-                    onSortChange(sortBy, status.direction);
-                }
-            }}
-            pagination={{
-                page: retreats.current_page,
-                onPageChange,
-                totalRecords: retreats.total,
-                recordsPerPage: retreats.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                recordsPerPageLabel: t('retreat.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('retreat.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
+            onEdit={onEdit}
+            onDelete={onDelete}
         />
     );
 }

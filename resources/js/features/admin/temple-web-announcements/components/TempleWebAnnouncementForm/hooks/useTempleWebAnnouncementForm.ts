@@ -1,10 +1,11 @@
-import { router, useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
 import type { TempleWebAnnouncementFormData } from '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementForm/types';
 import { getTempleWebAnnouncementFormData } from '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementForm/utils/getTempleWebAnnouncementFormData';
+import { templeWebAnnouncementSchema } from '@/features/admin/temple-web-announcements/schemas/templeWebAnnouncementSchema';
 import type { TempleWebAnnouncementItem } from '@/features/admin/temple-web-announcements/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleWebAnnouncementFormOptions {
     item?: TempleWebAnnouncementItem;
@@ -21,22 +22,18 @@ export function useTempleWebAnnouncementForm({
 }: UseTempleWebAnnouncementFormOptions) {
     const [dispatching, setDispatching] = useState(false);
 
-    const { data, setData, post, put, processing, errors } =
-        useForm<TempleWebAnnouncementFormData>(
-            getTempleWebAnnouncementFormData(item),
-        );
+    const form = useValidatedInertiaForm<TempleWebAnnouncementFormData>({
+        initialValues: getTempleWebAnnouncementFormData(item),
+        schema: templeWebAnnouncementSchema,
+    });
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            put(actionUrl);
-            return;
-        }
-        post(actionUrl);
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     const handleDispatchNow = () => {
-        if (!dispatchUrl) {
+        if (!dispatchUrl || dispatching) {
             return;
         }
         setDispatching(true);
@@ -50,10 +47,10 @@ export function useTempleWebAnnouncementForm({
     };
 
     return {
-        data,
-        setData,
-        processing,
-        errors,
+        data: form.data,
+        setData: form.setData,
+        processing: form.processing,
+        errors: form.errors,
         dispatching,
         handleSubmit,
         handleDispatchNow,

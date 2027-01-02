@@ -1,24 +1,40 @@
-import { ActionIcon, Anchor, Box, FileInput, Grid, Group, Image, Stack, Text } from '@mantine/core';
-import type { InertiaFormProps } from '@inertiajs/react';
+import {
+    ActionIcon,
+    Anchor,
+    Box,
+    FileInput,
+    Grid,
+    Group,
+    Image,
+    Stack,
+    Text,
+} from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { useEffect, useMemo } from 'react';
 
 import type { DharmaVoiceFormData } from '@/features/admin/dharma-voice/components/DharmaVoiceForm/types';
 import type { SelectOption } from '@/features/admin/dharma-voice/types';
+import type { ValidatedInertiaFormReturn } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
-import AppDropzone, { APP_DROPZONE_PRESETS } from '@/shared/ui/forms/AppDropzone';
+import AppDropzone, {
+    APP_DROPZONE_PRESETS,
+} from '@/shared/ui/forms/AppDropzone';
 import SelectField from '@/shared/ui/forms/SelectField';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import Tooltip from '@/shared/ui/overlays/Tooltip';
 
 interface DharmaVoiceMediaSectionProps {
-    form: InertiaFormProps<DharmaVoiceFormData>;
+    form: ValidatedInertiaFormReturn<DharmaVoiceFormData>;
     mediaTypes: SelectOption[];
 }
 
 function resolveExistingUrl(path: string): string {
-    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
+    if (
+        path.startsWith('http://') ||
+        path.startsWith('https://') ||
+        path.startsWith('/')
+    ) {
         return path;
     }
 
@@ -52,7 +68,8 @@ export default function DharmaVoiceMediaSection({
         };
     }, [previewUrl]);
 
-    const isMediaBased = form.data.type === 'video' || form.data.type === 'audio';
+    const isMediaBased =
+        form.data.type === 'video' || form.data.type === 'audio';
     const isTextType = form.data.type === 'text';
     const acceptedMediaExtensions = isTextType
         ? '.pdf'
@@ -76,23 +93,31 @@ export default function DharmaVoiceMediaSection({
                     <Grid.Col span={{ base: 12, md: isMediaBased ? 4 : 12 }}>
                         <SelectField
                             label={t('input.labels.dharmaVoiceType')}
-                            placeholder={t('input.placeholders.dharmaVoiceType')}
+                            placeholder={t(
+                                'input.placeholders.dharmaVoiceType',
+                            )}
                             required
                             data={mediaTypes}
                             value={form.data.type}
                             error={form.errors.type}
                             onChange={(value) => {
                                 const nextType = value ?? 'video';
-                                form.setData('type', nextType);
+                                form.setField('type', nextType);
                                 if (nextType === 'text') {
-                                    form.setData('media_url', '');
-                                    form.setData('media_file', null);
-                                    form.setData('remove_media_file', true);
-                                    form.setData('duration', '');
-                                    form.clearErrors('media_url', 'media_file', 'duration');
-                                }
-                                if (form.errors.type) {
-                                    form.clearErrors('type');
+                                    form.setField('media_url', '');
+                                    form.setField('media_file', null);
+                                    form.setField('remove_media_file', true);
+                                    form.setField('duration', '');
+                                    form.clearErrors(
+                                        'media_url',
+                                        'media_file',
+                                        'duration',
+                                    );
+                                    form.clearClientErrors(
+                                        'media_url',
+                                        'media_file',
+                                        'duration',
+                                    );
                                 }
                             }}
                         />
@@ -105,12 +130,12 @@ export default function DharmaVoiceMediaSection({
                                 maxLength={500}
                                 value={form.data.media_url}
                                 error={form.errors.media_url}
-                                onChange={(event) => {
-                                    form.setData('media_url', event.currentTarget.value);
-                                    if (form.errors.media_url) {
-                                        form.clearErrors('media_url');
-                                    }
-                                }}
+                                onChange={(event) =>
+                                    form.setField(
+                                        'media_url',
+                                        event.currentTarget.value,
+                                    )
+                                }
                             />
                         </Grid.Col>
                     )}
@@ -123,20 +148,20 @@ export default function DharmaVoiceMediaSection({
                             accept={acceptedMediaExtensions}
                             clearable
                             onChange={(file) => {
-                                form.setData('media_file', file);
-                                form.setData(
+                                form.setField('media_file', file);
+                                form.setField(
                                     'remove_media_file',
-                                    file === null && Boolean(form.data.media_url),
+                                    file === null &&
+                                        Boolean(form.data.media_url),
                                 );
-                                if (form.errors.media_file) {
-                                    form.clearErrors('media_file');
-                                }
                             }}
                         />
                         {hasStoredMediaFile && (
                             <Group mt="xs" gap="xs" align="center">
                                 <Anchor
-                                    href={resolveExistingUrl(form.data.media_url)}
+                                    href={resolveExistingUrl(
+                                        form.data.media_url,
+                                    )}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     size="xs"
@@ -149,8 +174,11 @@ export default function DharmaVoiceMediaSection({
                                         color="red"
                                         variant="light"
                                         onClick={() => {
-                                            form.setData('media_url', '');
-                                            form.setData('remove_media_file', true);
+                                            form.setField('media_url', '');
+                                            form.setField(
+                                                'remove_media_file',
+                                                true,
+                                            );
                                         }}
                                     >
                                         <IconX size={12} />
@@ -168,16 +196,17 @@ export default function DharmaVoiceMediaSection({
                             maxFiles={1}
                             multiple={false}
                             showFileList={false}
-                            value={thumbnailValue instanceof File ? [thumbnailValue] : []}
+                            value={
+                                thumbnailValue instanceof File
+                                    ? [thumbnailValue]
+                                    : []
+                            }
                             error={form.errors.thumbnail}
                             onChange={(files) => {
                                 const file = files[0] ?? null;
-                                form.setData('thumbnail', file);
+                                form.setField('thumbnail', file);
                                 if (file) {
-                                    form.setData('remove_thumbnail', false);
-                                }
-                                if (form.errors.thumbnail) {
-                                    form.clearErrors('thumbnail');
+                                    form.setField('remove_thumbnail', false);
                                 }
                             }}
                         />
@@ -200,8 +229,14 @@ export default function DharmaVoiceMediaSection({
                                             top={4}
                                             right={4}
                                             onClick={() => {
-                                                form.setData('thumbnail', null);
-                                                form.setData('remove_thumbnail', true);
+                                                form.setField(
+                                                    'thumbnail',
+                                                    null,
+                                                );
+                                                form.setField(
+                                                    'remove_thumbnail',
+                                                    true,
+                                                );
                                             }}
                                         >
                                             <IconX size={12} />
@@ -209,7 +244,9 @@ export default function DharmaVoiceMediaSection({
                                     </Tooltip>
                                 </Box>
                                 <Text size="xs" c="dimmed">
-                                    {thumbnailValue instanceof File ? thumbnailValue.name : String(thumbnailValue)}
+                                    {thumbnailValue instanceof File
+                                        ? thumbnailValue.name
+                                        : String(thumbnailValue)}
                                 </Text>
                             </Group>
                         )}

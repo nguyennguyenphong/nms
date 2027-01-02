@@ -24,7 +24,7 @@ export class AppErrorBoundary extends Component<
     AppErrorBoundaryProps,
     AppErrorBoundaryState
 > {
-    state: AppErrorBoundaryState = {
+    override state: AppErrorBoundaryState = {
         error: null,
     };
 
@@ -32,7 +32,7 @@ export class AppErrorBoundary extends Component<
         return { error };
     }
 
-    componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
         this.props.onError?.(error, errorInfo);
     }
 
@@ -40,7 +40,7 @@ export class AppErrorBoundary extends Component<
         this.setState({ error: null });
     };
 
-    render(): ReactNode {
+    override render(): ReactNode {
         if (this.state.error) {
             if (this.props.fallback !== undefined) {
                 return this.props.fallback;

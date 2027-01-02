@@ -1,9 +1,10 @@
-import { useForm } from '@inertiajs/react';
-import { type SyntheticEvent, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { ExportTemplateFormValues } from '@/features/admin/export-templates/components/ExportTemplateForm/types';
 import { getExportTemplateFormData } from '@/features/admin/export-templates/components/ExportTemplateForm/utils/getExportTemplateFormData';
+import { exportTemplateFormSchema } from '@/features/admin/export-templates/schemas/exportTemplatesSchema';
 import type { ExportTemplateItem } from '@/features/admin/export-templates/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseExportTemplateFormOptions {
     item?: ExportTemplateItem;
@@ -16,10 +17,11 @@ export function useExportTemplateForm({
     actionUrl,
     method = 'post',
 }: UseExportTemplateFormOptions) {
-    const form = useForm<ExportTemplateFormValues>(
-        getExportTemplateFormData(item),
-    );
-    const { setData, setDefaults } = form;
+    const form = useValidatedInertiaForm<ExportTemplateFormValues>({
+        initialValues: getExportTemplateFormData(item),
+        schema: exportTemplateFormSchema,
+    });
+    const { setData, setDefaults, clearClientErrors } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
@@ -34,16 +36,13 @@ export function useExportTemplateForm({
         const latestData = getExportTemplateFormData(currentItem);
         setData(latestData);
         setDefaults(latestData);
-    }, [item?.id, item?.updated_at, setData, setDefaults]);
+        clearClientErrors();
+    }, [clearClientErrors, item?.id, item?.updated_at, setData, setDefaults]);
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            form.put(actionUrl, { preserveScroll: true });
-            return;
-        }
-        form.post(actionUrl, { preserveScroll: true });
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return {
         ...form,

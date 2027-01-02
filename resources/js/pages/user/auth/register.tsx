@@ -1,10 +1,1 @@
-import { RegisterView } from '@/pages/user/auth/AuthPages';
-import ClientPortalShell from '@/shared/layouts/user/ClientPortalShell';
-
-export default function RegisterPage() {
-    return (
-        <ClientPortalShell initialRoute="register">
-            <RegisterView />
-        </ClientPortalShell>
-    );
-}
+export { default } from '@/features/user/pages/auth/RegisterPage';

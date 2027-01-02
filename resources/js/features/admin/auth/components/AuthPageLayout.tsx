@@ -30,7 +30,7 @@ export default function AuthPageLayout({
     description,
     children,
 }: AuthPageLayoutProps) {
-    const { admin, locale, localeOptions } = usePage().props;;
+    const { admin, locale, localeOptions } = usePage().props;
     const { t } = useTranslation();
 
     return (

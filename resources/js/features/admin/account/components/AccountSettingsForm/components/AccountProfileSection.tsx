@@ -1,10 +1,10 @@
-import type { InertiaFormProps } from '@inertiajs/react';
 import { memo, useMemo } from 'react';
 
 import type {
     AccountSettingsData,
     AccountSettingsFormData,
 } from '@/features/admin/account/types';
+import type { ValidatedInertiaFormReturn } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppAvatar,
@@ -18,7 +18,7 @@ import {
 
 interface AccountProfileSectionProps {
     account: AccountSettingsData;
-    form: InertiaFormProps<AccountSettingsFormData>;
+    form: ValidatedInertiaFormReturn<AccountSettingsFormData>;
 }
 
 function AccountProfileSectionComponent({
@@ -67,7 +67,7 @@ function AccountProfileSectionComponent({
                     placeholder={t('accountSettings.usernamePlaceholder')}
                     value={form.data.username}
                     onChange={(event) =>
-                        form.setData('username', event.currentTarget.value)
+                        form.setField('username', event.currentTarget.value)
                     }
                     error={form.errors.username}
                     required
@@ -79,7 +79,7 @@ function AccountProfileSectionComponent({
                     placeholder={t('accountSettings.emailPlaceholder')}
                     value={form.data.email}
                     onChange={(event) =>
-                        form.setData('email', event.currentTarget.value)
+                        form.setField('email', event.currentTarget.value)
                     }
                     error={form.errors.email}
                     required
@@ -90,7 +90,7 @@ function AccountProfileSectionComponent({
                     placeholder={t('accountSettings.phonePlaceholder')}
                     value={form.data.phone}
                     onChange={(event) =>
-                        form.setData('phone', event.currentTarget.value)
+                        form.setField('phone', event.currentTarget.value)
                     }
                     error={form.errors.phone}
                 />

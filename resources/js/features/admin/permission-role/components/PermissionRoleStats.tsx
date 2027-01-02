@@ -5,14 +5,12 @@ import { useTranslation } from '@/shared/i18n';
 import StatCard from '@/shared/ui/data-display/StatCard';
 
 interface PermissionRoleStatsProps {
-    locale: string;
     totalAssignments: number;
     activeAssignments: number;
     inactiveAssignments: number;
 }
 
 export default function PermissionRoleStats({
-    locale: _locale,
     totalAssignments,
     activeAssignments,
     inactiveAssignments,

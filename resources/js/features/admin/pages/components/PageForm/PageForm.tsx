@@ -27,20 +27,20 @@ export default function PageForm({
                     item={item}
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <PageConfigurationSection
                     item={item}
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <PageSeoSection
                     value={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type {
     TempleScriptureFilters,
@@ -25,6 +25,18 @@ const sortableColumns = new Set<string>([
     'updated_at',
 ]);
 
+export const SCRIPTURE_QUERY_TO_ACCESSOR: Record<string, string> = {
+    title: 'title',
+    slug: 'slug',
+    author: 'author',
+    download_count: 'download_count',
+    view_count: 'view_count',
+    is_featured: 'is_featured',
+    is_public: 'is_public',
+    created_at: 'created_at',
+    updated_at: 'updated_at',
+};
+
 function isSortableColumn(value: string): value is TempleScriptureSortBy {
     return sortableColumns.has(value);
 }
@@ -34,65 +46,102 @@ export default function useTempleScripture({
     indexUrl,
     currentPage,
 }: UseTempleScriptureProps) {
-    const [prevFilters, setPrevFilters] = useState({
-        search: filters.search,
-        perPage: filters.per_page,
-    });
-    const [search, setSearch] = useState(filters.search ?? '');
-    const [perPage, setPerPage] = useState(String(filters.per_page));
+    const incomingSearch = filters.search ?? '';
+    const [prevIncomingSearch, setPrevIncomingSearch] =
+        useState(incomingSearch);
+    const [search, setSearchState] = useState(incomingSearch);
     const [fetching, setFetching] = useState(false);
+    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const cancelTokenRef = useRef<{ cancel: () => void } | null>(null);
 
-    if (
-        prevFilters.search !== filters.search ||
-        prevFilters.perPage !== filters.per_page
-    ) {
-        setPrevFilters({
-            search: filters.search,
-            perPage: filters.per_page,
-        });
-        setSearch(filters.search ?? '');
-        setPerPage(String(filters.per_page));
+    if (prevIncomingSearch !== incomingSearch) {
+        setPrevIncomingSearch(incomingSearch);
+        setSearchState(incomingSearch);
     }
 
-    const hasActiveFilters = search.trim() !== '' || filters.per_page !== 10;
+    const clearDebounce = useCallback(() => {
+        if (debounceRef.current !== null) {
+            clearTimeout(debounceRef.current);
+            debounceRef.current = null;
+        }
+    }, []);
 
-    function visitIndex(
-        overrides: Partial<{
-            search: string;
-            sort_by: TempleScriptureSortBy;
-            sort_dir: TempleScriptureSortDirection;
-            per_page: number;
-            page: number;
-        }> = {},
-        replace = false,
-    ) {
-        router.get(
+    useEffect(() => clearDebounce, [clearDebounce]);
+
+    const hasActiveFilters =
+        Boolean(search.trim() || filters.search?.trim()) ||
+        filters.sort_by !== 'updated_at' ||
+        filters.sort_dir !== 'desc' ||
+        filters.per_page !== 10;
+
+    const visitIndex = useCallback(
+        (
+            overrides: Partial<{
+                search: string;
+                sort_by: TempleScriptureSortBy;
+                sort_dir: TempleScriptureSortDirection;
+                per_page: number;
+                page: number;
+            }> = {},
+            replace = true,
+        ) => {
+            clearDebounce();
+            cancelTokenRef.current?.cancel();
+
+            router.get(
+                indexUrl,
+                {
+                    search: overrides.search ?? search.trim(),
+                    sort_by: overrides.sort_by ?? filters.sort_by,
+                    sort_dir: overrides.sort_dir ?? filters.sort_dir,
+                    per_page: overrides.per_page ?? filters.per_page,
+                    page: overrides.page ?? currentPage,
+                },
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace,
+                    onCancelToken: (token) => {
+                        cancelTokenRef.current = token;
+                    },
+                    onStart: () => setFetching(true),
+                    onFinish: () => {
+                        cancelTokenRef.current = null;
+                        setFetching(false);
+                    },
+                },
+            );
+        },
+        [
+            clearDebounce,
+            currentPage,
+            filters.per_page,
+            filters.sort_by,
+            filters.sort_dir,
             indexUrl,
-            {
-                search,
-                sort_by: filters.sort_by,
-                sort_dir: filters.sort_dir,
-                per_page: Number(perPage),
-                page: currentPage,
-                ...overrides,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace,
-                onStart: () => setFetching(true),
-                onFinish: () => setFetching(false),
-            },
-        );
-    }
+            search,
+        ],
+    );
 
-    function searchScriptures() {
+    const setSearch = useCallback(
+        (nextValue: string) => {
+            setSearchState(nextValue);
+            clearDebounce();
+            debounceRef.current = setTimeout(() => {
+                debounceRef.current = null;
+                visitIndex({ search: nextValue.trim(), page: 1 }, true);
+            }, 300);
+        },
+        [clearDebounce, visitIndex],
+    );
+
+    const searchScriptures = useCallback(() => {
         visitIndex({ search: search.trim(), page: 1 }, true);
-    }
+    }, [search, visitIndex]);
 
-    function resetFilters() {
-        setSearch('');
-        setPerPage('10');
+    const resetFilters = useCallback(() => {
+        clearDebounce();
+        setSearchState('');
         visitIndex(
             {
                 search: '',
@@ -103,27 +152,31 @@ export default function useTempleScripture({
             },
             true,
         );
-    }
+    }, [clearDebounce, visitIndex]);
 
-    function changeSort(sortBy: string, sortDir: TempleScriptureSortDirection) {
-        if (!isSortableColumn(sortBy)) {
-            return;
-        }
+    const changeSort = useCallback(
+        (sortBy: string, sortDir: TempleScriptureSortDirection) => {
+            if (!isSortableColumn(sortBy)) {
+                return;
+            }
+            visitIndex({
+                sort_by: sortBy,
+                sort_dir: sortDir,
+                page: 1,
+            });
+        },
+        [visitIndex],
+    );
 
-        visitIndex({
-            sort_by: sortBy,
-            sort_dir: sortDir,
-            page: 1,
-        });
-    }
-
-    function changeRecordsPerPage(nextPerPage: number) {
-        setPerPage(String(nextPerPage));
-        visitIndex({
-            per_page: nextPerPage,
-            page: 1,
-        });
-    }
+    const changeRecordsPerPage = useCallback(
+        (nextPerPage: number) => {
+            visitIndex({
+                per_page: nextPerPage,
+                page: 1,
+            });
+        },
+        [visitIndex],
+    );
 
     return {
         search,

@@ -60,6 +60,8 @@ export default function UserSessionTable({
             emptyDescription={t('userSessions.emptyDescription')}
             queryToAccessor={USER_SESSION_QUERY_TO_ACCESSOR}
             accessorToQuery={USER_SESSION_ACCESSOR_TO_QUERY}
+            defaultSortBy="lastActivityAt"
+            showUpdatedAtColumn={false}
             onSearchChange={onSearchChange}
             onSearchSubmit={onSearchSubmit}
             onResetFilters={onResetFilters}

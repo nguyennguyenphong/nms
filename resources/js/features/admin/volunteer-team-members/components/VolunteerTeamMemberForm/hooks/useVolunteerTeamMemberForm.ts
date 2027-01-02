@@ -1,13 +1,13 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
 import { useEffect, useState } from 'react';
 
 import type { VolunteerTeamMemberFormData } from '@/features/admin/volunteer-team-members/components/VolunteerTeamMemberForm/types';
 import { getVolunteerTeamMemberFormData } from '@/features/admin/volunteer-team-members/components/VolunteerTeamMemberForm/utils/getVolunteerTeamMemberFormData';
+import { volunteerTeamMemberSchema } from '@/features/admin/volunteer-team-members/schemas/volunteerTeamMemberSchema';
 import type {
     SelectOption,
     VolunteerTeamMemberItem,
 } from '@/features/admin/volunteer-team-members/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseVolunteerTeamMemberFormOptions {
     item?: VolunteerTeamMemberItem;
@@ -44,10 +44,10 @@ export function useVolunteerTeamMemberForm({
     const [teamSearch, setTeamSearch] = useState('');
     const [buddhistSearch, setBuddhistSearch] = useState('');
 
-    const { data, setData, post, put, processing, errors } =
-        useForm<VolunteerTeamMemberFormData>(
-            getVolunteerTeamMemberFormData(item),
-        );
+    const form = useValidatedInertiaForm<VolunteerTeamMemberFormData>({
+        initialValues: getVolunteerTeamMemberFormData(item),
+        schema: volunteerTeamMemberSchema,
+    });
 
     useEffect(() => {
         if (!teamSearch.trim()) {
@@ -82,7 +82,7 @@ export function useVolunteerTeamMemberForm({
             controller.abort();
             window.clearTimeout(timer);
         };
-    }, [selectOptionsUrl, teamSearch, data]);
+    }, [selectOptionsUrl, teamSearch]);
 
     useEffect(() => {
         if (!buddhistSearch.trim()) {
@@ -119,22 +119,18 @@ export function useVolunteerTeamMemberForm({
             controller.abort();
             window.clearTimeout(timer);
         };
-    }, [selectOptionsUrl, buddhistSearch, data]);
+    }, [selectOptionsUrl, buddhistSearch]);
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            put(actionUrl, { preserveScroll: true });
-            return;
-        }
-        post(actionUrl, { preserveScroll: true });
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return {
-        data,
-        setData,
-        processing,
-        errors,
+        data: form.data,
+        setData: form.setData,
+        processing: form.processing,
+        errors: form.errors,
         dynamicTeams,
         dynamicBuddhists,
         setTeamSearch,

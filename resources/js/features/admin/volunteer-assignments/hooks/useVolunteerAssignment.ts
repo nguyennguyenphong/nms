@@ -10,5 +10,6 @@ export function useVolunteerAssignment(
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

@@ -27,6 +27,17 @@ export interface AccountSettingsFormData {
     remove_avatar: boolean;
 }
 
+export interface AccountPasswordFormData {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+}
+
+export interface AccountTwoFactorFormData {
+    two_factor_enabled: boolean;
+    current_password: string;
+}
+
 export interface SessionRow {
     id: string;
     ip_address: string | null;

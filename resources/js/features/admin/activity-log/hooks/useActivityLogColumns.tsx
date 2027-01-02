@@ -5,11 +5,6 @@ import type { ActivityLogItem } from '@/features/admin/activity-log/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 
-interface UseActivityLogColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
 const ACTION_COLORS: Record<string, string> = {
     create: 'green',
     update: 'blue',
@@ -25,21 +20,11 @@ const SEVERITY_COLORS: Record<string, string> = {
     CRITICAL: 'red',
 };
 
-export function useActivityLogColumns({
-    page,
-    perPage,
-}: UseActivityLogColumnsOptions): DataTableColumn<ActivityLogItem>[] {
+export function useActivityLogColumns(): DataTableColumn<ActivityLogItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('activityLog.table.index'),
-                width: 68,
-                textAlign: 'center',
-                render: (_record, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'created_at',
                 title: t('activityLog.table.createdAt'),
@@ -128,6 +113,6 @@ export function useActivityLogColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

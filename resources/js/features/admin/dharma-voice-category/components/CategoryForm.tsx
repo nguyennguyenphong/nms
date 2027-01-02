@@ -1,5 +1,4 @@
 import { Grid, Stack } from '@mantine/core';
-import type { SyntheticEvent } from 'react';
 
 import { useCategoryForm } from '@/features/admin/dharma-voice-category/hooks';
 import type { CategoryFormProps } from '@/features/admin/dharma-voice-category/types';
@@ -20,20 +19,11 @@ export default function CategoryForm({
     const { t } = useTranslation();
     const form = useCategoryForm(item);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        if (item) {
-            form.put(actionUrl, {
-                preserveScroll: true,
-            });
-            return;
-        }
-
-        form.post(actionUrl, {
-            preserveScroll: true,
-        });
-    }
+    const submit = form.submitWithValidation({
+        actionUrl,
+        method: item ? 'put' : 'post',
+        visitOptions: { preserveScroll: true },
+    });
 
     return (
         <form onSubmit={submit} noValidate>
@@ -46,36 +36,42 @@ export default function CategoryForm({
                     <Grid>
                         <Grid.Col span={{ base: 12, md: 8 }}>
                             <TextField
-                                label={t('input.labels.dharmaVoiceCategoryName')}
-                                placeholder={t('input.placeholders.dharmaVoiceCategoryName')}
+                                label={t(
+                                    'input.labels.dharmaVoiceCategoryName',
+                                )}
+                                placeholder={t(
+                                    'input.placeholders.dharmaVoiceCategoryName',
+                                )}
                                 required
                                 autoFocus
                                 minLength={5}
                                 maxLength={255}
                                 value={form.data.dharma_category_name}
                                 error={form.errors.dharma_category_name}
-                                onChange={(event) => {
-                                    form.setData('dharma_category_name', event.currentTarget.value);
-                                    if (form.errors.dharma_category_name) {
-                                        form.clearErrors('dharma_category_name');
-                                    }
-                                }}
+                                onChange={(event) =>
+                                    form.setField(
+                                        'dharma_category_name',
+                                        event.currentTarget.value,
+                                    )
+                                }
                             />
                         </Grid.Col>
                         <Grid.Col span={{ base: 12, md: 4 }}>
                             <NumberField
                                 label={t('input.labels.displayOrder')}
-                                placeholder={t('input.placeholders.displayOrder')}
+                                placeholder={t(
+                                    'input.placeholders.displayOrder',
+                                )}
                                 min={1}
                                 max={9998}
                                 value={form.data.display_order}
                                 error={form.errors.display_order}
-                                onChange={(value) => {
-                                    form.setData('display_order', value === '' ? '' : String(value));
-                                    if (form.errors.display_order) {
-                                        form.clearErrors('display_order');
-                                    }
-                                }}
+                                onChange={(value) =>
+                                    form.setField(
+                                        'display_order',
+                                        value === '' ? '' : String(value),
+                                    )
+                                }
                             />
                         </Grid.Col>
                         <Grid.Col span={12}>
@@ -86,27 +82,29 @@ export default function CategoryForm({
                                 value={form.data.slug}
                                 error={form.errors.slug}
                                 description={t('input.helptexts.slug')}
-                                onChange={(event) => {
-                                    form.setData('slug', event.currentTarget.value);
-                                    if (form.errors.slug) {
-                                        form.clearErrors('slug');
-                                    }
-                                }}
+                                onChange={(event) =>
+                                    form.setField(
+                                        'slug',
+                                        event.currentTarget.value,
+                                    )
+                                }
                             />
                         </Grid.Col>
                         <Grid.Col span={12}>
                             <TextareaField
                                 label={t('input.labels.description')}
-                                placeholder={t('input.placeholders.description')}
+                                placeholder={t(
+                                    'input.placeholders.description',
+                                )}
                                 value={form.data.description}
                                 error={form.errors.description}
                                 maxLength={2000}
-                                onChange={(event) => {
-                                    form.setData('description', event.currentTarget.value);
-                                    if (form.errors.description) {
-                                        form.clearErrors('description');
-                                    }
-                                }}
+                                onChange={(event) =>
+                                    form.setField(
+                                        'description',
+                                        event.currentTarget.value,
+                                    )
+                                }
                             />
                         </Grid.Col>
                         <Grid.Col span={12}>
@@ -115,22 +113,29 @@ export default function CategoryForm({
                                 description={t('input.helptexts.active')}
                                 checked={form.data.is_active}
                                 error={form.errors.is_active}
-                                onChange={(event) => {
-                                    form.setData('is_active', event.currentTarget.checked);
-                                    if (form.errors.is_active) {
-                                        form.clearErrors('is_active');
-                                    }
-                                }}
+                                onChange={(event) =>
+                                    form.setField(
+                                        'is_active',
+                                        event.currentTarget.checked,
+                                    )
+                                }
                             />
                         </Grid.Col>
                     </Grid>
                 </SectionCard>
                 <AppActions
                     back={{ href: indexUrl, label: t('actions.backToList') }}
-                    save={{ loading: form.processing, label: t('actions.save') }}
+                    save={{
+                        loading: form.processing,
+                        label: t('actions.save'),
+                    }}
                     delete={
                         item && deleteUrl
-                            ? { show: true, href: deleteUrl, label: t('actions.delete') }
+                            ? {
+                                  show: true,
+                                  href: deleteUrl,
+                                  label: t('actions.delete'),
+                              }
                             : false
                     }
                     scrollTopLabel={t('actions.scrollToTop')}

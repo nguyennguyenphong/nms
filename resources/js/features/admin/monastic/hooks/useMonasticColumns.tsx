@@ -7,39 +7,27 @@ import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
 import AppText from '@/shared/ui/typography/AppText';
 
-interface UseMonasticColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
 function resolveAvatarUrl(path: string | null): string | undefined {
     if (!path) {
         return undefined;
     }
 
-    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
+    if (
+        path.startsWith('http://') ||
+        path.startsWith('https://') ||
+        path.startsWith('/')
+    ) {
         return path;
     }
 
     return `/${path}`;
 }
 
-export function useMonasticColumns({
-    page,
-    perPage,
-}: UseMonasticColumnsOptions): DataTableColumn<MonasticItem>[] {
+export function useMonasticColumns(): DataTableColumn<MonasticItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('monastic.table.index'),
-                width: 68,
-                textAlign: 'center',
-                toggleable: false,
-                render: (_row, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'dharma_name',
                 title: t('monastic.table.dharmaName'),
@@ -106,6 +94,6 @@ export function useMonasticColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

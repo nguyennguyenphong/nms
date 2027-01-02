@@ -7,13 +7,6 @@ export default function useFundColumns(): DataTableColumn<DonationFund>[] {
 
     return [
         {
-            accessor: 'index',
-            title: t('donationFund.index'),
-            sortable: false,
-            toggleable: false,
-            render: (_fund, index) => index + 1,
-        },
-        {
             accessor: 'fund_name',
             title: t('donationFund.fundName'),
             sortable: true,

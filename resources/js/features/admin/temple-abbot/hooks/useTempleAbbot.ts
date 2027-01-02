@@ -1,5 +1,4 @@
-import { router } from '@inertiajs/react';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import {
     DEFAULT_PER_PAGE,
@@ -9,9 +8,9 @@ import {
 } from '@/features/admin/temple-abbot/constants';
 import type {
     TempleAbbotFilters,
-    TempleAbbotSortBy,
     TempleAbbotSortDirection,
 } from '@/features/admin/temple-abbot/types';
+import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 
 interface UseTempleAbbotProps {
     filters: TempleAbbotFilters;
@@ -24,81 +23,17 @@ export default function useTempleAbbot({
     indexUrl,
     currentPage,
 }: UseTempleAbbotProps) {
-    const [prevFilters, setPrevFilters] = useState({
-        search: filters.search,
-        perPage: filters.perPage,
-    });
-    const [search, setSearch] = useState(filters.search ?? '');
-    const [perPage, setPerPage] = useState(String(filters.perPage ?? DEFAULT_PER_PAGE));
-    const [fetching, setFetching] = useState(false);
-
-    if (
-        prevFilters.search !== filters.search ||
-        prevFilters.perPage !== filters.perPage
-    ) {
-        setPrevFilters({
-            search: filters.search,
-            perPage: filters.perPage,
-        });
-        setSearch(filters.search ?? '');
-        setPerPage(String(filters.perPage ?? DEFAULT_PER_PAGE));
-    }
-
-    const visitIndex = useCallback(
-        (
-            overrides: Partial<{
-                search: string;
-                sortBy: TempleAbbotSortBy;
-                sortDir: TempleAbbotSortDirection;
-                perPage: number;
-                page: number;
-            }> = {},
-            replace = false,
-        ) => {
-            const nextSortBy =
-                (overrides.sortBy ??
-                    (filters.sortBy ? SORT_ACCESSOR_TO_QUERY[filters.sortBy] : undefined)) ||
-                DEFAULT_SORT_BY;
-
-            router.get(
-                indexUrl,
-                {
-                    search: overrides.search ?? search,
-                    sortBy: nextSortBy,
-                    sortDir: overrides.sortDir ?? filters.sortDir ?? DEFAULT_SORT_DIR,
-                    perPage: overrides.perPage ?? Number(perPage),
-                    page: overrides.page ?? currentPage,
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace,
-                    onStart: () => setFetching(true),
-                    onFinish: () => setFetching(false),
-                },
-            );
+    const resourceFilters = useResourceFilters({
+        indexUrl,
+        filters: {
+            ...filters,
+            page: filters.page ?? currentPage,
         },
-        [indexUrl, search, filters.sortBy, filters.sortDir, perPage, currentPage],
-    );
-
-    const searchAbbots = useCallback(() => {
-        visitIndex({ search: search.trim(), page: 1 }, true);
-    }, [visitIndex, search]);
-
-    const resetFilters = useCallback(() => {
-        setSearch('');
-        setPerPage(String(DEFAULT_PER_PAGE));
-        visitIndex(
-            {
-                search: '',
-                sortBy: DEFAULT_SORT_BY,
-                sortDir: DEFAULT_SORT_DIR,
-                perPage: DEFAULT_PER_PAGE,
-                page: 1,
-            },
-            true,
-        );
-    }, [visitIndex]);
+        defaultSortBy: DEFAULT_SORT_BY,
+        defaultSortDir: DEFAULT_SORT_DIR,
+        defaultPerPage: DEFAULT_PER_PAGE,
+        debounceMs: 300,
+    });
 
     const changeSort = useCallback(
         (accessor: string, direction: TempleAbbotSortDirection) => {
@@ -106,40 +41,18 @@ export default function useTempleAbbot({
             if (!sortBy) {
                 return;
             }
-
-            visitIndex({
-                sortBy,
-                sortDir: direction,
-                page: 1,
-            });
+            resourceFilters.handleSortChange(sortBy, direction);
         },
-        [visitIndex],
+        [resourceFilters],
     );
-
-    const changeRecordsPerPage = useCallback(
-        (value: number) => {
-            setPerPage(String(value));
-            visitIndex({ perPage: value, page: 1 });
-        },
-        [visitIndex],
-    );
-
-    const hasActiveFilters =
-        Boolean(search.trim() || filters.search?.trim()) ||
-        (filters.sortBy ?? DEFAULT_SORT_BY) !== DEFAULT_SORT_BY ||
-        (filters.sortDir ?? DEFAULT_SORT_DIR) !== DEFAULT_SORT_DIR ||
-        Number(perPage) !== DEFAULT_PER_PAGE;
 
     return {
-        search,
-        setSearch,
-        perPage,
-        fetching,
-        hasActiveFilters,
-        searchAbbots,
-        resetFilters,
+        ...resourceFilters,
+        perPage: String(filters.perPage ?? DEFAULT_PER_PAGE),
+        searchAbbots: resourceFilters.handleSearchSubmit,
+        resetFilters: resourceFilters.handleResetFilters,
         changeSort,
-        changeRecordsPerPage,
-        visitIndex,
+        changeRecordsPerPage: resourceFilters.handleRecordsPerPageChange,
+        visitIndex: resourceFilters.visit,
     };
 }

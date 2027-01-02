@@ -5,26 +5,11 @@ import type { RoleItem } from '@/features/admin/role/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 
-interface UseRoleColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function useRoleColumns({
-    page,
-    perPage,
-}: UseRoleColumnsOptions): DataTableColumn<RoleItem>[] {
+export function useRoleColumns(): DataTableColumn<RoleItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('role.table.index'),
-                width: 68,
-                textAlign: 'center',
-                render: (_record, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'role_name',
                 title: t('role.table.roleName'),
@@ -77,6 +62,6 @@ export function useRoleColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

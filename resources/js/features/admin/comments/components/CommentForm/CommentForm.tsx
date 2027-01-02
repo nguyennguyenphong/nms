@@ -18,7 +18,7 @@ export default function CommentForm({
     method = 'post',
 }: CommentFormProps) {
     const { t } = useTranslation();
-    const { data, setData, processing, errors, handleSubmit } = useCommentForm({
+    const { data, setField, processing, errors, handleSubmit } = useCommentForm({
         item,
         actionUrl,
         method,
@@ -32,14 +32,14 @@ export default function CommentForm({
                     errors={errors}
                     userOptions={userOptions}
                     targetTypeOptions={targetTypeOptions}
-                    onChange={setData}
+                    onChange={setField}
                 />
 
                 <CommentModerationSection
                     item={item}
                     data={data}
                     errors={errors}
-                    onChange={setData}
+                    onChange={setField}
                 />
 
                 <AppActions

@@ -6,26 +6,11 @@ import type { PermissionRoleItem } from '@/features/admin/permission-role/types'
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 
-interface UsePermissionRoleColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function usePermissionRoleColumns({
-    page,
-    perPage,
-}: UsePermissionRoleColumnsOptions): DataTableColumn<PermissionRoleItem>[] {
+export function usePermissionRoleColumns(): DataTableColumn<PermissionRoleItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('permissionRole.table.index'),
-                width: 68,
-                textAlign: 'center',
-                render: (_record, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'role_name',
                 title: t('permissionRole.table.role'),
@@ -94,6 +79,6 @@ export function usePermissionRoleColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

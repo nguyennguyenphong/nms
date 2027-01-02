@@ -1,6 +1,8 @@
 import { Group, Stack, Text, ThemeIcon } from '@mantine/core';
-import type { IconName } from '@/shared/ui/icons/types';
+import { memo } from 'react';
+
 import { Icon } from '@/shared/ui/icons/Icon';
+import type { IconName } from '@/shared/ui/icons/types';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface MetricCardProps {
@@ -11,7 +13,7 @@ interface MetricCardProps {
     icon: IconName;
 }
 
-export default function MetricCard({
+function MetricCardComponent({
     label,
     value,
     detail,
@@ -34,3 +36,6 @@ export default function MetricCard({
         </SectionCard>
     );
 }
+
+const MetricCard = memo(MetricCardComponent);
+export default MetricCard;

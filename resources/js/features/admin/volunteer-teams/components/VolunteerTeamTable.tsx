@@ -1,4 +1,4 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
+import { router } from '@inertiajs/react';
 
 import {
     VOLUNTEER_TEAM_ACCESSOR_TO_QUERY,
@@ -11,9 +11,9 @@ import {
 import type { VolunteerTeamItem } from '@/features/admin/volunteer-teams/types';
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
 import { useTranslation } from '@/shared/i18n';
-import type { ResourcePaginatedData } from '@/shared/ui/crud/AdminResourceTable';
-import DataTable from '@/shared/ui/data-display/DataTable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
+import AdminResourceTable, {
+    type ResourcePaginatedData,
+} from '@/shared/ui/crud/AdminResourceTable';
 
 interface VolunteerTeamTableProps {
     items: ResourcePaginatedData<VolunteerTeamItem>;
@@ -43,64 +43,35 @@ export default function VolunteerTeamTable({
     onPageChange,
 }: VolunteerTeamTableProps) {
     const { t } = useTranslation();
-    const { numberFormat } = useSystemFormat();
-    const columns = useVolunteerTeamColumns(items.current_page, items.per_page);
+    const columns = useVolunteerTeamColumns();
     const additionalColumns = useVolunteerTeamAdditionalColumns();
 
-    const sortStatus: DataTableSortStatus<VolunteerTeamItem> = {
-        columnAccessor:
-            VOLUNTEER_TEAM_QUERY_TO_ACCESSOR[filters.sortBy ?? 'updatedAt'] ??
-            'updated_at',
-        direction: filters.sortDir ?? 'desc',
-    };
-
     return (
-        <DataTable
-            columns={columns}
-            records={items.data}
-            idAccessor="id"
+        <AdminResourceTable<VolunteerTeamItem>
             storeColumnsKey="admin-volunteer-teams-columns-v2"
+            items={items}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={VOLUNTEER_TEAM_QUERY_TO_ACCESSOR}
+            accessorToQuery={VOLUNTEER_TEAM_ACCESSOR_TO_QUERY}
             minWidth={720}
-            fetching={fetching}
+            defaultToggleUpdatedAt={false}
+            recordsPerPageLabel={t('templeEvent.perPage')}
+            onDelete={(record) => router.visit(record.urls.delete)}
             emptyTitle={t('volunteerTeams.emptyTitle')}
             emptyDescription={t('volunteerTeams.emptyDescription')}
-            search={{
-                value: search,
-                label: t('volunteerTeams.searchLabel'),
-                placeholder: t('volunteerTeams.searchPlaceholder'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch: onSearchSubmit,
-            }}
+            searchLabel={t('volunteerTeams.searchLabel')}
+            searchPlaceholder={t('volunteerTeams.searchPlaceholder')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onResetFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const rawSortBy = status.sortKey ?? status.columnAccessor;
-                if (typeof rawSortBy === 'string') {
-                    const mapped =
-                        VOLUNTEER_TEAM_ACCESSOR_TO_QUERY[rawSortBy] ??
-                        rawSortBy;
-                    onSortChange(mapped, status.direction);
-                }
-            }}
-            pagination={{
-                page: items.current_page,
-                onPageChange,
-                totalRecords: items.total,
-                recordsPerPage: items.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [10, 25, 50, 100],
-                recordsPerPageLabel: t('templeEvent.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearchSubmit}
+            onResetFilters={onResetFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

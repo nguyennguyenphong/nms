@@ -168,7 +168,6 @@ export default function Dashboard({
                     {metricCards.map((card) => (
                         <LazySection height={104} key={card.key}>
                             <MetricCard
-                                key={card.key}
                                 label={card.label}
                                 value={card.value}
                                 detail={card.detail}

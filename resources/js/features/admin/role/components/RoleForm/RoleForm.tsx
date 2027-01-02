@@ -24,7 +24,7 @@ export default function RoleForm({
                     value={form.data}
                     errors={form.errors}
                     isSystemRole={isSystemRole}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

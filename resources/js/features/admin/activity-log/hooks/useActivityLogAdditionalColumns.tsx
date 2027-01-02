@@ -1,13 +1,8 @@
-import { router } from '@inertiajs/react';
-import { Group } from '@mantine/core';
 import { useMemo } from 'react';
 
 import type { ActivityLogItem } from '@/features/admin/activity-log/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
 export function useActivityLogAdditionalColumns(): DataTableColumn<ActivityLogItem>[] {
     const { t } = useTranslation();
@@ -81,27 +76,6 @@ export function useActivityLogAdditionalColumns(): DataTableColumn<ActivityLogIt
                 defaultToggle: false,
                 width: 220,
                 render: (record) => record.request_id || '—',
-            },
-            {
-                accessor: 'actions',
-                title: t('activityLog.table.actions'),
-                width: 84,
-                textAlign: 'center',
-                toggleable: false,
-                render: (record) => (
-                    <Group gap="xs" justify="center" wrap="nowrap">
-                        <AppTooltip label={t('actions.view')}>
-                            <AppActionIcon
-                                variant="light"
-                                color="blue"
-                                aria-label={t('actions.view')}
-                                onClick={() => router.visit(record.urls.show)}
-                            >
-                                <Icon name="eye" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    </Group>
-                ),
             },
         ],
         [t],

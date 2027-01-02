@@ -15,5 +15,6 @@ export function useRoleMenuPermission({
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

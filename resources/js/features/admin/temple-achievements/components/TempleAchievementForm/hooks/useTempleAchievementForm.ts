@@ -1,9 +1,10 @@
-import { useForm } from '@inertiajs/react';
 import { type SyntheticEvent, useEffect, useRef } from 'react';
 
 import type { TempleAchievementFormValues } from '@/features/admin/temple-achievements/components/TempleAchievementForm/types';
 import { getTempleAchievementFormData } from '@/features/admin/temple-achievements/components/TempleAchievementForm/utils/getTempleAchievementFormData';
+import { templeAchievementSchema } from '@/features/admin/temple-achievements/schemas/templeAchievementSchema';
 import type { TempleAchievementItem } from '@/features/admin/temple-achievements/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleAchievementFormOptions {
     item?: TempleAchievementItem;
@@ -16,9 +17,10 @@ export function useTempleAchievementForm({
     actionUrl,
     method = 'post',
 }: UseTempleAchievementFormOptions) {
-    const form = useForm<TempleAchievementFormValues>(
-        getTempleAchievementFormData(item),
-    );
+    const form = useValidatedInertiaForm<TempleAchievementFormValues>({
+        initialValues: getTempleAchievementFormData(item),
+        schema: templeAchievementSchema,
+    });
     const { setData, setDefaults } = form;
     const itemRef = useRef(item);
 
@@ -38,13 +40,14 @@ export function useTempleAchievementForm({
 
     const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
+        if (form.processing || !form.validate()) {
+            return;
+        }
         if (method === 'put') {
             form.transform((data) => ({
                 ...data,
                 _method: 'put',
             }));
-            form.post(actionUrl, { preserveScroll: true, forceFormData: true });
-            return;
         }
         form.post(actionUrl, { preserveScroll: true, forceFormData: true });
     };

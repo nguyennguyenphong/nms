@@ -17,6 +17,7 @@ export function useTempleRefugeRegistration({
     const resourceFilters = useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 
     const handleCreate = () => {

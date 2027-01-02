@@ -48,6 +48,7 @@ interface DataTableBaseProps<Row> {
     emptyTitle: string;
     emptyDescription?: string;
     search?: DataTableSearch;
+    extraFilters?: ReactNode;
     hasActiveFilters?: boolean;
     clearFiltersLabel?: string;
     onClearFilters?: () => void;
@@ -80,6 +81,7 @@ export default function DataTable<Row>({
     emptyTitle,
     emptyDescription,
     search,
+    extraFilters,
     hasActiveFilters = false,
     clearFiltersLabel,
     onClearFilters,
@@ -162,9 +164,10 @@ export default function DataTable<Row>({
 
     return (
         <Stack gap="md" w="100%" miw={0} className="min-w-0 max-w-full" aria-busy={fetching || isLoading}>
-            {(search || columnVisibility) && (
+            {(search || columnVisibility || extraFilters) && (
                 <DataTableToolbar
                     search={search}
+                    extraFilters={extraFilters}
                     hasActiveFilters={hasActiveFilters}
                     clearFiltersLabel={clearFiltersLabel}
                     onClearFilters={onClearFilters}

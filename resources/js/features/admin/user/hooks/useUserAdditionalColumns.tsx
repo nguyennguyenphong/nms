@@ -1,13 +1,9 @@
-import { router } from '@inertiajs/react';
 import { Badge, Group } from '@mantine/core';
 import { useMemo } from 'react';
 
 import type { UserItem } from '@/features/admin/user/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
 export function useUserAdditionalColumns(): DataTableColumn<UserItem>[] {
     const { t } = useTranslation();
@@ -84,15 +80,6 @@ export function useUserAdditionalColumns(): DataTableColumn<UserItem>[] {
                 render: (row) => row.locked_until || '—',
             },
             {
-                accessor: 'created_at',
-                title: t('user.table.createdAt'),
-                sortable: true,
-                toggleable: true,
-                defaultToggle: false,
-                width: 170,
-                render: (row) => row.created_at || '—',
-            },
-            {
                 accessor: 'created_name',
                 title: t('user.table.createdBy'),
                 sortable: false,
@@ -102,15 +89,6 @@ export function useUserAdditionalColumns(): DataTableColumn<UserItem>[] {
                 render: (row) => row.created_name || '—',
             },
             {
-                accessor: 'updated_at',
-                title: t('user.table.updatedAt'),
-                sortable: true,
-                toggleable: true,
-                defaultToggle: true,
-                width: 170,
-                render: (row) => row.updated_at || '—',
-            },
-            {
                 accessor: 'updated_name',
                 title: t('user.table.updatedBy'),
                 sortable: false,
@@ -118,37 +96,6 @@ export function useUserAdditionalColumns(): DataTableColumn<UserItem>[] {
                 defaultToggle: false,
                 width: 150,
                 render: (row) => row.updated_name || '—',
-            },
-            {
-                accessor: 'actions',
-                title: t('user.table.actions'),
-                width: 110,
-                textAlign: 'center',
-                toggleable: false,
-                render: (row) => (
-                    <Group gap="xs" justify="center" wrap="nowrap">
-                        <AppTooltip label={t('actions.edit')}>
-                            <AppActionIcon
-                                variant="light"
-                                color="blue"
-                                aria-label={t('actions.edit')}
-                                onClick={() => router.visit(row.detail_url)}
-                            >
-                                <Icon name="eye" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                        <AppTooltip label={t('actions.delete')}>
-                            <AppActionIcon
-                                variant="light"
-                                color="red"
-                                aria-label={t('actions.delete')}
-                                onClick={() => router.visit(row.delete_confirmation_url)}
-                            >
-                                <Icon name="trash" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    </Group>
-                ),
             },
         ],
         [t],

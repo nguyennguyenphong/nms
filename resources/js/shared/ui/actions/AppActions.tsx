@@ -200,7 +200,13 @@ export default function AppActions({
             scrollTopConfig.onClick();
             return;
         }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const prefersReducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+            top: 0,
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        });
     };
 
     return (

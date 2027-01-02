@@ -81,6 +81,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+    }
+
     .animate-lotus-float,
     .animate-dharma-spin,
     .animate-bell-sway,
@@ -88,4 +94,28 @@
     .animate-halo-breathe {
         animation: none !important;
     }
+}
+
+.skip-to-content-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 9999;
+    transform: translateY(-200%);
+    border-radius: 0.5rem;
+    background-color: var(--mantine-primary-color-filled, #228be6);
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+    transition: transform 150ms ease;
+}
+
+.skip-to-content-link:focus,
+.skip-to-content-link:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
 }

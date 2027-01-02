@@ -31,7 +31,7 @@ export default function RoleMenuPermissionForm({
     method = 'post',
 }: RoleMenuPermissionFormProps) {
     const { t } = useTranslation();
-    const { data, setData, processing, errors, handleSubmit } =
+    const { data, setField, processing, errors, handleSubmit } =
         useRoleMenuPermissionForm({ item, actionUrl, method });
 
     const isProtectedMenu =
@@ -48,7 +48,7 @@ export default function RoleMenuPermissionForm({
                         roleOptions={roleOptions}
                         menuOptions={menuOptions}
                         protectedMenuIds={protectedMenuIds}
-                        onChange={setData}
+                        onChange={setField}
                     />
                 </LazySection>
 
@@ -57,7 +57,7 @@ export default function RoleMenuPermissionForm({
                         data={data}
                         errors={errors}
                         isProtectedMenu={isProtectedMenu}
-                        onChange={setData}
+                        onChange={setField}
                     />
                 </LazySection>
 

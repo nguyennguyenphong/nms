@@ -1,9 +1,8 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
-    PER_PAGE_OPTIONS,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_DIR,
     QUERY_TO_SORT_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/temple-event-category/constants';
 import {
     useEventCategoryAdditionalColumns,
@@ -16,12 +15,11 @@ import type {
     PaginatedData,
 } from '@/features/admin/temple-event-category/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface EventCategoryTableProps {
     categories: PaginatedData<EventCategory>;
     filters: EventCategoryFilters;
-    locale: string;
     search: string;
     fetching: boolean;
     hasActiveFilters: boolean;
@@ -38,7 +36,6 @@ interface EventCategoryTableProps {
 export default function EventCategoryTable({
     categories,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -52,61 +49,38 @@ export default function EventCategoryTable({
     onDelete,
 }: EventCategoryTableProps) {
     const { t } = useTranslation();
-    const rowOffset = (categories.current_page - 1) * categories.per_page;
-    const columns = useEventCategoryColumns({ rowOffset });
-    const additionalColumns = useEventCategoryAdditionalColumns({ onEdit, onDelete });
-    const { numberFormat } = useSystemFormat();
-
-    const sortStatus: DataTableSortStatus<EventCategory> = {
-        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
-        direction: filters.sortDir,
-    };
+    const columns = useEventCategoryColumns();
+    const additionalColumns = useEventCategoryAdditionalColumns();
 
     return (
-        <DataTable
-            columns={columns}
-            records={categories.data}
-            idAccessor="id"
+        <AdminResourceTable<EventCategory>
             storeColumnsKey="admin-temple-event-category-columns-v4"
+            items={categories}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_SORT_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            defaultSortBy={DEFAULT_SORT_BY}
+            defaultSortDir={DEFAULT_SORT_DIR}
             minWidth={720}
-            fetching={fetching}
             emptyTitle={t('templeEventCategory.noRecordsFound')}
             emptyDescription={t('templeEventCategory.emptyDescription')}
-            search={{
-                value: search,
-                label: t('templeEventCategory.search'),
-                placeholder: t('templeEventCategory.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            recordsPerPageLabel={t('templeEventCategory.perPage')}
+            countLabel={t('templeEventCategory.countLabel')}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            searchLabel={t('templeEventCategory.search')}
+            searchPlaceholder={t('templeEventCategory.placeholderSearch')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const sortBy = status.sortKey ?? status.columnAccessor;
-
-                if (typeof sortBy === 'string') {
-                    onSortChange(sortBy, status.direction);
-                }
-            }}
-            pagination={{
-                page: categories.current_page,
-                onPageChange,
-                totalRecords: categories.total,
-                recordsPerPage: categories.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                recordsPerPageLabel: t('templeEventCategory.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeEventCategory.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

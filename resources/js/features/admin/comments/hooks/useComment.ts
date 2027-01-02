@@ -12,5 +12,6 @@ export default function useComment({ indexUrl, filters }: UseCommentOptions) {
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

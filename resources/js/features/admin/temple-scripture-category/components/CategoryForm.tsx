@@ -1,5 +1,4 @@
 import { Grid, Stack } from '@mantine/core';
-import type { SyntheticEvent } from 'react';
 
 import { useCategoryForm } from '@/features/admin/temple-scripture-category/hooks';
 import type { CategoryFormProps } from '@/features/admin/temple-scripture-category/types';
@@ -22,45 +21,41 @@ export default function CategoryForm({
     const { t } = useTranslation();
     const form = useCategoryForm(item);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        if (item) {
-            form.put(actionUrl, {
-                preserveScroll: true,
-            });
-            return;
-        }
-
-        form.post(actionUrl, {
-            preserveScroll: true,
-        });
-    }
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method: item ? 'put' : 'post',
+    });
 
     return (
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={handleSubmit} noValidate>
             <Stack gap="md">
                 <SectionCard
                     title={t('cards.templeScriptureCategoryFormTitle')}
-                    description={t('cards.templeScriptureCategoryFormDescription')}
+                    description={t(
+                        'cards.templeScriptureCategoryFormDescription',
+                    )}
                     padding="md"
                 >
                     <Grid>
                         <Grid.Col span={{ base: 12, md: 8 }}>
                             <TextField
-                                label={t('input.labels.templeScriptureCategoryName')}
-                                placeholder={t('input.placeholders.templeScriptureCategoryName')}
+                                label={t(
+                                    'input.labels.templeScriptureCategoryName',
+                                )}
+                                placeholder={t(
+                                    'input.placeholders.templeScriptureCategoryName',
+                                )}
                                 required
                                 autoFocus
-                                minLength={2}
+                                minLength={5}
                                 maxLength={255}
                                 value={form.data.scripture_category_name}
                                 error={form.errors.scripture_category_name}
                                 onChange={(event) => {
-                                    form.setData('scripture_category_name', event.currentTarget.value);
-                                    if (form.errors.scripture_category_name) {
-                                        form.clearErrors('scripture_category_name');
-                                    }
+                                    form.setField(
+                                        'scripture_category_name',
+                                        event.currentTarget.value,
+                                    );
                                 }}
                             />
                         </Grid.Col>
@@ -73,37 +68,46 @@ export default function CategoryForm({
                                 value={form.data.display_order}
                                 error={form.errors.display_order}
                                 onChange={(value) => {
-                                    form.setData('display_order', value === '' ? '' : String(value));
-                                    if (form.errors.display_order) {
-                                        form.clearErrors('display_order');
-                                    }
+                                    form.setField(
+                                        'display_order',
+                                        value === '' ? '' : String(value),
+                                    );
                                 }}
                             />
                         </Grid.Col>
                         <Grid.Col span={12}>
                             <AppCombobox
                                 label={t('input.labels.parentCategory')}
-                                placeholder={t('input.placeholders.parentCategory')}
-                                description={t('templeScriptureCategory.parentCategoryHint')}
+                                placeholder={t(
+                                    'input.placeholders.parentCategory',
+                                )}
+                                description={t(
+                                    'templeScriptureCategory.parentCategoryHint',
+                                )}
                                 data={parentCategories.map((category) => {
-                                    const indent = category.level > 1 ? `${'— '.repeat(category.level - 1)}` : '';
-                                    const levelLabel = t('templeScriptureCategory.levelBadge', {
-                                        level: category.level,
-                                    });
+                                    const indent =
+                                        category.level > 1
+                                            ? `${'— '.repeat(category.level - 1)}`
+                                            : '';
+                                    const levelLabel = t(
+                                        'templeScriptureCategory.levelBadge',
+                                        {
+                                            level: category.level,
+                                        },
+                                    );
 
                                     return {
                                         value: String(category.id),
                                         label: `${indent}${category.scripture_category_name} (${levelLabel})`,
-                                        disabled: !category.is_active || !category.can_be_parent,
+                                        disabled:
+                                            !category.is_active ||
+                                            !category.can_be_parent,
                                     };
                                 })}
                                 value={form.data.parent_id || null}
                                 error={form.errors.parent_id}
                                 onChange={(value) => {
-                                    form.setData('parent_id', value ?? '');
-                                    if (form.errors.parent_id) {
-                                        form.clearErrors('parent_id');
-                                    }
+                                    form.setField('parent_id', value ?? '');
                                 }}
                                 searchable
                                 clearable
@@ -118,10 +122,7 @@ export default function CategoryForm({
                                 error={form.errors.slug}
                                 description={t('input.helptexts.slug')}
                                 onChange={(event) => {
-                                    form.setData('slug', event.currentTarget.value);
-                                    if (form.errors.slug) {
-                                        form.clearErrors('slug');
-                                    }
+                                    form.setField('slug', event.currentTarget.value);
                                 }}
                             />
                         </Grid.Col>
@@ -133,10 +134,10 @@ export default function CategoryForm({
                                 error={form.errors.description}
                                 maxLength={2000}
                                 onChange={(event) => {
-                                    form.setData('description', event.currentTarget.value);
-                                    if (form.errors.description) {
-                                        form.clearErrors('description');
-                                    }
+                                    form.setField(
+                                        'description',
+                                        event.currentTarget.value,
+                                    );
                                 }}
                             />
                         </Grid.Col>
@@ -147,10 +148,10 @@ export default function CategoryForm({
                                 checked={form.data.is_active}
                                 error={form.errors.is_active}
                                 onChange={(event) => {
-                                    form.setData('is_active', event.currentTarget.checked);
-                                    if (form.errors.is_active) {
-                                        form.clearErrors('is_active');
-                                    }
+                                    form.setField(
+                                        'is_active',
+                                        event.currentTarget.checked,
+                                    );
                                 }}
                             />
                         </Grid.Col>

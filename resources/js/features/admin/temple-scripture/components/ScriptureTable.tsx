@@ -1,10 +1,8 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
     useScriptureAdditionalColumns,
     useScriptureColumns,
 } from '@/features/admin/temple-scripture/hooks';
+import { SCRIPTURE_QUERY_TO_ACCESSOR } from '@/features/admin/temple-scripture/hooks/useTempleScripture';
 import type {
     PaginatedData,
     TempleScripture,
@@ -12,7 +10,7 @@ import type {
     TempleScriptureSortDirection,
 } from '@/features/admin/temple-scripture/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface ScriptureTableProps {
     scriptures: PaginatedData<TempleScripture>;
@@ -24,7 +22,10 @@ interface ScriptureTableProps {
     onSearchChange: (value: string) => void;
     onSearch: () => void;
     onClearFilters: () => void;
-    onSortChange: (sortBy: string, direction: TempleScriptureSortDirection) => void;
+    onSortChange: (
+        sortBy: string,
+        direction: TempleScriptureSortDirection,
+    ) => void;
     onPageChange: (page: number) => void;
     onRecordsPerPageChange: (recordsPerPage: number) => void;
 }
@@ -32,7 +33,6 @@ interface ScriptureTableProps {
 export default function ScriptureTable({
     scriptures,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -45,58 +45,41 @@ export default function ScriptureTable({
 }: ScriptureTableProps) {
     const columns = useScriptureColumns();
     const additionalColumns = useScriptureAdditionalColumns();
-    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
-    const sortStatus: DataTableSortStatus<TempleScripture> = {
-        columnAccessor: filters.sort_by,
-        direction: filters.sort_dir,
-    };
-
     return (
-        <DataTable
-            columns={columns}
-            records={scriptures.data}
-            idAccessor="id"
+        <AdminResourceTable<TempleScripture>
             storeColumnsKey="admin-temple-scripture-columns-v2"
+            items={scriptures}
+            filters={{
+                search: filters.search,
+                sortBy: filters.sort_by,
+                sortDir: filters.sort_dir,
+                perPage: filters.per_page,
+                page: scriptures.current_page,
+            }}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={SCRIPTURE_QUERY_TO_ACCESSOR}
+            accessorToQuery={SCRIPTURE_QUERY_TO_ACCESSOR}
+            defaultSortBy="updated_at"
             minWidth={720}
-            fetching={fetching}
+            hideIndexColumn
             emptyTitle={t('templeScripture.noRecordsFound')}
             emptyDescription={t('templeScripture.emptyDescription')}
-            search={{
-                value: search,
-                label: t('templeScripture.search'),
-                placeholder: t('templeScripture.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            searchLabel={t('templeScripture.search')}
+            searchPlaceholder={t('templeScripture.placeholderSearch')}
+            recordsPerPageLabel={t('templeScripture.perPage')}
+            countLabel={t('templeScripture.countLabel')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const sortBy = status.sortKey ?? status.columnAccessor;
-                if (typeof sortBy === 'string') {
-                    onSortChange(sortBy, status.direction);
-                }
-            }}
-            pagination={{
-                page: scriptures.current_page,
-                onPageChange,
-                totalRecords: scriptures.total,
-                recordsPerPage: scriptures.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [10, 25, 50, 100],
-                recordsPerPageLabel: t('templeScripture.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeScripture.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

@@ -6,26 +6,11 @@ import type { RoleUserItem } from '@/features/admin/role-user/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 
-interface UseRoleUserColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
-export function useRoleUserColumns({
-    page,
-    perPage,
-}: UseRoleUserColumnsOptions): DataTableColumn<RoleUserItem>[] {
+export function useRoleUserColumns(): DataTableColumn<RoleUserItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('roleUser.table.index'),
-                width: 68,
-                textAlign: 'center',
-                render: (_record, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'user_name',
                 title: t('roleUser.table.user'),
@@ -94,6 +79,6 @@ export function useRoleUserColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

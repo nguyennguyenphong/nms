@@ -5,11 +5,6 @@ import type { SecurityLogItem } from '@/features/admin/security-log/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 
-interface UseSecurityLogColumnsOptions {
-    page: number;
-    perPage: number;
-}
-
 const SEVERITY_COLORS: Record<string, string> = {
     INFO: 'blue',
     WARNING: 'yellow',
@@ -23,21 +18,11 @@ const STATUS_COLORS: Record<SecurityLogItem['status'], string> = {
     suspicious: 'orange',
 };
 
-export function useSecurityLogColumns({
-    page,
-    perPage,
-}: UseSecurityLogColumnsOptions): DataTableColumn<SecurityLogItem>[] {
+export function useSecurityLogColumns(): DataTableColumn<SecurityLogItem>[] {
     const { t } = useTranslation();
 
     return useMemo(
         () => [
-            {
-                accessor: 'index',
-                title: t('securityLog.table.index'),
-                width: 68,
-                textAlign: 'center',
-                render: (_record, index) => (page - 1) * perPage + index + 1,
-            },
             {
                 accessor: 'created_at',
                 title: t('securityLog.table.createdAt'),
@@ -119,6 +104,6 @@ export function useSecurityLogColumns({
                 ),
             },
         ],
-        [page, perPage, t],
+        [t],
     );
 }

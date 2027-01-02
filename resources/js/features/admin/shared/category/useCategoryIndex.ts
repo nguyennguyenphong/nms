@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import {
     buildCategoryActionUrls,
@@ -7,6 +7,7 @@ import {
     DEFAULT_PER_PAGE,
     DEFAULT_SORT_DIR,
 } from '@/features/admin/shared/category/constants';
+import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 
 export interface BaseCategoryFilters<TSortBy extends string> {
     search: string | null;
@@ -16,7 +17,10 @@ export interface BaseCategoryFilters<TSortBy extends string> {
     page: number;
 }
 
-interface UseCategoryIndexOptions<TSortBy extends string, TAccessor extends string> {
+interface UseCategoryIndexOptions<
+    TSortBy extends string,
+    TAccessor extends string,
+> {
     filters: BaseCategoryFilters<TSortBy>;
     indexUrl: string;
     currentPage: number;
@@ -25,7 +29,10 @@ interface UseCategoryIndexOptions<TSortBy extends string, TAccessor extends stri
     isColumnAccessor: (value: string) => value is TAccessor;
 }
 
-export function useCategoryIndex<TSortBy extends string, TAccessor extends string>({
+export function useCategoryIndex<
+    TSortBy extends string,
+    TAccessor extends string,
+>({
     filters,
     indexUrl,
     currentPage,
@@ -33,110 +40,36 @@ export function useCategoryIndex<TSortBy extends string, TAccessor extends strin
     sortAccessorToQuery,
     isColumnAccessor,
 }: UseCategoryIndexOptions<TSortBy, TAccessor>) {
-    const [prevFilters, setPrevFilters] = useState({
-        search: filters.search,
-        perPage: filters.perPage,
-    });
-    const [search, setSearch] = useState(filters.search ?? '');
-    const [perPage, setPerPage] = useState(String(filters.perPage));
-    const [fetching, setFetching] = useState(false);
-
-    if (
-        prevFilters.search !== filters.search ||
-        prevFilters.perPage !== filters.perPage
-    ) {
-        setPrevFilters({
-            search: filters.search,
-            perPage: filters.perPage,
-        });
-        setSearch(filters.search ?? '');
-        setPerPage(String(filters.perPage));
-    }
-
-    const visitIndex = useCallback(
-        (
-            overrides: Partial<{
-                search: string;
-                sortBy: TSortBy;
-                sortDir: CategorySortDirection;
-                perPage: number;
-                page: number;
-            }> = {},
-            replace = false,
-        ) => {
-            router.get(
-                indexUrl,
-                {
-                    search: overrides.search ?? search,
-                    sortBy: overrides.sortBy ?? filters.sortBy,
-                    sortDir: overrides.sortDir ?? filters.sortDir,
-                    perPage: overrides.perPage ?? Number(perPage),
-                    page: overrides.page ?? currentPage,
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace,
-                    onStart: () => setFetching(true),
-                    onFinish: () => setFetching(false),
-                },
-            );
+    const resourceFilters = useResourceFilters({
+        indexUrl,
+        filters: {
+            ...filters,
+            page: filters.page ?? currentPage,
         },
-        [indexUrl, search, filters.sortBy, filters.sortDir, perPage, currentPage],
-    );
-
-    const searchCategories = useCallback(() => {
-        visitIndex({ search, page: 1 }, true);
-    }, [visitIndex, search]);
-
-    const resetFilters = useCallback(() => {
-        setSearch('');
-        setPerPage(String(DEFAULT_PER_PAGE));
-        visitIndex(
-            {
-                search: '',
-                sortBy: defaultSortBy,
-                sortDir: DEFAULT_SORT_DIR,
-                perPage: DEFAULT_PER_PAGE,
-                page: 1,
-            },
-            true,
-        );
-    }, [visitIndex, defaultSortBy]);
+        defaultSortBy,
+        defaultSortDir: DEFAULT_SORT_DIR,
+        defaultPerPage: DEFAULT_PER_PAGE,
+    });
 
     const changeSort = useCallback(
         (accessor: string, direction: CategorySortDirection) => {
             if (!isColumnAccessor(accessor)) {
                 return;
             }
-
-            visitIndex({
-                sortBy: sortAccessorToQuery[accessor],
-                sortDir: direction,
-                page: 1,
-            });
+            resourceFilters.handleSortChange(
+                sortAccessorToQuery[accessor],
+                direction,
+            );
         },
-        [visitIndex, isColumnAccessor, sortAccessorToQuery],
-    );
-
-    const changePage = useCallback(
-        (page: number) => {
-            visitIndex({ page });
-        },
-        [visitIndex],
-    );
-
-    const changeRecordsPerPage = useCallback(
-        (value: number) => {
-            setPerPage(String(value));
-            visitIndex({ perPage: value, page: 1 });
-        },
-        [visitIndex],
+        [isColumnAccessor, resourceFilters, sortAccessorToQuery],
     );
 
     const navigateToDetail = useCallback(
         (category: { id: number }) => {
-            const { detailUrl } = buildCategoryActionUrls(indexUrl, category.id);
+            const { detailUrl } = buildCategoryActionUrls(
+                indexUrl,
+                category.id,
+            );
             router.visit(detailUrl);
         },
         [indexUrl],
@@ -144,29 +77,23 @@ export function useCategoryIndex<TSortBy extends string, TAccessor extends strin
 
     const navigateToDelete = useCallback(
         (category: { id: number }) => {
-            const { deleteConfirmationUrl } = buildCategoryActionUrls(indexUrl, category.id);
+            const { deleteConfirmationUrl } = buildCategoryActionUrls(
+                indexUrl,
+                category.id,
+            );
             router.visit(deleteConfirmationUrl);
         },
         [indexUrl],
     );
 
-    const hasActiveFilters =
-        Boolean(search.trim() || filters.search?.trim()) ||
-        filters.sortBy !== defaultSortBy ||
-        filters.sortDir !== DEFAULT_SORT_DIR ||
-        Number(perPage) !== DEFAULT_PER_PAGE;
-
     return {
-        search,
-        setSearch,
-        perPage,
-        fetching,
-        hasActiveFilters,
-        searchCategories,
-        resetFilters,
+        ...resourceFilters,
+        perPage: String(filters.perPage ?? DEFAULT_PER_PAGE),
+        searchCategories: resourceFilters.handleSearchSubmit,
+        resetFilters: resourceFilters.handleResetFilters,
         changeSort,
-        changePage,
-        changeRecordsPerPage,
+        changePage: resourceFilters.handlePageChange,
+        changeRecordsPerPage: resourceFilters.handleRecordsPerPageChange,
         navigateToDetail,
         navigateToDelete,
     };

@@ -1,5 +1,4 @@
 import { Grid, Stack } from '@mantine/core';
-import type { SyntheticEvent } from 'react';
 
 import { useCategoryForm } from '@/features/admin/temple-news-category/hooks';
 import type { CategoryFormProps } from '@/features/admin/temple-news-category/types';
@@ -20,23 +19,13 @@ export default function CategoryForm({
     const { t } = useTranslation();
     const form = useCategoryForm(item);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        if (item) {
-            form.put(actionUrl, {
-                preserveScroll: true,
-            });
-            return;
-        }
-
-        form.post(actionUrl, {
-            preserveScroll: true,
-        });
-    }
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method: item ? 'put' : 'post',
+    });
 
     return (
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={handleSubmit} noValidate>
             <Stack gap="md">
                 <SectionCard
                     title={t('cards.templeNewsCategoryFormTitle')}
@@ -55,10 +44,10 @@ export default function CategoryForm({
                                 value={form.data.news_category_name}
                                 error={form.errors.news_category_name}
                                 onChange={(event) => {
-                                    form.setData('news_category_name', event.currentTarget.value);
-                                    if (form.errors.news_category_name) {
-                                        form.clearErrors('news_category_name');
-                                    }
+                                    form.setField(
+                                        'news_category_name',
+                                        event.currentTarget.value,
+                                    );
                                 }}
                             />
                         </Grid.Col>
@@ -71,10 +60,10 @@ export default function CategoryForm({
                                 value={form.data.display_order}
                                 error={form.errors.display_order}
                                 onChange={(value) => {
-                                    form.setData('display_order', value === '' ? '' : String(value));
-                                    if (form.errors.display_order) {
-                                        form.clearErrors('display_order');
-                                    }
+                                    form.setField(
+                                        'display_order',
+                                        value === '' ? '' : String(value),
+                                    );
                                 }}
                             />
                         </Grid.Col>
@@ -87,10 +76,7 @@ export default function CategoryForm({
                                 error={form.errors.slug}
                                 description={t('input.helptexts.slug')}
                                 onChange={(event) => {
-                                    form.setData('slug', event.currentTarget.value);
-                                    if (form.errors.slug) {
-                                        form.clearErrors('slug');
-                                    }
+                                    form.setField('slug', event.currentTarget.value);
                                 }}
                             />
                         </Grid.Col>
@@ -102,10 +88,10 @@ export default function CategoryForm({
                                 error={form.errors.description}
                                 maxLength={2000}
                                 onChange={(event) => {
-                                    form.setData('description', event.currentTarget.value);
-                                    if (form.errors.description) {
-                                        form.clearErrors('description');
-                                    }
+                                    form.setField(
+                                        'description',
+                                        event.currentTarget.value,
+                                    );
                                 }}
                             />
                         </Grid.Col>
@@ -116,10 +102,10 @@ export default function CategoryForm({
                                 checked={form.data.is_active}
                                 error={form.errors.is_active}
                                 onChange={(event) => {
-                                    form.setData('is_active', event.currentTarget.checked);
-                                    if (form.errors.is_active) {
-                                        form.clearErrors('is_active');
-                                    }
+                                    form.setField(
+                                        'is_active',
+                                        event.currentTarget.checked,
+                                    );
                                 }}
                             />
                         </Grid.Col>

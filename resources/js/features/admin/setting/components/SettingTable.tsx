@@ -1,10 +1,6 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
     DEFAULT_SORT_BY,
     DEFAULT_SORT_DIR,
-    PER_PAGE_OPTIONS,
     QUERY_TO_COLUMN_ACCESSOR,
     SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/setting/constants';
@@ -19,12 +15,11 @@ import type {
     SortDirection,
 } from '@/features/admin/setting/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface SettingTableProps {
     settings: PaginatedData<SettingItem>;
     filters: SettingFilters;
-    locale: string;
     search: string;
     fetching: boolean;
     hasActiveFilters: boolean;
@@ -39,7 +34,6 @@ interface SettingTableProps {
 export default function SettingTable({
     settings,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -51,63 +45,34 @@ export default function SettingTable({
     onPageChange,
 }: SettingTableProps) {
     const { t } = useTranslation();
-    const { numberFormat } = useSystemFormat();
-    const perPage = filters.perPage ?? settings.per_page ?? 10;
-    const page = filters.page ?? settings.current_page ?? 1;
-
-    const columnAccessor =
-        QUERY_TO_COLUMN_ACCESSOR[filters.sortBy ?? DEFAULT_SORT_BY] ?? 'updated_at';
-    const sortStatus: DataTableSortStatus<SettingItem> = {
-        columnAccessor,
-        direction: filters.sortDir ?? DEFAULT_SORT_DIR,
-    };
-
-    const columns = useSettingColumns({ page, perPage });
+    const columns = useSettingColumns();
     const additionalColumns = useSettingAdditionalColumns();
 
     return (
-        <DataTable<SettingItem>
+        <AdminResourceTable<SettingItem>
             storeColumnsKey="admin-settings-columns-v1"
-            records={settings.data}
+            items={settings}
+            filters={filters}
             columns={columns}
-            idAccessor="id"
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_COLUMN_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            defaultSortBy={DEFAULT_SORT_BY}
+            defaultSortDir={DEFAULT_SORT_DIR}
             minWidth={780}
-            fetching={fetching}
             emptyTitle={t('setting.table.emptyTitle')}
             emptyDescription={t('setting.table.emptyDescription')}
-            search={{
-                value: search,
-                label: t('setting.table.search'),
-                placeholder: t('setting.table.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch: onSearchSubmit,
-            }}
+            searchLabel={t('setting.table.search')}
+            searchPlaceholder={t('setting.table.placeholderSearch')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onResetFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(nextStatus) => {
-                const mapped =
-                    SORT_ACCESSOR_TO_QUERY[String(nextStatus.columnAccessor)] ??
-                    DEFAULT_SORT_BY;
-                onSortChange(mapped, nextStatus.direction);
-            }}
-            pagination={{
-                page: settings.current_page,
-                onPageChange,
-                totalRecords: settings.total,
-                recordsPerPage: settings.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearchSubmit}
+            onResetFilters={onResetFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

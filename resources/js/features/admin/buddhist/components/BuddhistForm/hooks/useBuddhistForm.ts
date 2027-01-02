@@ -1,5 +1,3 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
 import type {
@@ -10,6 +8,8 @@ import {
     getBuddhistFormData,
     serializeBuddhistFormData,
 } from '@/features/admin/buddhist/components/BuddhistForm/utils/getBuddhistFormData';
+import { buddhistSchema } from '@/features/admin/buddhist/schemas/buddhistSchema';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseBuddhistFormOptions {
     item: BuddhistFormProps['item'];
@@ -20,8 +20,11 @@ export default function useBuddhistForm({
     item,
     actionUrl,
 }: UseBuddhistFormOptions) {
-    const form = useForm<BuddhistFormData>(getBuddhistFormData(item));
-    const { setData, setDefaults, transform } = form;
+    const form = useValidatedInertiaForm<BuddhistFormData>({
+        initialValues: getBuddhistFormData(item),
+        schema: buddhistSchema,
+    });
+    const { setData, setDefaults, transform, submitWithValidation } = form;
     const itemRef = useRef(item);
 
     useEffect(() => {
@@ -49,10 +52,11 @@ export default function useBuddhistForm({
         setDefaults(latestData);
     }, [item?.updated_at, item?.url_qualification, setData, setDefaults]);
 
-    function submit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        form.post(actionUrl, { preserveScroll: true });
-    }
+    const submit = submitWithValidation({
+        actionUrl,
+        method: 'post',
+        visitOptions: { preserveScroll: true },
+    });
 
     return { form, submit };
 }

@@ -39,7 +39,7 @@ export default function TempleEventForm({
     });
 
     return (
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
             <Stack gap="md">
                 <EventInformationSection
                     value={form.data}

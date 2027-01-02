@@ -1,9 +1,8 @@
-import { useForm } from '@inertiajs/react';
-import type { SyntheticEvent } from 'react';
-
 import type { TempleMenuFormValues } from '@/features/admin/temple-menus/components/TempleMenuForm/types';
 import { getTempleMenuFormData } from '@/features/admin/temple-menus/components/TempleMenuForm/utils/getTempleMenuFormData';
+import { templeMenuSchema } from '@/features/admin/temple-menus/schemas/templeMenuSchema';
 import type { TempleMenuItem } from '@/features/admin/temple-menus/types';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleMenuFormOptions {
     item?: TempleMenuItem;
@@ -16,16 +15,15 @@ export function useTempleMenuForm({
     actionUrl,
     method = 'post',
 }: UseTempleMenuFormOptions) {
-    const form = useForm<TempleMenuFormValues>(getTempleMenuFormData(item));
+    const form = useValidatedInertiaForm<TempleMenuFormValues>({
+        initialValues: getTempleMenuFormData(item),
+        schema: templeMenuSchema,
+    });
 
-    const handleSubmit = (event: SyntheticEvent) => {
-        event.preventDefault();
-        if (method === 'put') {
-            form.put(actionUrl);
-            return;
-        }
-        form.post(actionUrl);
-    };
+    const handleSubmit = form.submitWithValidation({
+        actionUrl,
+        method,
+    });
 
     return {
         ...form,

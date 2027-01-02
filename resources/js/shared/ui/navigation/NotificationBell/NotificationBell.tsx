@@ -4,6 +4,7 @@ import {
     Indicator,
     Menu,
     ScrollArea,
+    Loader,
 } from '@mantine/core';
 
 import { useTranslation } from '@/shared/i18n';
@@ -90,9 +91,9 @@ export default function NotificationBell() {
 
                     <ScrollArea.Autosize mah={360}>
                         {loading && items.length === 0 ? (
-                            <AppText size="sm" c="dimmed" ta="center" py="lg">
-                                ...
-                            </AppText>
+                            <div className="flex h-full w-full items-center justify-center">
+                                <Loader color="blue" type="dots" />
+                            </div>
                         ) : items.length === 0 ? (
                             <AppText size="sm" c="dimmed" ta="center" py="lg">
                                 {t('templeWebAnnouncements.noNotifications')}

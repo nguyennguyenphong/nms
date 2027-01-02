@@ -12,5 +12,6 @@ export default function useFaq({ indexUrl, filters }: UseFaqOptions) {
     return useResourceFilters({
         indexUrl,
         filters,
+        debounceMs: 300,
     });
 }

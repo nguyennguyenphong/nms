@@ -1,5 +1,4 @@
 import { Stack } from '@mantine/core';
-import type { SyntheticEvent } from 'react';
 
 import {
     FundConfigurationSection,
@@ -18,12 +17,8 @@ export default function FundForm({
     deleteUrl,
 }: FundFormProps) {
     const { t } = useTranslation();
-    const { form, submitForm } = useFundForm(item);
-
-    function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        submitForm(actionUrl);
-    }
+    const { form, createSubmitHandler } = useFundForm(item);
+    const handleSubmit = createSubmitHandler(actionUrl);
 
     return (
         <form onSubmit={handleSubmit} noValidate>
@@ -31,28 +26,41 @@ export default function FundForm({
                 <FundInformationSection
                     data={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
-                    onClearError={(field) => form.clearErrors(field)}
+                    onChange={form.setField}
+                    onClearError={(field) => {
+                        form.clearErrors(field);
+                        form.clearClientErrors(field);
+                    }}
                 />
 
                 <FundFinancialScheduleSection
                     data={form.data}
                     errors={form.errors}
-                    onChange={form.setData}
-                    onClearError={(field) => form.clearErrors(field)}
+                    onChange={form.setField}
+                    onClearError={(field) => {
+                        form.clearErrors(field);
+                        form.clearClientErrors(field);
+                    }}
                 />
 
                 <FundConfigurationSection
                     data={form.data}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions
                     back={{ href: indexUrl, label: t('actions.backToList') }}
-                    save={{ loading: form.processing, label: t('actions.save') }}
+                    save={{
+                        loading: form.processing,
+                        label: t('actions.save'),
+                    }}
                     delete={
                         item && deleteUrl
-                            ? { show: true, href: deleteUrl, label: t('actions.delete') }
+                            ? {
+                                  show: true,
+                                  href: deleteUrl,
+                                  label: t('actions.delete'),
+                              }
                             : false
                     }
                     scrollTopLabel={t('actions.scrollToTop')}

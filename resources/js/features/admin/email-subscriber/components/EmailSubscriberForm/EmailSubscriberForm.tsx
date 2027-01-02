@@ -62,13 +62,19 @@ export default function EmailSubscriberForm({
                     buddhists={buddhists}
                     searchUsersUrl={searchUsersUrl}
                     searchBuddhistsUrl={searchBuddhistsUrl}
-                    onChange={form.setData}
-                    onBatchChange={(patch) =>
+                    onChange={form.setField}
+                    onBatchChange={(patch) => {
                         form.setData((prev) => ({
                             ...prev,
                             ...patch,
-                        }))
-                    }
+                        }));
+                        const keys = Object.keys(patch) as Array<
+                            keyof typeof form.data & string
+                        >;
+                        if (keys.length > 0) {
+                            form.clearClientErrors(...keys);
+                        }
+                    }}
                 />
 
                 <EmailSubscriberSettingsSection
@@ -77,7 +83,7 @@ export default function EmailSubscriberForm({
                     subscriptionTypes={subscriptionTypes}
                     subscriptionFrequencies={subscriptionFrequencies}
                     statuses={statuses}
-                    onChange={form.setData}
+                    onChange={form.setField}
                 />
 
                 <AppActions

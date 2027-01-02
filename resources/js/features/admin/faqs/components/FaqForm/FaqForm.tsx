@@ -17,7 +17,7 @@ export default function FaqForm({
     method = 'post',
 }: FaqFormProps) {
     const { t } = useTranslation();
-    const { data, setData, processing, errors, handleSubmit } = useFaqForm({
+    const { data, setField, processing, errors, handleSubmit } = useFaqForm({
         item,
         actionUrl,
         method,
@@ -30,7 +30,7 @@ export default function FaqForm({
                     item={item}
                     data={data}
                     errors={errors}
-                    onChange={setData}
+                    onChange={setField}
                 />
 
                 <FaqConfigSection
@@ -38,7 +38,7 @@ export default function FaqForm({
                     data={data}
                     errors={errors}
                     categoryOptions={categoryOptions}
-                    onChange={setData}
+                    onChange={setField}
                 />
 
                 <AppActions

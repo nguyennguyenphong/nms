@@ -1,16 +1,10 @@
-import { router } from '@inertiajs/react';
-import { Group } from '@mantine/core';
-
 import type { DonationFund } from '@/features/admin/donation-fund/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 import { useSystemFormat } from '@/shared/utils/systemFormat';
 
-export default function useFundAdditionalColumns(_locale: string): DataTableColumn<DonationFund>[] {
+export default function useFundAdditionalColumns(): DataTableColumn<DonationFund>[] {
     const { t } = useTranslation();
     const { formatCurrency } = useSystemFormat();
 
@@ -27,7 +21,10 @@ export default function useFundAdditionalColumns(_locale: string): DataTableColu
             title: t('donationFund.goalAmount'),
             sortable: true,
             toggleable: true,
-            render: (fund) => (fund.goal_amount !== null ? formatCurrency(fund.goal_amount) : t('donationFund.unlimited')),
+            render: (fund) =>
+                fund.goal_amount !== null
+                    ? formatCurrency(fund.goal_amount)
+                    : t('donationFund.unlimited'),
         },
         {
             accessor: 'raised_amount',
@@ -104,42 +101,6 @@ export default function useFundAdditionalColumns(_locale: string): DataTableColu
             toggleable: true,
             defaultToggle: false,
             render: (fund) => fund.updated_name || '—',
-        },
-        {
-            accessor: 'actions',
-            title: t('donationFund.actions'),
-            textAlign: 'right',
-            toggleable: false,
-            render: (fund) => (
-                <Group justify="flex-end" gap="xs" wrap="nowrap">
-                    {fund.detail_url && (
-                        <AppTooltip label={t('overlay.tooltip.edit')} position="top" withArrow>
-                            <AppActionIcon
-                                variant="light"
-                                title={t('actions.edit')}
-                                onClick={() => router.visit(fund.detail_url!)}
-                                aria-label={`${t('actions.edit')}: ${fund.fund_name}`}
-                            >
-                                <Icon name="pencil" size={17} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    )}
-
-                    {fund.delete_confirmation_url && (
-                        <AppTooltip label={t('overlay.tooltip.delete')} position="top" withArrow>
-                            <AppActionIcon
-                                variant="light"
-                                color="red"
-                                title={t('actions.delete')}
-                                onClick={() => router.visit(fund.delete_confirmation_url!)}
-                                aria-label={`${t('actions.delete')}: ${fund.fund_name}`}
-                            >
-                                <Icon name="trash" size={17} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    )}
-                </Group>
-            ),
         },
     ];
 }

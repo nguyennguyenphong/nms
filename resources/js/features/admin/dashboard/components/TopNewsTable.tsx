@@ -1,5 +1,6 @@
 import { Badge, Stack } from "@mantine/core";
 import { Link, usePage } from "@inertiajs/react";
+import { memo, useMemo } from "react";
 
 import type { NewsItem } from "@/features/admin/dashboard/types";
 import type { PublicSystemSettings } from "@/shared/providers/AppProviders";
@@ -100,11 +101,16 @@ function createColumns(
     ];
 }
 
-export default function TopNewsTable({ items }: TopNewsTableProps) {
+function TopNewsTableComponent({ items }: TopNewsTableProps) {
     const { t } = useTranslation();
     const pageProps = usePage().props as {
         systemSettings?: PublicSystemSettings;
     };
+    const generalSettings = pageProps.systemSettings?.general;
+    const columns = useMemo(
+        () => createColumns(t, generalSettings),
+        [generalSettings, t],
+    );
 
     return (
         <SectionCard padding="xs">
@@ -115,7 +121,7 @@ export default function TopNewsTable({ items }: TopNewsTableProps) {
                 </AppText>
             </Stack>
             <DataTable
-                columns={createColumns(t, pageProps.systemSettings?.general)}
+                columns={columns}
                 records={items}
                 idAccessor="id"
                 emptyTitle={t("dashboard.top10NewsEmpty")}
@@ -125,3 +131,6 @@ export default function TopNewsTable({ items }: TopNewsTableProps) {
         </SectionCard>
     );
 }
+
+const TopNewsTable = memo(TopNewsTableComponent);
+export default TopNewsTable;

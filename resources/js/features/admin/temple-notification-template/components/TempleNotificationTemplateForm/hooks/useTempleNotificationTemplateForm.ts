@@ -1,4 +1,3 @@
-import { useForm } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
@@ -7,6 +6,8 @@ import type {
     TempleNotificationTemplateFormProps,
 } from '@/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/types';
 import { getTempleNotificationTemplateFormData } from '@/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/utils/getTempleNotificationTemplateFormData';
+import { templeNotificationTemplateSchema } from '@/features/admin/temple-notification-template/schemas/templeNotificationTemplateSchema';
+import { useValidatedInertiaForm } from '@/shared/forms/useValidatedInertiaForm';
 
 interface UseTempleNotificationTemplateFormOptions {
     item: TempleNotificationTemplateFormProps['item'];
@@ -17,9 +18,10 @@ export default function useTempleNotificationTemplateForm({
     item,
     actionUrl,
 }: UseTempleNotificationTemplateFormOptions) {
-    const form = useForm<TempleNotificationTemplateFormData>(
-        getTempleNotificationTemplateFormData(item),
-    );
+    const form = useValidatedInertiaForm<TempleNotificationTemplateFormData>({
+        initialValues: getTempleNotificationTemplateFormData(item),
+        schema: templeNotificationTemplateSchema,
+    });
     const { setData, setDefaults } = form;
     const itemRef = useRef(item);
 
@@ -40,6 +42,9 @@ export default function useTempleNotificationTemplateForm({
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (form.processing || !form.validate()) {
+            return;
+        }
 
         if (item) {
             form.put(actionUrl, { preserveScroll: true });

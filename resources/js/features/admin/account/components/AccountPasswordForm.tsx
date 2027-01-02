@@ -1,4 +1,3 @@
-import type { InertiaFormProps } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 import { memo, useMemo } from 'react';
 
@@ -6,6 +5,8 @@ import {
     ACCOUNT_PASSWORD_MAX_LENGTH,
     ACCOUNT_PASSWORD_MIN_LENGTH,
 } from '@/features/admin/account/constants';
+import type { AccountPasswordFormData } from '@/features/admin/account/types';
+import type { ValidatedInertiaFormReturn } from '@/shared/forms/useValidatedInertiaForm';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppButton,
@@ -19,14 +20,8 @@ import {
 import PasswordField from '@/shared/ui/forms/PasswordField';
 import { Icon } from '@/shared/ui/icons/Icon';
 
-interface PasswordFormData {
-    current_password: string;
-    password: string;
-    password_confirmation: string;
-}
-
 interface AccountPasswordFormProps {
-    form: InertiaFormProps<PasswordFormData>;
+    form: ValidatedInertiaFormReturn<AccountPasswordFormData>;
     onSubmit: (event: SyntheticEvent) => void;
 }
 
@@ -96,7 +91,7 @@ function AccountPasswordFormComponent({
                                 value={form.data.current_password}
                                 error={form.errors.current_password}
                                 onChange={(e) =>
-                                    form.setData(
+                                    form.setField(
                                         'current_password',
                                         e.currentTarget.value,
                                     )
@@ -115,7 +110,7 @@ function AccountPasswordFormComponent({
                                 value={form.data.password}
                                 error={form.errors.password}
                                 onChange={(e) =>
-                                    form.setData(
+                                    form.setField(
                                         'password',
                                         e.currentTarget.value,
                                     )
@@ -134,7 +129,7 @@ function AccountPasswordFormComponent({
                                 value={form.data.password_confirmation}
                                 error={form.errors.password_confirmation}
                                 onChange={(e) =>
-                                    form.setData(
+                                    form.setField(
                                         'password_confirmation',
                                         e.currentTarget.value,
                                     )

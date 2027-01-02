@@ -5,7 +5,6 @@ import { useTranslation } from '@/shared/i18n';
 import StatCard from '@/shared/ui/data-display/StatCard';
 
 interface SecurityLogStatsProps {
-    locale: string;
     totalLogs: number;
     successLogs: number;
     failedLogs: number;
@@ -13,7 +12,6 @@ interface SecurityLogStatsProps {
 }
 
 export default function SecurityLogStats({
-    locale: _locale,
     totalLogs,
     successLogs,
     failedLogs,

@@ -1,9 +1,8 @@
-import type { DataTableSortStatus } from 'mantine-datatable';
-import { useSystemFormat } from '@/shared/utils/systemFormat';
-
 import {
-    PER_PAGE_OPTIONS,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_DIR,
     QUERY_TO_SORT_ACCESSOR,
+    SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/temple-gallery-category/constants';
 import {
     useGalleryCategoryAdditionalColumns,
@@ -16,12 +15,11 @@ import type {
     PaginatedData,
 } from '@/features/admin/temple-gallery-category/types';
 import { useTranslation } from '@/shared/i18n';
-import DataTable from '@/shared/ui/data-display/DataTable';
+import AdminResourceTable from '@/shared/ui/crud/AdminResourceTable';
 
 interface GalleryCategoryTableProps {
     categories: PaginatedData<GalleryCategory>;
     filters: GalleryCategoryFilters;
-    locale: string;
     search: string;
     fetching: boolean;
     hasActiveFilters: boolean;
@@ -38,7 +36,6 @@ interface GalleryCategoryTableProps {
 export default function GalleryCategoryTable({
     categories,
     filters,
-    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -52,61 +49,38 @@ export default function GalleryCategoryTable({
     onDelete,
 }: GalleryCategoryTableProps) {
     const { t } = useTranslation();
-    const rowOffset = (categories.current_page - 1) * categories.per_page;
-    const columns = useGalleryCategoryColumns({ rowOffset });
-    const additionalColumns = useGalleryCategoryAdditionalColumns({ onEdit, onDelete });
-    const { numberFormat } = useSystemFormat();
-
-    const sortStatus: DataTableSortStatus<GalleryCategory> = {
-        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
-        direction: filters.sortDir,
-    };
+    const columns = useGalleryCategoryColumns();
+    const additionalColumns = useGalleryCategoryAdditionalColumns();
 
     return (
-        <DataTable
-            columns={columns}
-            records={categories.data}
-            idAccessor="id"
+        <AdminResourceTable<GalleryCategory>
             storeColumnsKey="admin-temple-gallery-category-columns-v1"
+            items={categories}
+            filters={filters}
+            columns={columns}
+            extraAdditionalColumns={additionalColumns}
+            queryToAccessor={QUERY_TO_SORT_ACCESSOR}
+            accessorToQuery={SORT_ACCESSOR_TO_QUERY}
+            defaultSortBy={DEFAULT_SORT_BY}
+            defaultSortDir={DEFAULT_SORT_DIR}
             minWidth={720}
-            fetching={fetching}
             emptyTitle={t('templeGalleryCategory.noRecordsFound')}
             emptyDescription={t('templeGalleryCategory.emptyDescription')}
-            search={{
-                value: search,
-                label: t('templeGalleryCategory.search'),
-                placeholder: t('templeGalleryCategory.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
+            recordsPerPageLabel={t('templeGalleryCategory.perPage')}
+            countLabel={t('templeGalleryCategory.countLabel')}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            searchLabel={t('templeGalleryCategory.search')}
+            searchPlaceholder={t('templeGalleryCategory.placeholderSearch')}
+            search={search}
+            fetching={fetching}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(status) => {
-                const sortBy = status.sortKey ?? status.columnAccessor;
-
-                if (typeof sortBy === 'string') {
-                    onSortChange(sortBy, status.direction);
-                }
-            }}
-            pagination={{
-                page: categories.current_page,
-                onPageChange,
-                totalRecords: categories.total,
-                recordsPerPage: categories.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
-                recordsPerPageLabel: t('templeGalleryCategory.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeGalleryCategory.countLabel')}`,
-            }}
+            onSearchChange={onSearchChange}
+            onSearchSubmit={onSearch}
+            onResetFilters={onClearFilters}
+            onSortChange={onSortChange}
+            onRecordsPerPageChange={onRecordsPerPageChange}
+            onPageChange={onPageChange}
         />
     );
 }

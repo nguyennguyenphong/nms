@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import AdminHeader from '@/shared/layouts/admin/AdminHeader';
 import AdminSidebar from '@/shared/layouts/admin/AdminSidebar';
 import FlashNotifications from '@/shared/ui/feedback/FlashNotifications';
+import SkipToContent from '@/shared/ui/navigation/SkipToContent';
 
 interface AdminLayoutProps {
     title: string;
@@ -25,6 +26,7 @@ export default function AdminLayout({
     return (
         <>
             <Head title={title} />
+            <SkipToContent targetId="main-content" />
 
             <AppShell
                 header={{ height: 68 }}
@@ -49,7 +51,11 @@ export default function AdminLayout({
                     <AdminSidebar onNavigate={close} />
                 </AppShell.Navbar>
 
-                <AppShell.Main className="min-w-0 overflow-x-clip">
+                <AppShell.Main
+                    id="main-content"
+                    tabIndex={-1}
+                    className="min-w-0 overflow-x-clip focus:outline-none"
+                >
                     <Container fluid px={{ base: 'xs', sm: 'md' }} className="min-w-0 pb-16">
                         <FlashNotifications />
                         {children}

@@ -1,4 +1,5 @@
 import { useCategoryForm as useSharedCategoryForm } from '@/features/admin/shared/category/useCategoryForm';
+import { templeEventCategorySchema } from '@/features/admin/temple-event-category/schemas/templeEventCategorySchema';
 import type {
     CategoryFormData,
     EventCategory,
@@ -13,5 +14,6 @@ export default function useCategoryForm(item?: EventCategory) {
         item,
         getCategoryFormData,
         serializeCategoryFormData,
+        templeEventCategorySchema,
     );
 }
